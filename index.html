@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.11.27.1">
-    <meta name="app-update-note" content="New: drinks can be measured in ml, plus an update notice, custom calories, dish builder and barcode teaching.">
+    <meta name="app-version" content="2026.11.28.1">
+    <meta name="app-update-note" content="New: animated exercise demos and a camera form check that shows your form and how to fix it.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -1922,6 +1922,7 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
                         <p class="font-bold text-white truncate ${e.completed ? 'line-through' : ''}">${escapeHTML(e.name)}</p>
                         <p class="text-xs text-slate-400">${escapeHTML(e.meta || '')}</p>
                     </div>
+                    <button type="button" onclick="openExerciseGuide(${i})" aria-label="How to do ${escapeHTML(e.name)}" class="ec-play">▶</button>
                     <button type="button" onclick="deleteExercise(${i})" aria-label="Remove ${escapeHTML(e.name)}" class="p-2 text-slate-500 text-lg leading-none">×</button>
                 </div>`).join('') : '<p class="text-sm text-slate-400 text-center py-6">No exercises yet. Tap Add to build your session.</p>';
             const summary = document.getElementById('workout-summary-text');
@@ -2852,7 +2853,7 @@ loadNutritionData();
     }).join('');
     const showMode = hasVariants(p.key);
     const list = buildPlanExercises(p.key, p.level, p.mode)
-      .map(e => `<div class="pw-ex"><div>${esc(e.name)}</div><span>${esc(e.meta)}</span></div>`).join('');
+      .map(e => `<div class="pw-ex"><div>${esc(e.name)}</div><span>${esc(e.meta)}</span><button type="button" class="ec-mini" data-ec="${esc(e.name)}" aria-label="How to do ${esc(e.name)}">▶</button></div>`).join('');
     const same = appState.planKey === p.key && appState.planMode === p.mode && profile().level === p.level;
     host.innerHTML = `<div class="pw-card">
       <div><p class="pw-eyebrow">Pick your focus</p><h3 class="pw-title">Training plan</h3>
@@ -4063,6 +4064,891 @@ loadNutritionData();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(false); });
   window.addEventListener('online', () => checkForUpdate(false));
 })();
+</script>
+
+<!-- ==================== EXERCISE GUIDE + FORM COACH ==================== -->
+<style id="coach-styles">
+body.ec-lock{overflow:hidden}
+.ec-overlay{position:fixed;inset:0;z-index:9500;background:#0b0c0b;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Inter,system-ui,sans-serif;color:#f4f5f0;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+#ec-coach{z-index:9600}
+.ec-overlay,.ec-overlay *{box-sizing:border-box}
+.ec-sheet{max-width:560px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:14px}
+.ec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ec-eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#c8ff00;margin:0}
+.ec-title{font-size:22px;font-weight:800;margin:2px 0 0;line-height:1.2}
+.ec-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-size:24px;line-height:1}
+.ec-h3{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8b8f88;margin:6px 0 0}
+.ec-figcard{background:#171817;border:1px solid #2a2c29;border-radius:26px;padding:12px;display:grid;gap:8px}
+.ec-fig svg{width:100%;height:auto;max-height:300px;display:block}
+.ec-figcard.small .ec-fig svg{max-height:190px}
+.ec-figbar{display:flex;gap:8px;justify-content:center}
+.ec-cap{font-size:12px;color:#8b8f88;text-align:center;margin:0}
+.ec-chip{border:1px solid #2a2c29;background:#232422;color:#f4f5f0;font-weight:700;font-size:13px;border-radius:999px;padding:10px 16px;min-height:44px}
+.ec-overlay .ec-chip.on{background:#c8ff00!important;color:#0b0c0b!important;border-color:#c8ff00!important}
+.ec-steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.5;color:#e2e5dc}
+.ec-steps li::marker{color:#c8ff00;font-weight:800}
+.ec-mist{display:grid;gap:8px}
+.ec-mist div{background:#171817;border:1px solid #2a2c29;border-radius:18px;padding:12px 14px;display:grid;gap:3px;font-size:13px;line-height:1.5;color:#c9cdc4}
+.ec-mist b{color:#ffd27a;font-size:13px}
+.ec-note{font-size:13px;line-height:1.5;color:#ffd27a;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.25);border-radius:16px;padding:10px 14px;margin:0}
+.ec-sub{font-size:12px;line-height:1.5;color:#8b8f88;margin:0}
+.ec-foot{font-size:11px;line-height:1.5;color:#6d726b;margin:6px 0 0}
+.ec-btn{display:block;width:100%;min-height:48px;border-radius:999px;background:#c8ff00;color:#0b0c0b;font-weight:800;font-size:14px;padding:13px 16px;text-align:center;border:0;cursor:pointer;text-decoration:none}
+.ec-btn.ghost{background:transparent;color:#f4f5f0;border:1px solid #2a2c29}
+.ec-btn.rec{background:#ff4d4d;color:#fff}
+.ec-btn[disabled]{opacity:.5}
+.ec-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ec-tips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ec-tips li{font-size:13px;line-height:1.5;color:#c9cdc4;padding-left:18px;position:relative}
+.ec-tips li::before{content:"";position:absolute;left:3px;top:7px;width:7px;height:7px;border-radius:50%;background:#c8ff00}
+.ec-engine{font-size:12px;margin:0;color:#8b8f88}.ec-engine.ok{color:#c8ff00}.ec-engine.bad{color:#ffd27a}
+.ec-err{font-size:13px;color:#ff8a8a;margin:0;min-height:0}
+.ec-stage{position:relative;width:100%;background:#000;border-radius:22px;overflow:hidden;aspect-ratio:3/4;max-height:68vh;margin:0 auto}
+.ec-stage video,.ec-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ec-stage.mirror video,.ec-stage.mirror canvas{transform:scaleX(-1)}
+.ec-stage canvas{pointer-events:none}
+.ec-sheet.review .ec-stage{aspect-ratio:3/4}
+.ec-count{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:900;color:#c8ff00;text-shadow:0 4px 30px rgba(0,0,0,.7);pointer-events:none}
+.ec-count.on{display:grid}
+.ec-statusrow{display:flex;gap:8px;flex-wrap:wrap}
+.ec-pill{font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;background:#232422;color:#c9cdc4}
+.ec-pill.ok{background:rgba(200,255,0,.16);color:#c8ff00}.ec-pill.wait{background:rgba(255,176,32,.14);color:#ffd27a}.ec-pill.bad{background:rgba(255,77,77,.14);color:#ff8a8a}
+.ec-bar{height:8px;border-radius:99px;background:#232422;overflow:hidden}.ec-bar i{display:block;height:100%;width:0;background:#c8ff00;transition:width .2s}
+.ec-score{display:flex;align-items:center;gap:16px;background:#171817;border:1px solid #2a2c29;border-radius:24px;padding:14px}
+.ec-score h3{margin:0;font-size:17px}.ec-score p{margin:4px 0 0;font-size:13px;color:#8b8f88}
+.ec-ring{position:relative;width:86px;height:86px;flex:none;border-radius:50%;background:conic-gradient(#c8ff00 calc(var(--p) * 1%),#2a2c29 0);display:grid;place-items:center;align-content:center}
+.ec-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#171817}
+.ec-ring b,.ec-ring span{position:relative;line-height:1}.ec-ring b{font-size:26px;color:#c8ff00}.ec-ring span{font-size:10px;color:#8b8f88}
+.ec-reps{display:flex;gap:8px;flex-wrap:wrap}
+.ec-rep{width:44px;height:44px;border-radius:50%;border:2px solid #2a2c29;background:#171817;color:#f4f5f0;font-weight:800}
+.ec-rep.good{border-color:#c8ff00}.ec-rep.warn{border-color:#ffb020}.ec-rep.bad{border-color:#ff4d4d}.ec-rep.sel{background:#232422;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.ec-cards{display:grid;gap:8px}
+.ec-card{display:flex;gap:12px;border-radius:18px;padding:12px 14px;border:1px solid #2a2c29;background:#171817}
+.ec-card .ic,.ec-card .ec-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
+.ec-card.good .ec-ic{background:#c8ff00;color:#0b0c0b}.ec-card.warn .ec-ic{background:#ffb020;color:#0b0c0b}.ec-card.bad .ec-ic{background:#ff4d4d;color:#fff}
+.ec-card.bad{border-color:rgba(255,77,77,.4)}.ec-card.warn{border-color:rgba(255,176,32,.35)}
+.ec-card b{font-size:14px;display:block}.ec-card small{display:block;font-size:12px;color:#8b8f88;margin-top:2px}.ec-card p{margin:6px 0 0;font-size:13px;line-height:1.5;color:#c9cdc4}.ec-card u{text-decoration:none;color:#c8ff00;font-weight:700}
+.ec-checks{display:grid;gap:8px}.ec-checks label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#c9cdc4;background:#171817;border:1px solid #2a2c29;border-radius:16px;padding:10px 12px}
+.ec-checks input{margin-top:3px;accent-color:#c8ff00;width:18px;height:18px;flex:none}
+.ec-play,.ec-mini{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(200,255,0,.45);background:rgba(200,255,0,.1);color:#c8ff00;font-size:12px;line-height:1;padding:0}
+.ec-mini{margin-left:8px}
+.ec-overlay button:focus-visible,.ec-overlay a:focus-visible,.ec-play:focus-visible,.ec-mini:focus-visible{outline:3px solid #c8ff00;outline-offset:2px}
+.pw-ex{align-items:center}
+@media (prefers-reduced-motion:reduce){.ec-bar i{transition:none}}
+</style>
+<script id="coach-logic">
+/* ---------- Animated exercise figures (side/front stick figure, forward kinematics) ---------- */
+const ECFigure = (function () {
+  'use strict';
+  const L = { torso: 56, thigh: 46, shin: 46, foot: 14, ua: 32, fa: 30, neck: 20, head: 11 };
+  const rad = d => d * Math.PI / 180;
+  const dn = (a, len) => [Math.sin(rad(a)) * len, Math.cos(rad(a)) * len];      // 0 = straight down, + = forward (+x)
+  const up = (a, len) => [Math.sin(rad(a)) * len, -Math.cos(rad(a)) * len];     // 0 = straight up, + = forward
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const deg = r => r * 180 / Math.PI;
+  const GROUND = 180;
+
+  // pose: {t, nk, near:{th,sh,ua,fa,fo}, far:{...}, anchor:{pt,x,y}}
+  function P(t, th, sh, ua, fa, ex) {
+    ex = ex || {};
+    const near = { th, sh, ua, fa, fo: ex.fo == null ? 25 : ex.fo };
+    const f = ex.far;
+    const far = f ? { th: f[0], sh: f[1], ua: f[2], fa: f[3], fo: ex.fo == null ? 25 : ex.fo } : { ...near };
+    const a = ex.an || ['ankle', 110, 172];
+    return { t, nk: ex.nk || 0, near, far, anchor: { pt: a[0], x: a[1], y: a[2] } };
+  }
+
+  // two-bone IK (y-down). bend = +1 / -1 picks which way the middle joint points
+  function ik2(S, T, a, b, bend) {
+    let d = Math.hypot(T[0] - S[0], T[1] - S[1]);
+    d = Math.max(Math.abs(a - b) + 0.01, Math.min(a + b - 0.01, d));
+    const A = Math.acos((a * a + d * d - b * b) / (2 * a * d));
+    const th = Math.atan2(T[1] - S[1], T[0] - S[0]) + bend * A;
+    return [S[0] + a * Math.cos(th), S[1] + a * Math.sin(th)];
+  }
+  const angDown = (from, to) => deg(Math.atan2(to[0] - from[0], to[1] - from[1]));
+
+  function joints(p) {
+    const hip = [0, 0], sh = add(hip, up(p.t, L.torso));
+    const head = add(sh, up(p.t + p.nk, L.neck + 6));
+    const limb = g => {
+      const kn = add(hip, dn(g.th, L.thigh)), an = add(kn, dn(g.sh, L.shin));
+      const toe = add(an, [Math.cos(rad(g.fo)) * L.foot, Math.sin(rad(g.fo)) * L.foot]);
+      const el = add(sh, dn(g.ua, L.ua)), wr = add(el, dn(g.fa, L.fa));
+      return { kn, an, toe, el, wr };
+    };
+    const n = limb(p.near), f = limb(p.far);
+    const J = { hip, sh, head, kn: n.kn, an: n.an, toe: n.toe, el: n.el, wr: n.wr, fkn: f.kn, fan: f.an, ftoe: f.toe, fel: f.el, fwr: f.wr };
+    const ref = J[p.anchor.pt === 'ankle' ? 'an' : p.anchor.pt === 'wrist' ? 'wr' : 'hip'];
+    const dx = p.anchor.x - ref[0], dy = p.anchor.y - ref[1];
+    Object.keys(J).forEach(k => { J[k] = [J[k][0] + dx, J[k][1] + dy]; });
+    return J;
+  }
+
+  // prone (push-up / plank) pose: straight body line at angle phi above the floor, wrists planted under shoulders
+  function prone(phi, ex) {
+    ex = ex || {};
+    const ankle = ex.ankle || [22, 172], dxw = ex.dxw || 0;
+    const base = P(90 - phi, phi - 90, phi - 90, 0, 0, { fo: 70, an: ['ankle', ankle[0], ankle[1]], far: ex.far });
+    const J = joints(base);
+    const target = [J.sh[0] + dxw, 178];
+    const el = ik2(J.sh, target, L.ua, L.fa, +1);
+    base.near.ua = base.far.ua = angDown(J.sh, el);
+    base.near.fa = base.far.fa = angDown(el, target);
+    if (ex.hipAnchor) { const J2 = joints(base); base.anchor = { pt: 'hip', x: J2.hip[0], y: J2.hip[1] }; }
+    return base;
+  }
+
+  const FRONT = (arm, leg, hop) => ({ front: true, arm, leg, hop: hop || 0 });
+
+  const PATTERNS = {
+    squat: { view: 'side', frames: [P(0, 0, 0, 8, 8), P(42, 90, -30, 85, 88, { nk: -12 })], seq: [0, 1], move: 1100, hold: 350 },
+    lunge: { view: 'side', frames: [P(0, 0, 0, 10, 10, { an: ['ankle', 170, 172] }), P(4, 90, 0, 10, 10, { far: [-40, -78, 10, 10], an: ['ankle', 170, 172] })], seq: [0, 1], move: 1100, hold: 350 },
+    pushup: { view: 'side', frames: [prone(22.3), prone(8)], seq: [0, 1], move: 1000, hold: 300 },
+    plank: { view: 'side', frames: [prone(22.3, { hipAnchor: true }), prone(19.5, { hipAnchor: true })], seq: [0, 1], move: 900, hold: 500 },
+    climber: (function () {
+      const A = prone(22.3, { hipAnchor: true, far: [65, -75, 0, 0] }), B = prone(22.3, { hipAnchor: true });
+      // frame B: swap legs (near knee drives, far leg straight)
+      const straight = B.near;
+      B.near = { ...A.far, ua: straight.ua, fa: straight.fa }; B.far = { ...straight };
+      A.near = { ...straight }; A.far = { th: 65, sh: -75, ua: straight.ua, fa: straight.fa, fo: 70 };
+      return { view: 'side', floor: true, frames: [A, B], seq: [0, 1], move: 450, hold: 80 };
+    })(),
+    bridge: { view: 'side', frames: [P(-90, 125, 55, 88, 88, { an: ['ankle', 192, 172] }), P(-115, 115, 21, 88, 88, { an: ['ankle', 192, 172] })], seq: [0, 1], move: 1100, hold: 500 },
+    hinge: { view: 'side', weights: true, frames: [P(0, 0, 0, 4, 4, { nk: 0 }), P(78, 22, -3, 0, 0, { nk: -30 })], seq: [0, 1], move: 1300, hold: 350 },
+    press: { view: 'side', weights: true, frames: [P(0, 0, 0, 25, 180), P(0, 0, 0, 176, 178)], seq: [0, 1], move: 1000, hold: 350 },
+    row: { view: 'side', weights: true, frames: [P(68, 20, -4, 0, 0, { nk: -28 }), P(68, 20, -4, -72, 2, { nk: -28 })], seq: [0, 1], move: 900, hold: 350 },
+    curl: { view: 'side', weights: true, frames: [P(0, 0, 0, 2, 2), P(0, 0, 0, 4, 150)], seq: [0, 1], move: 1000, hold: 350 },
+    raise: { view: 'front', weights: true, frames: [FRONT(8, 5), FRONT(88, 5)], seq: [0, 1], move: 1000, hold: 350 },
+    jacks: { view: 'front', frames: [FRONT(8, 4), FRONT(168, 24, -4)], seq: [0, 1], move: 420, hold: 60 },
+    bench: { view: 'side', weights: true, bench: true, frames: [P(-90, 80, 36, 10, 175, { an: ['hip', 118, 130] }), P(-90, 80, 36, 175, 178, { an: ['hip', 118, 130] })], seq: [0, 1], move: 1000, hold: 350 },
+    crunch: { view: 'side', frames: [P(-90, 125, 55, -100, -150, { an: ['ankle', 198, 172] }), P(-52, 125, 55, -100, -150, { nk: 18, an: ['ankle', 198, 172] })], seq: [0, 1], move: 900, hold: 300 },
+    highknees: { view: 'side', frames: [
+      P(4, 90, 0, -40, -10, { an: ['hip', 110, 80], far: [0, 0, 45, 130] }),
+      P(4, 0, 0, 45, 130, { an: ['hip', 110, 80], far: [90, 0, -40, -10] })], seq: [0, 1], move: 330, hold: 40 },
+    walk: { view: 'side', frames: [
+      P(3, 25, 22, -25, -10, { an: ['hip', 110, 84], far: [-20, -40, 30, 40] }),
+      P(3, -20, -40, 30, 40, { an: ['hip', 110, 84], far: [25, 22, -25, -10] })], seq: [0, 1], move: 650, hold: 60 },
+    burpee: { view: 'side', frames: [
+      P(0, 0, 0, 4, 4, { an: ['ankle', 130, 172] }),
+      P(60, 100, -35, -5, -5, { an: ['ankle', 130, 172] }),
+      prone(22.3, { ankle: [40, 172] }),
+      P(0, 0, 0, 176, 178, { an: ['ankle', 130, 154] })], seq: [0, 1, 2, 1, 3], move: 620, hold: 120 }
+  };
+
+  const ease = x => 0.5 - Math.cos(Math.PI * x) / 2;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function lerpObj(a, b, k) {
+    if (typeof a === 'number') return lerp(a, b, k);
+    if (typeof a !== 'object' || a === null) return b;
+    const o = {}; Object.keys(a).forEach(key => { o[key] = (key === 'pt' || key === 'front') ? a[key] : lerpObj(a[key], b[key], k); }); return o;
+  }
+  function poseAt(key, tMs) {
+    const pat = PATTERNS[key]; const seq = pat.seq, n = seq.length, seg = pat.move + pat.hold, cyc = seg * n;
+    const t = ((tMs % cyc) + cyc) % cyc, i = Math.floor(t / seg), local = t - i * seg;
+    const A = pat.frames[seq[i]], B = pat.frames[seq[(i + 1) % n]];
+    if (local < pat.hold) return A;
+    return lerpObj(A, B, ease((local - pat.hold) / pat.move));
+  }
+
+  // shapes -------------------------------------------------------------
+  function frontJoints(p) {
+    const hy = 172 - 92 * Math.cos(rad(p.leg)) + p.hop, hx = 120;
+    const hipL = [hx - 8, hy], hipR = [hx + 8, hy], shL = [hx - 17, hy - 54], shR = [hx + 17, hy - 54];
+    const arm = (s, sgn) => [s[0] + sgn * Math.sin(rad(p.arm)) * 62, s[1] + Math.cos(rad(p.arm)) * 62];
+    const leg = (h, sgn) => [h[0] + sgn * Math.sin(rad(p.leg)) * 92, h[1] + Math.cos(rad(p.leg)) * 92];
+    return { hipL, hipR, shL, shR, neck: [hx, hy - 54], head: [hx, hy - 54 - 22], wL: arm(shL, -1), wR: arm(shR, 1), aL: leg(hipL, -1), aR: leg(hipR, 1) };
+  }
+  function shapes(key, p) {
+    const pat = PATTERNS[key], segs = [], dots = [];
+    const S = (a, b, cls) => segs.push({ a, b, cls });
+    if (p.front) {
+      const J = frontJoints(p);
+      S(J.hipL, J.hipR, 'torso'); S(J.neck, [(J.hipL[0] + J.hipR[0]) / 2, J.hipL[1]], 'torso'); S(J.shL, J.shR, 'torso');
+      S(J.hipL, J.aL, 'limb'); S(J.hipR, J.aR, 'limb'); S(J.shL, J.wL, 'limb'); S(J.shR, J.wR, 'limb');
+      dots.push({ c: J.head, r: L.head, cls: 'head' });
+      if (pat.weights) { dots.push({ c: J.wL, r: 5, cls: 'wt' }); dots.push({ c: J.wR, r: 5, cls: 'wt' }); }
+      return { segs, dots, J };
+    }
+    const J = joints(p);
+    if (pat.floor) ['kn', 'an', 'toe', 'fkn', 'fan', 'ftoe'].forEach(k => { if (J[k][1] > 178) J[k] = [J[k][0], 178]; });   // the leg brushes the floor but never goes through it
+    const farOff = [-7, 0];
+    const fo = pt => add(pt, farOff);
+    S(fo(J.hip), fo(J.fkn), 'far'); S(fo(J.fkn), fo(J.fan), 'far'); S(fo(J.fan), fo(J.ftoe), 'far');
+    S(fo(J.sh), fo(J.fel), 'far'); S(fo(J.fel), fo(J.fwr), 'far');
+    S(J.hip, J.sh, 'torso'); S(J.sh, J.head, 'neck');
+    S(J.hip, J.kn, 'limb'); S(J.kn, J.an, 'limb'); S(J.an, J.toe, 'limb');
+    S(J.sh, J.el, 'limb'); S(J.el, J.wr, 'limb');
+    dots.push({ c: add(J.head, up(p.t + p.nk, 5)), r: L.head, cls: 'head' });
+    if (pat.weights) { dots.push({ c: J.wr, r: 5.5, cls: 'wt' }); dots.push({ c: fo(J.fwr), r: 5.5, cls: 'wt far' }); }
+    return { segs, dots, J };
+  }
+  const COL = { torso: '#e9ece4', neck: '#e9ece4', limb: '#c8ff00', far: 'rgba(200,255,0,.38)', head: '#e9ece4', wt: '#0b0c0b' };
+  function svgInner(key, p) {
+    const pat = PATTERNS[key], sh = shapes(key, p);
+    let out = `<line x1="8" y1="${GROUND}" x2="232" y2="${GROUND}" stroke="#2a2c29" stroke-width="3" stroke-linecap="round"/>`;
+    if (pat.bench) { const h = sh.J.hip; out += `<rect x="${h[0] - 92}" y="${h[1] + 8}" width="104" height="9" rx="3" fill="#3a3d38"/><rect x="${h[0] - 80}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/><rect x="${h[0] - 6}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/>`; }
+    sh.segs.forEach(s => { out += `<line x1="${s.a[0].toFixed(1)}" y1="${s.a[1].toFixed(1)}" x2="${s.b[0].toFixed(1)}" y2="${s.b[1].toFixed(1)}" stroke="${COL[s.cls]}" stroke-width="${s.cls === 'torso' ? 9 : 7}" stroke-linecap="round"/>`; });
+    sh.dots.forEach(d => { out += d.cls === 'head' ? `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.head}"/>` : `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.wt}" stroke="#c8ff00" stroke-width="2.5" opacity="${d.cls.includes('far') ? .5 : 1}"/>`; });
+    return out;
+  }
+  const VB = {};
+  function viewBox(key) {
+    if (VB[key]) return VB[key];
+    const pat = PATTERNS[key], seg = pat.move + pat.hold, cyc = seg * pat.seq.length;
+    let minY = 1e9, minX = 1e9, maxX = -1e9;
+    for (let t = 0; t < cyc; t += 40) {
+      const sh = shapes(key, poseAt(key, t));
+      sh.segs.forEach(s => [s.a, s.b].forEach(q => { minY = Math.min(minY, q[1] - 5); minX = Math.min(minX, q[0] - 8); maxX = Math.max(maxX, q[0] + 8); }));
+      sh.dots.forEach(d => { minY = Math.min(minY, d.c[1] - d.r - 3); minX = Math.min(minX, d.c[0] - d.r); maxX = Math.max(maxX, d.c[0] + d.r); });
+    }
+    const y0 = Math.floor(Math.min(minY - 6, 192 - 150)), h = 192 - y0;
+    return (VB[key] = { x: 0, y: y0, w: 240, h, minX, maxX, minY });
+  }
+  return { PATTERNS, poseAt, shapes, svgInner, viewBox, P, prone, lerpObj, ease, joints, frontJoints, L, GROUND, rad, dn, up, add, ik2 };
+})();
+if (typeof window !== 'undefined') window.ECFigure = ECFigure;
+
+/* ---------- Form analysis (works on pose landmarks; no camera or model needed to test) ---------- */
+const ECAnalysis = (function () {
+  'use strict';
+  // MediaPipe pose landmark indices
+  const IDX = { nose: 0, shL: 11, shR: 12, elL: 13, elR: 14, wrL: 15, wrR: 16, hipL: 23, hipR: 24, knL: 25, knR: 26, anL: 27, anR: 28, heL: 29, heR: 30, ftL: 31, ftR: 32 };
+  const CONNECTIONS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32], [27, 29], [28, 30]];
+  const deg = r => r * 180 / Math.PI;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function angle(a, b, c) {
+    const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+    const d = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y); if (d < 1e-9) return NaN;
+    return deg(Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / d))));
+  }
+
+  // what each supported exercise needs ----------------------------------------------------
+  const SPECS = {
+    squat:  { label: 'Squat',          sig: 'knee',  mode: 'valley', minAmp: 35, minRep: 0.9, hold: false },
+    lunge:  { label: 'Lunge',          sig: 'knee',  mode: 'valley', minAmp: 35, minRep: 0.9, hold: false },
+    pushup: { label: 'Push-up',        sig: 'elbow', mode: 'valley', minAmp: 30, minRep: 0.7, hold: false },
+    hinge:  { label: 'Hip hinge (deadlift)', sig: 'hip', mode: 'valley', minAmp: 30, minRep: 1.0, hold: false },
+    bridge: { label: 'Glute bridge',   sig: 'hip',   mode: 'peak',   minAmp: 10, minRep: 0.9, hold: false },
+    plank:  { label: 'Plank',          sig: 'body',  hold: true }
+  };
+
+  function pick(frame, name, side, aspect) {
+    const p = frame.lm[IDX[name + side]] || frame.lm[IDX[name]];
+    return { x: p[0] * aspect, y: p[1], v: p[2] == null ? 1 : p[2] };
+  }
+  function chooseSide(frames) {
+    const sum = s => frames.reduce((a, f) => a + ['sh', 'hip', 'kn', 'an'].reduce((q, n) => q + (f.lm[IDX[n + s]] ? (f.lm[IDX[n + s]][2] == null ? 1 : f.lm[IDX[n + s]][2]) : 0), 0), 0);
+    return sum('L') >= sum('R') ? 'L' : 'R';
+  }
+  function frameMetrics(f, side, aspect) {
+    const sh = pick(f, 'sh', side, aspect), hip = pick(f, 'hip', side, aspect), kn = pick(f, 'kn', side, aspect), an = pick(f, 'an', side, aspect), el = pick(f, 'el', side, aspect), wr = pick(f, 'wr', side, aspect);
+    const vis = Math.min(sh.v, hip.v, kn.v, an.v);
+    const visArm = Math.min(sh.v, el.v, wr.v);
+    const tor = { x: sh.x - hip.x, y: sh.y - hip.y };
+    const m = { vis, visArm, knee: angle(hip, kn, an), hip: angle(sh, hip, kn), elbow: angle(sh, el, wr), body: angle(sh, hip, an) };
+    const dx = sh.x - an.x;
+    if (Math.abs(dx) > 1e-6) { const t = (hip.x - an.x) / dx, lineY = an.y + t * (sh.y - an.y); m.dev = (hip.y - lineY) / dist(sh, an); } else m.dev = NaN;
+    m.torsoLean = deg(Math.atan2(Math.abs(tor.x), Math.max(1e-9, Math.abs(tor.y))));       // 0 upright .. 90 horizontal
+    return m;
+  }
+  function interp(arr, t, maxGap) {
+    const out = arr.slice(); let i = 0;
+    while (i < out.length) {
+      if (!Number.isNaN(out[i])) { i++; continue; }
+      let j = i; while (j < out.length && Number.isNaN(out[j])) j++;
+      if (i > 0 && j < out.length && t[j] - t[i - 1] <= maxGap) for (let k = i; k < j; k++) out[k] = out[i - 1] + (out[j] - out[i - 1]) * ((t[k] - t[i - 1]) / (t[j] - t[i - 1]));
+      i = j;
+    }
+    return out;
+  }
+  function smooth(arr, w) {
+    const h = Math.floor(w / 2);
+    return arr.map((_, i) => { let s = 0, n = 0; for (let k = i - h; k <= i + h; k++) if (k >= 0 && k < arr.length && !Number.isNaN(arr[k])) { s += arr[k]; n++; } return n ? s / n : NaN; });
+  }
+  const finite = a => a.filter(x => Number.isFinite(x));
+  const mean = a => { const f = finite(a); return f.length ? f.reduce((x, y) => x + y, 0) / f.length : NaN; };
+  const sd = a => { const f = finite(a), m = mean(f); return f.length ? Math.sqrt(f.reduce((x, y) => x + (y - m) * (y - m), 0) / f.length) : NaN; };
+  const minOf = a => { const f = finite(a); return f.length ? Math.min(...f) : NaN; };
+  const maxOf = a => { const f = finite(a); return f.length ? Math.max(...f) : NaN; };
+
+  function pct(arr, q) { const f = finite(arr).slice().sort((x, y) => x - y); if (!f.length) return NaN; const i = (f.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return f[lo] + (f[hi] - f[lo]) * (i - lo); }
+  // Rep detection that adapts to the person's own range of motion (so shallow reps still count and get judged)
+  function findReps(sig, t, spec) {
+    const neg = spec.mode === 'peak';
+    const s = neg ? sig.map(v => -v) : sig.slice();
+    const top = pct(s, 0.95), low = pct(s, 0.05), amp = top - low;
+    if (!(amp >= spec.minAmp)) return [];
+    const enter = top - 0.42 * amp, exit = top - 0.22 * amp;
+    const segs = []; let i = 0;
+    while (i < s.length) {
+      if (Number.isNaN(s[i]) || s[i] >= enter) { i++; continue; }
+      let j = i; while (j < s.length && (Number.isNaN(s[j]) || s[j] < exit)) j++;
+      segs.push([i, j - 1]); i = j;
+    }
+    const reps = [];
+    segs.forEach(([a, b]) => {
+      let bottom = a; for (let k = a; k <= b; k++) if (!Number.isNaN(s[k]) && s[k] < s[bottom]) bottom = k;
+      let start = a; while (start > 0 && (Number.isNaN(s[start - 1]) || s[start - 1] < exit)) start--;
+      const end = Math.min(s.length - 1, b + 1);
+      if (start === 0 && s[0] < exit) return;                      // video started mid-rep
+      if (b >= s.length - 1) return;                                // video ended mid-rep
+      if (t[end] - t[start] < spec.minRep * 0.6) return;
+      reps.push({ start, bottom, end });
+    });
+    return reps;
+  }
+
+  const LV = { good: 1, warn: 0.5, bad: 0 };
+  // rule tables ------------------------------------------------------------------------------
+  const RULES = {
+    squat: [
+      { id: 'depth', w: 3, eval: r => r.kneeMin <= 100 ? ['good', 'Depth: hips reached about parallel'] : r.kneeMin <= 115 ? ['warn', 'Depth: just short of parallel'] : ['bad', 'Depth: stopped well above parallel'],
+        fix: 'Sit your hips back and down until your thighs are about parallel to the floor. Keep your whole foot on the ground. If you cannot get lower, hold on to something for balance and work on ankle and hip mobility.' },
+      { id: 'lean', w: 2, eval: r => r.torsoAtBottom <= 60 ? ['good', 'Chest stayed proud'] : r.torsoAtBottom <= 72 ? ['warn', 'Leaning forward a little too much'] : ['bad', 'Chest dropped too far forward'],
+        fix: 'Keep your chest up and look straight ahead. Think “sit between your heels”, push your knees out and brace your core before every rep.' },
+      { id: 'lockout', w: 1, eval: r => r.topKnee >= 160 ? ['good', 'Stood up fully'] : ['warn', 'Did not stand up fully at the top'],
+        fix: 'Finish every rep standing tall with your knees and hips fully straight, then squeeze your glutes.' },
+      { id: 'tempo', w: 1, eval: r => r.total >= 1.4 ? ['good', 'Controlled speed'] : ['warn', 'Rushing the rep'],
+        fix: 'Slow down: take about 2 seconds to lower, pause for a beat at the bottom, then drive up.' }
+    ],
+    lunge: [
+      { id: 'depth', w: 3, eval: r => r.kneeMin <= 105 ? ['good', 'Depth: front knee reached about 90°'] : r.kneeMin <= 120 ? ['warn', 'Depth: could sink a little lower'] : ['bad', 'Depth: too shallow'],
+        fix: 'Lower straight down until your front thigh is about parallel to the floor and your back knee hovers just above the ground.' },
+      { id: 'upright', w: 2, eval: r => r.torsoAtBottom <= 25 ? ['good', 'Torso stayed upright'] : r.torsoAtBottom <= 40 ? ['warn', 'Leaning forward a little'] : ['bad', 'Torso leaning too far forward'],
+        fix: 'Stay tall: shoulders over hips, eyes forward. Take a slightly shorter step if you keep tipping forward.' },
+      { id: 'lockout', w: 1, eval: r => r.topKnee >= 160 ? ['good', 'Stood up fully'] : ['warn', 'Did not stand up fully'],
+        fix: 'Press through your front heel and stand all the way up between reps.' },
+      { id: 'tempo', w: 1, eval: r => r.total >= 1.4 ? ['good', 'Controlled speed'] : ['warn', 'Rushing the rep'],
+        fix: 'Control the way down (about 2 seconds) and avoid bouncing out of the bottom.' }
+    ],
+    pushup: [
+      { id: 'depth', w: 3, eval: r => r.elbowMin <= 100 ? ['good', 'Depth: chest went low'] : r.elbowMin <= 115 ? ['warn', 'Depth: a few more degrees to go'] : ['bad', 'Depth: only a half rep'],
+        fix: 'Lower until your elbows reach about 90° and your chest is a fist-width from the floor. If that is too hard, use an incline (hands on a bench) so you can keep full range.' },
+      { id: 'hips', w: 3, eval: r => r.devMean > 0.09 ? ['bad', 'Hips sagging toward the floor'] : r.devMean > 0.05 ? ['warn', 'Hips starting to sag'] : r.devMean < -0.1 ? ['bad', 'Hips piking up'] : r.devMean < -0.06 ? ['warn', 'Hips a little high'] : ['good', 'Body stayed in one straight line'],
+        fix: 'Squeeze your glutes and abs so your body is one straight plank from head to heels. Sagging hips mean your core is tiring - drop to your knees or an incline for the last reps.' },
+      { id: 'lockout', w: 1, eval: r => r.elbowMax >= 155 ? ['good', 'Locked out at the top'] : ['warn', 'Did not fully straighten your arms'],
+        fix: 'Press all the way up until your arms are straight at the top of each rep.' },
+      { id: 'tempo', w: 1, eval: r => r.total >= 1.2 ? ['good', 'Controlled speed'] : ['warn', 'Rushing the rep'],
+        fix: 'Lower for about 2 seconds and press up smoothly - no dropping or bouncing.' }
+    ],
+    hinge: [
+      { id: 'hinge', w: 3, eval: r => r.hipMin <= 115 ? ['good', 'Good hip hinge depth'] : r.hipMin <= 135 ? ['warn', 'Could hinge a bit deeper'] : ['bad', 'Barely hinging at the hips'],
+        fix: 'Push your hips straight back like closing a car door with your bum, and let your torso tip forward until you feel a stretch in your hamstrings.' },
+      { id: 'knees', w: 2, eval: r => r.kneeMin >= 140 ? ['good', 'Knees stayed soft, not squatting'] : r.kneeMin >= 125 ? ['warn', 'Knees bending a lot'] : ['bad', 'Turning it into a squat'],
+        fix: 'Keep only a soft bend in your knees and let the movement come from your hips. Think “hips back”, not “knees forward”.' },
+      { id: 'lockout', w: 1, eval: r => r.hipMax >= 165 ? ['good', 'Finished standing tall'] : ['warn', 'Did not finish standing tall'],
+        fix: 'At the top, stand fully upright and squeeze your glutes - do not lean back.' },
+      { id: 'tempo', w: 1, eval: r => r.total >= 1.8 ? ['good', 'Controlled speed'] : ['warn', 'Rushing the rep'],
+        fix: 'Lower slowly (2–3 seconds) and keep the weight close to your legs.' }
+    ],
+    bridge: [
+      { id: 'top', w: 3, eval: r => r.hipMax >= 165 ? ['good', 'Hips fully extended at the top'] : r.hipMax >= 150 ? ['warn', 'Hips could go a little higher'] : ['bad', 'Hips not lifting high enough'],
+        fix: 'Drive through your heels and squeeze your glutes until your body makes a straight line from shoulders to knees.' },
+      { id: 'feet', w: 1, eval: r => (r.kneeAtTop >= 75 && r.kneeAtTop <= 115) ? ['good', 'Good foot position'] : ['warn', 'Foot position could be adjusted'],
+        fix: 'Place your feet about hip-width apart with your knees bent to roughly 90° at the top.' },
+      { id: 'tempo', w: 1, eval: r => r.total >= 1.4 ? ['good', 'Controlled speed'] : ['warn', 'Rushing the rep'],
+        fix: 'Lift smoothly, pause and squeeze for a second at the top, then lower under control.' }
+    ],
+    plank: [
+      { id: 'line', w: 3, eval: r => r.devMean > 0.09 ? ['bad', 'Hips sagging'] : r.devMean > 0.05 ? ['warn', 'Hips starting to sag'] : r.devMean < -0.1 ? ['bad', 'Hips too high'] : r.devMean < -0.06 ? ['warn', 'Hips a little high'] : ['good', 'Body held in a straight line'],
+        fix: 'Squeeze your glutes, brace your abs and push the floor away so your body forms one straight line from head to heels.' },
+      { id: 'steady', w: 1, eval: r => r.devSd <= 0.03 ? ['good', 'Held steady'] : ['warn', 'Hips drifting up and down'],
+        fix: 'Breathe steadily and keep your core tight. If you are shaking, stop the hold and rest - quality beats time.' }
+    ]
+  };
+
+  const nearMax = (arr, a, b, pad) => { let m = NaN; for (let k = Math.max(0, a - pad); k <= Math.min(arr.length - 1, b + pad); k++) { if (k > a && k < b) continue; if (Number.isFinite(arr[k]) && !(m >= arr[k])) m = arr[k]; } return m; };
+  function repMetrics(key, frames, M, S, t, rep) {
+    const a = rep.start, b = rep.end, bm = rep.bottom;
+    const slice = arr => arr.slice(a, b + 1);
+    const r = { start: t[a], bottom: t[bm], end: t[b], total: t[b] - t[a], desc: t[bm] - t[a], asc: t[b] - t[bm] };
+    r.kneeMin = minOf(slice(S.knee)); r.kneeAtTop = S.knee[bm]; r.topKnee = nearMax(S.knee, a, b, 5);
+    r.torsoAtBottom = S.torsoLean[bm];
+    r.elbowMin = minOf(slice(S.elbow)); r.elbowMax = nearMax(S.elbow, a, b, 5);
+    r.devMean = mean(slice(S.dev)); r.hipMin = minOf(slice(S.hip)); r.hipMax = maxOf(slice(S.hip));
+    if (key === 'bridge') { r.hipMax = S.hip[bm]; r.kneeAtTop = S.knee[bm]; r.total = t[b] - t[a]; }
+    if (key === 'hinge') r.hipMax = nearMax(S.hip, a, b, 5);
+    return r;
+  }
+
+  function analyze(key, frames, opts) {
+    opts = opts || {}; const aspect = opts.aspect || 1, spec = SPECS[key];
+    if (!spec) return { ok: false, error: 'unsupported', message: 'Automatic form check is not available for this exercise yet.' };
+    if (!frames || frames.length < 8) return { ok: false, error: 'noframes', message: 'I could not detect a person in the video. Make sure your whole body is in frame with good light.' };
+    const side = chooseSide(frames), t = frames.map(f => f.t);
+    const raw = frames.map(f => frameMetrics(f, side, aspect));
+    const vis = raw.map(m => m.vis), goodVis = vis.filter(v => v >= 0.4).length / vis.length;
+    if (goodVis < 0.5) return { ok: false, error: 'visibility', message: 'I could not see your whole body clearly. Film from the side, 2–3 metres away, with your head to feet in frame and good light.' };
+    const S = {};
+    ['knee', 'hip', 'elbow', 'body', 'torsoLean', 'dev'].forEach(k => {
+      const series = raw.map(m => (m.vis >= 0.4 && Number.isFinite(m[k])) ? m[k] : NaN);
+      S[k] = smooth(interp(series, t, 0.6), 5);
+    });
+    // is the person facing the camera instead of side-on?
+    let faceOn = 0, n = 0;
+    frames.forEach(f => { const a = f.lm[IDX.shL], b = f.lm[IDX.shR], h = f.lm[IDX.hipL], g = f.lm[IDX.hipR]; if (a && b && h && g && Math.min(a[2], b[2], h[2], g[2]) > 0.5) { const sw = Math.abs(a[0] - b[0]) * aspect, tl = Math.hypot((a[0] + b[0]) / 2 * aspect - (h[0] + g[0]) / 2 * aspect, (a[1] + b[1]) / 2 - (h[1] + g[1]) / 2); if (tl > 0.05) { faceOn += sw / tl > 0.75 ? 1 : 0; n++; } } });
+    const notes = [];
+    if (n > 10 && faceOn / n > 0.6) notes.push('You seem to be facing the camera. For the most accurate check, film from the side.');
+    if (goodVis < 0.8) notes.push('Parts of your body were hidden or blurry in some frames, so a few reps may be judged less accurately.');
+
+    const res = { ok: true, key, label: spec.label, side, notes, frames: frames.length, duration: t[t.length - 1] - t[0], series: S, t };
+    if (spec.hold) {
+      const valid = S.dev.map((v, i) => Number.isFinite(v) && S.torsoLean[i] > 50);
+      let best = [0, -1], i = 0;
+      while (i < valid.length) { if (!valid[i]) { i++; continue; } let j = i; while (j < valid.length && valid[j]) j++; if (j - 1 - i > best[1] - best[0]) best = [i, j - 1]; i = j; }
+      const holdSeg = S.dev.slice(best[0], best[1] + 1), holdSec = best[1] >= best[0] ? t[best[1]] - t[best[0]] : 0;
+      if (holdSec < 2) return { ok: false, error: 'nohold', message: 'I could not find a steady plank hold. Hold the position for at least 5 seconds, filmed from the side.' };
+      const m = { devMean: mean(holdSeg), devSd: sd(holdSeg) };
+      res.holdSeconds = holdSec; res.holdRange = [t[best[0]], t[best[1]]]; res.reps = [];
+      res.issues = RULES.plank.map(rule => { const [lv, text] = rule.eval(m); return { id: rule.id, level: lv, text, fix: rule.fix, w: rule.w, reps: [] }; });
+      res.summaryLine = 'Held for ' + holdSec.toFixed(0) + ' seconds.';
+    } else {
+      const sig = S[spec.sig];
+      const reps = findReps(sig, t, spec);
+      if (!reps.length) return { ok: false, error: 'noreps', message: 'I could not count any full reps. Make sure your whole body is in frame, film from the side, and do at least 3 full-range reps.' };
+      res.reps = reps.map((r, i) => ({ n: i + 1, ...repMetrics(key, frames, null, S, t, r) }));
+      res.issues = RULES[key].map(rule => {
+        const per = res.reps.map(r => rule.eval(r)), worst = per.some(p => p[0] === 'bad') ? 'bad' : per.some(p => p[0] === 'warn') ? 'warn' : 'good';
+        const bad = res.reps.filter((r, i) => per[i][0] === 'bad').map(r => r.n), warn = res.reps.filter((r, i) => per[i][0] === 'warn').map(r => r.n);
+        const failing = worst === 'good' ? [] : per.map((p, i) => p[0] !== 'good' ? res.reps[i].n : null).filter(Boolean);
+        const sample = per.find(p => p[0] === worst) || per[0];
+        return { id: rule.id, level: worst, text: sample[1], fix: rule.fix, w: rule.w, reps: failing, badReps: bad, warnReps: warn, scores: per.map(p => LV[p[0]]) };
+      });
+      res.summaryLine = res.reps.length + (res.reps.length === 1 ? ' rep' : ' reps') + ' counted.';
+    }
+    // score
+    let tot = 0, wsum = 0;
+    res.issues.forEach(is => { const avg = is.scores ? is.scores.reduce((a, b) => a + b, 0) / is.scores.length : LV[is.level]; tot += avg * is.w; wsum += is.w; });
+    res.score = Math.round(100 * tot / wsum);
+    res.grade = res.score >= 85 ? 'Great form' : res.score >= 65 ? 'Good, with a few fixes' : res.score >= 40 ? 'Needs work' : 'Let’s rebuild the basics';
+    return res;
+  }
+  return { IDX, CONNECTIONS, SPECS, RULES, analyze, frameMetrics, angle, findReps };
+})();
+if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
+
+/* ---------- Exercise guide + Form Coach UI ---------- */
+(function () {
+  'use strict';
+  const $ = (id, root) => (root || document).querySelector('#' + id);
+  const esc = v => (typeof escapeHTML === 'function' ? escapeHTML(String(v)) : String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const F = ECFigure, A = ECAnalysis;
+  const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ------------------------------------------------------------------ content
+  const GUIDES = {
+    squat: { title: 'Squat', cues: ['Stand with your feet about shoulder-width apart, toes turned out slightly.', 'Brace your core, lift your chest and look straight ahead.', 'Push your hips back and bend your knees, lowering until your thighs are about parallel to the floor.', 'Keep your heels down and your knees tracking over your toes.', 'Drive through your whole foot to stand tall, then squeeze your glutes.'], mistakes: [['Knees caving in', 'Push your knees out in line with your toes. Imagine spreading the floor apart with your feet.'], ['Heels lifting', 'Shift your weight to the middle of your foot. A slightly raised heel (small plate) can help while you build ankle mobility.'], ['Chest dropping forward', 'Keep your chest proud. Holding a weight at your chest (goblet squat) helps you stay upright.']] },
+    lunge: { title: 'Lunge', cues: ['Stand tall with your feet together and your core braced.', 'Step back (or forward) into a long stride, keeping your torso upright.', 'Lower straight down until your front thigh is about parallel and your back knee hovers just above the floor.', 'Keep your front knee over your ankle, not collapsing inward.', 'Push through your front heel to return to standing.'], mistakes: [['Leaning forward', 'Stay tall with shoulders over hips. A slightly shorter stride helps.'], ['Front knee drifting in', 'Press your knee out in line with your second toe.'], ['Wobbling', 'Take a wider stance (like on train tracks) and slow the movement down.']] },
+    pushup: { title: 'Push-up', cues: ['Place your hands just wider than your shoulders, directly under them.', 'Make your body one straight line from head to heels - squeeze your glutes and abs.', 'Lower until your elbows are about 90° and your chest is a fist-width from the floor.', 'Keep your elbows at roughly 45° from your body, not flared out.', 'Press the floor away until your arms are straight.'], mistakes: [['Hips sagging', 'Squeeze your glutes and abs. If you cannot hold the line, do incline push-ups (hands on a bench).'], ['Hips piking up', 'Lower your hips until your body is a straight line and push through your whole hand.'], ['Half reps', 'Go all the way down and all the way up. Make it easier with an incline rather than shortening the range.']] },
+    plank: { title: 'Plank', cues: ['Set your hands (or forearms) under your shoulders.', 'Straighten your legs and tuck your toes under.', 'Squeeze your glutes and brace your abs so your body is one straight line.', 'Push the floor away and keep your neck long, eyes on the floor.', 'Breathe steadily and stop when your form breaks.'], mistakes: [['Hips sagging', 'Tilt your pelvis slightly and squeeze your glutes. Shorten the hold rather than sagging.'], ['Hips too high', 'Lower your hips until your shoulders, hips and heels line up.'], ['Holding your breath', 'Breathe slowly in and out through the whole hold.']] },
+    hinge: { title: 'Hip hinge (deadlift)', cues: ['Stand with your feet hip-width apart and the weight in front of your thighs.', 'Keep a soft bend in your knees and a long, flat back.', 'Push your hips straight back as if closing a door behind you, letting your torso tip forward.', 'Lower until you feel a strong stretch in your hamstrings, keeping the weight close to your legs.', 'Drive your hips forward to stand tall and squeeze your glutes.'], mistakes: [['Rounding your back', 'Brace your core and keep your chest proud. Only go as low as you can keep your back flat.'], ['Squatting it', 'Think hips back, not knees forward. Keep only a soft bend in the knees.'], ['Leaning back at the top', 'Finish tall by squeezing your glutes - do not lean back.']] },
+    bridge: { title: 'Glute bridge', cues: ['Lie on your back with your knees bent and your feet flat, hip-width apart.', 'Brace your core and press your lower back gently toward the floor.', 'Drive through your heels and lift your hips until your body forms a straight line from shoulders to knees.', 'Squeeze your glutes hard at the top for a second.', 'Lower slowly under control.'], mistakes: [['Arching your lower back', 'Stop when your body is a straight line and keep your ribs down.'], ['Pushing with your toes', 'Press through your heels to wake up your glutes.'], ['Not lifting high enough', 'Squeeze your glutes harder and move your feet a little closer to your body.']] },
+    press: { title: 'Overhead press', cues: ['Stand tall with the weights at shoulder height and your core braced.', 'Squeeze your glutes so your lower back stays neutral.', 'Press the weights straight up until your arms are fully extended beside your ears.', 'Keep your ribs down - do not lean back.', 'Lower under control back to your shoulders.'], mistakes: [['Leaning back', 'Brace your abs and glutes; use a lighter weight.'], ['Flared elbows', 'Keep your elbows slightly in front of your body.'], ['Not finishing overhead', 'Lock out your arms with biceps by your ears.']] },
+    row: { title: 'Bent-over row', cues: ['Hinge forward at the hips with a soft bend in the knees and a flat back.', 'Let the weights hang with your arms straight.', 'Pull your elbows back toward your hips, squeezing your shoulder blades together.', 'Pause for a beat at the top.', 'Lower slowly without rounding your back.'], mistakes: [['Rounding your back', 'Keep your chest proud and your core braced; use a lighter weight.'], ['Using momentum', 'Hold your torso still and pull with your back, not by jerking.'], ['Shrugging', 'Keep your shoulders down away from your ears.']] },
+    curl: { title: 'Biceps curl', cues: ['Stand tall with your elbows tucked at your sides.', 'Curl the weights up toward your shoulders without moving your elbows.', 'Squeeze at the top.', 'Lower slowly until your arms are straight.'], mistakes: [['Swinging your body', 'Brace your core and use a lighter weight.'], ['Elbows drifting forward', 'Pin your elbows to your sides.'], ['Dropping the weight', 'Take 2–3 seconds to lower.']] },
+    raise: { title: 'Lateral raise', cues: ['Stand tall with a weight in each hand at your sides.', 'With a slight bend in your elbows, lift your arms out to the sides to shoulder height.', 'Lead with your elbows, not your hands.', 'Lower slowly.'], mistakes: [['Shrugging', 'Keep your shoulders down; use a lighter weight.'], ['Swinging', 'Stand still and control the lift.'], ['Lifting too high', 'Stop at shoulder height.']] },
+    jacks: { title: 'Jumping jack', cues: ['Start standing with your feet together and arms at your sides.', 'Jump your feet out wide as your arms sweep overhead.', 'Jump back to the start.', 'Land softly on the balls of your feet and keep a steady rhythm.'], mistakes: [['Heavy landings', 'Land softly with bent knees.'], ['Arms not reaching overhead', 'Sweep your arms fully overhead each rep.']] },
+    climber: { title: 'Mountain climber', cues: ['Start in a high plank with your hands under your shoulders.', 'Drive one knee toward your chest.', 'Switch legs quickly while your hips stay level.', 'Keep your core tight and your shoulders over your hands.'], mistakes: [['Hips bouncing up', 'Keep your hips level with your shoulders.'], ['Hands drifting forward', 'Keep your shoulders over your wrists.']] },
+    burpee: { title: 'Burpee', cues: ['Stand tall, then squat down and place your hands on the floor.', 'Jump or step your feet back into a high plank.', 'Optionally lower into a push-up.', 'Jump your feet back toward your hands and explode up.', 'Land softly and go straight into the next rep.'], mistakes: [['Sagging in the plank', 'Squeeze your glutes and abs as you land in the plank.'], ['Rushing and losing form', 'Pace yourself - smooth reps beat sloppy fast ones.']] },
+    bench: { title: 'Bench / dumbbell press', cues: ['Lie on the bench with your feet planted and your shoulder blades pulled together.', 'Lower the weights to your mid-chest with your elbows at about 45°.', 'Press up until your arms are straight.', 'Keep your wrists stacked over your elbows.'], mistakes: [['Flared elbows', 'Tuck your elbows to about 45° from your body.'], ['Bouncing off the chest', 'Lower under control and press smoothly.'], ['Lifting your hips', 'Keep your feet planted and your glutes on the bench.']] },
+    crunch: { title: 'Crunch', cues: ['Lie on your back with your knees bent and your feet flat.', 'Place your hands lightly behind your head.', 'Curl your ribs toward your hips, lifting your shoulder blades off the floor.', 'Lower slowly.'], mistakes: [['Pulling on your neck', 'Keep your chin tucked slightly and your elbows wide.'], ['Using momentum', 'Slow down and exhale as you crunch.']] },
+    highknees: { title: 'High knees', cues: ['Stand tall and drive one knee up to about hip height.', 'Switch quickly, pumping your arms.', 'Stay on the balls of your feet with a tall torso.'], mistakes: [['Leaning back', 'Stay tall and drive your knees up in front of you.'], ['Flat-footed landings', 'Stay light on the balls of your feet.']] },
+    walk: { title: 'Brisk walk / easy cardio', cues: ['Stand tall with your shoulders relaxed.', 'Swing your arms naturally, opposite arm to leg.', 'Take steady strides and land softly heel-to-toe.', 'Keep a pace where you can still talk in sentences.'], mistakes: [['Slouching', 'Look ahead and keep your chest open.'], ['Overstriding', 'Take shorter, quicker steps.']] }
+  };
+  const GENERIC = { title: 'General form tips', cues: ['Move slowly and with control - no bouncing or swinging.', 'Brace your core and keep a neutral spine.', 'Breathe out on the effort and in on the easier part.', 'Use a range of motion you can control; stop a rep or two before form breaks.', 'Stop if you feel sharp pain or dizziness and ask a coach or doctor.'], mistakes: [['Rushing', 'Count 2 seconds down and 1 second up.'], ['Too heavy too soon', 'Choose a load you can lift with perfect form for every rep.']] };
+
+  // name -> pattern (and whether the camera form check supports it)
+  const MATCH = [
+    [/burpee/i, 'burpee', null, 'Shows the basic burpee. Skip the push-up or the jump to scale it.'],
+    [/side plank/i, null],
+    [/plank jack|plank shoulder|spider/i, 'plank', null, 'Hold the plank position shown, then add the jack, tap or knee drive while keeping your hips level.'],
+    [/mountain climber/i, 'climber'],
+    [/jumping jack|star jump/i, 'jacks'],
+    [/pike|handstand|dog/i, null],
+    [/push-?up/i, 'pushup', 'pushup', 'Shows the standard push-up. Hands on a bench make it easier; feet on a bench make it harder.'],
+    [/plank/i, 'plank', 'plank'],
+    [/glute bridge/i, 'bridge', 'bridge'],
+    [/bulgarian|plyometric lunge/i, 'lunge', null, 'Shows a regular lunge. Bulgarian split squats put your back foot up on a bench; plyometric lunges add a jump.'],
+    [/lunge/i, 'lunge', 'lunge'],
+    [/thruster/i, 'squat', null, 'Shows the squat part. As you stand up, press the weights overhead.'],
+    [/cossack|pistol/i, null],
+    [/squat to calf/i, 'squat', null, 'Shows the squat. Rise onto your toes at the top.'],
+    [/jump squat|180|squat pulse/i, 'squat', null, 'Shows the squat. Jump (or pulse in the bottom half) on the way up.'],
+    [/squat/i, 'squat', 'squat'],
+    [/swing/i, 'hinge', null, 'Shows the hip hinge. A swing drives the weight up with an explosive hip snap.'],
+    [/deadlift|rdl|good morning/i, 'hinge', 'hinge'],
+    [/overhead press|shoulder press|push press/i, 'press'],
+    [/bench press|incline.*press|dumbbell press/i, 'bench'],
+    [/inverted/i, null],
+    [/row/i, 'row'],
+    [/nordic/i, null],
+    [/curl/i, 'curl'],
+    [/lateral raise/i, 'raise'],
+    [/high.?knee|marching/i, 'highknees'],
+    [/walk|jog|easy cardio/i, 'walk'],
+    [/crunch|v-up/i, 'crunch', null, 'Shows a basic crunch. Variations (bicycle, V-up) add a twist or lift the legs.']
+  ];
+  function matchExercise(name) {
+    for (const [re, key, check, note] of MATCH) if (re.test(name || '')) return { key, check: check || null, note: note || '' };
+    return { key: null, check: null, note: '' };
+  }
+
+  // ------------------------------------------------------------------ animated figure
+  const anims = new Map();
+  function mountFigure(host, key, opts) {
+    opts = opts || {};
+    const vb = F.viewBox(key);
+    host.innerHTML = `<svg viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="${esc(opts.label || 'Exercise demonstration')}" preserveAspectRatio="xMidYMid meet"></svg>`;
+    const svg = host.firstChild;
+    const state = { key, t0: performance.now(), playing: !reduceMotion() && opts.autoplay !== false, speed: opts.speed || 1, raf: 0, t: 0, last: performance.now() };
+    const draw = () => { svg.innerHTML = F.svgInner(key, F.poseAt(key, state.t)); };
+    const tick = now => {
+      if (!document.body.contains(host)) { state.raf = 0; return; }
+      if (state.playing) { state.t += (now - state.last) * state.speed; }
+      state.last = now; draw(); state.raf = requestAnimationFrame(tick);
+    };
+    draw();
+    state.raf = requestAnimationFrame(tick);
+    const api = {
+      play() { state.playing = true; }, pause() { state.playing = false; }, toggle() { state.playing = !state.playing; return state.playing; }, isPlaying: () => state.playing,
+      setSpeed(s) { state.speed = s; }, seek(ms) { state.t = ms; draw(); }, stop() { cancelAnimationFrame(state.raf); }, state, draw
+    };
+    anims.set(host, api);
+    return api;
+  }
+
+  // ------------------------------------------------------------------ overlay helpers
+  let lastFocus = null;
+  function overlay(id, label) {
+    let el = document.getElementById(id); if (el) el.remove();
+    el = document.createElement('div'); el.id = id; el.className = 'ec-overlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
+    document.body.appendChild(el); document.body.classList.add('ec-lock');
+    return el;
+  }
+  function closeOverlay(el) {
+    if (!el) return; el.querySelectorAll('.ec-fig').forEach(h => { const a = anims.get(h); if (a) a.stop(); });
+    el.remove(); if (!document.querySelector('.ec-overlay')) document.body.classList.remove('ec-lock');
+    if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const all = document.querySelectorAll('.ec-overlay'); if (!all.length) return;
+    const top = all[all.length - 1];
+    if (top.id === 'ec-coach') closeCoach(); else closeOverlay(top);
+  });
+
+  // ------------------------------------------------------------------ guide modal
+  window.openExerciseGuide = function (ref) {
+    const name = typeof ref === 'number' ? ((appState.exercises[ref] || {}).name || '') : String(ref || '');
+    lastFocus = document.activeElement;
+    const m = matchExercise(name), g = m.key ? GUIDES[m.key] : GENERIC;
+    const el = overlay('ec-guide', 'How to do ' + name);
+    el.innerHTML = `<div class="ec-sheet">
+      <div class="ec-head"><div><p class="ec-eyebrow">How to do it</p><h2 class="ec-title">${esc(name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
+      ${m.key ? `<div class="ec-figcard"><div class="ec-fig"></div>
+        <div class="ec-figbar"><button type="button" class="ec-chip" data-ec-play aria-pressed="${!reduceMotion()}">${reduceMotion() ? '▶ Play' : '⏸ Pause'}</button><button type="button" class="ec-chip" data-ec-speed aria-pressed="false">Slow motion</button></div></div>
+        ${m.note ? `<p class="ec-note">${esc(m.note)}</p>` : ''}` : `<p class="ec-note">There is no animation for this one yet, but these tips apply to almost every exercise.</p>`}
+      <h3 class="ec-h3">${m.key ? esc(g.title) + ': ' : ''}step by step</h3>
+      <ol class="ec-steps">${g.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+      <h3 class="ec-h3">Common mistakes and how to fix them</h3>
+      <div class="ec-mist">${g.mistakes.map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>
+      ${m.check ? `<button type="button" class="ec-btn" data-ec-check>🎥 Check my form with the camera</button><p class="ec-sub">Record a few reps and I will show you where your form is good and how to fix the rest. Works best filmed from the side.</p>`
+        : `<p class="ec-sub">${m.key ? 'Camera form check is not available for this exercise yet. It works for squats, lunges, push-ups, planks, deadlift-style hinges and glute bridges.' : ''}</p>`}
+      <p class="ec-foot">General guidance only. Stop if anything hurts and ask a coach or doctor if you are unsure.</p></div>`;
+    el.addEventListener('click', e => { if (e.target === el) closeOverlay(el); });
+    el.querySelector('[data-ec-close]').addEventListener('click', () => closeOverlay(el));
+    if (m.key) {
+      const host = el.querySelector('.ec-fig'); host.classList.add('ec-fig');
+      const api = mountFigure(host, m.key, { label: g.title + ' demonstration', autoplay: !reduceMotion() });
+      const pb = el.querySelector('[data-ec-play]'), sb = el.querySelector('[data-ec-speed]');
+      pb.addEventListener('click', () => { const on = api.toggle(); pb.textContent = on ? '⏸ Pause' : '▶ Play'; pb.setAttribute('aria-pressed', String(on)); });
+      sb.addEventListener('click', () => { const slow = sb.getAttribute('aria-pressed') !== 'true'; api.setSpeed(slow ? 0.4 : 1); sb.setAttribute('aria-pressed', String(slow)); sb.classList.toggle('on', slow); });
+    }
+    const chk = el.querySelector('[data-ec-check]'); if (chk) chk.addEventListener('click', () => { closeOverlay(el); openCoach(name, m); });
+    el.querySelector('[data-ec-close]').focus();
+  };
+  window.openExerciseGuideByName = window.openExerciseGuide;
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-ec]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); window.openExerciseGuide(b.getAttribute('data-ec'));
+  });
+
+  // ------------------------------------------------------------------ pose engine
+  const MP_BASES = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest'];
+  const MODELS = ['https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task'];
+  const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg || 'timeout')), ms))]);
+  const RealEngine = {
+    state: 'idle', lm: null, promise: null, lastTs: 0, base: 0, srcStart: null, error: null,
+    load() {
+      if (this.promise) return this.promise;
+      this.state = 'loading';
+      this.promise = (async () => {
+        let lastErr = null;
+        for (const base of MP_BASES) {
+          try {
+            const mod = await withTimeout(import(base + '/vision_bundle.mjs'), 25000, 'Could not download the pose library');
+            const fileset = await withTimeout(mod.FilesetResolver.forVisionTasks(base + '/wasm'), 25000, 'Could not download the pose engine');
+            for (const model of MODELS) {
+              const make = delegate => mod.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: model, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+              try { this.lm = await withTimeout(make('GPU'), 40000, 'Could not load the pose model'); }
+              catch (e) { try { this.lm = await withTimeout(make('CPU'), 40000, 'Could not load the pose model'); } catch (e2) { lastErr = e2; continue; } }
+              this.state = 'ready'; return true;
+            }
+          } catch (e) { lastErr = e; }
+        }
+        this.state = 'failed'; this.error = lastErr; this.promise = null; return false;
+      })();
+      return this.promise;
+    },
+    beginSession() { this.base = this.lastTs + 100; this.srcStart = null; },
+    detect(video, srcMs) {
+      if (this.srcStart == null) this.srcStart = srcMs;
+      const ts = Math.max(this.lastTs + 1, this.base + (srcMs - this.srcStart)); this.lastTs = ts;
+      const r = this.lm.detectForVideo(video, ts), p = r && r.landmarks && r.landmarks[0];
+      return p ? p.map(q => [q.x, q.y, q.visibility == null ? 1 : q.visibility]) : null;
+    }
+  };
+  let Engine = RealEngine;
+
+  // ------------------------------------------------------------------ Form Coach
+  let coach = null;
+  const MAX_SECONDS = { plank: 90 }, DEFAULT_MAX = 75;
+  const HISTORY_KEY = 'tech_fitness_form_history_v1';
+  const history = () => { try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } };
+  const saveHistory = rec => { try { const h = history(); h.unshift(rec); localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 60))); } catch (e) { /* ignore */ } };
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  function openCoach(name, m) {
+    lastFocus = document.activeElement;
+    const el = overlay('ec-coach', 'Form check for ' + name);
+    coach = { el, name, key: m.key, check: m.check, stream: null, facing: 'user', recorder: null, chunks: [], frames: [], recording: false, startMs: 0, loopId: 0, countdownTimer: 0, blobUrl: null, blob: null, mirror: true, aspect: 1, fast: !!window.ExerciseCoach && window.ExerciseCoach.__fast, lastDetect: 0, framingOk: false, anim: null, source: 'camera' };
+    showSetup();
+    Engine.load();   // start fetching the pose model in the background
+  }
+  function closeCoach() {
+    if (!coach) return;
+    stopStream(); clearInterval(coach.countdownTimer); clearInterval(coach.setupIv); cancelAnimationFrame(coach.loopId);
+    if (coach.blobUrl) { try { URL.revokeObjectURL(coach.blobUrl); } catch (e) { /* ignore */ } }
+    const el = coach.el; coach = null; closeOverlay(el);
+  }
+  function stopStream() { if (coach && coach.stream) { coach.stream.getTracks().forEach(t => t.stop()); coach.stream = null; } }
+  const engineStatus = () => Engine.state === 'ready' ? ['ok', '✓ Pose engine ready'] : Engine.state === 'failed' ? ['bad', 'Pose engine could not load (needs internet). You can still record and compare with the example.'] : ['wait', 'Loading the pose engine (about 10 MB the first time)…'];
+
+  function showSetup() {
+    const c = coach, g = GUIDES[c.key] || GENERIC;
+    c.el.innerHTML = `<div class="ec-sheet">
+      <div class="ec-head"><div><p class="ec-eyebrow">Form check · beta</p><h2 class="ec-title">${esc(c.name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
+      <div class="ec-figcard small"><div class="ec-fig" id="ec-setup-fig"></div><p class="ec-cap">The form we compare against</p></div>
+      <h3 class="ec-h3">Set up your phone</h3>
+      <ul class="ec-tips"><li><b>Film from the side</b> so I can see your knees, hips and back.</li><li>Place the phone <b>2–3 metres</b> away at about hip height, propped up and still.</li><li>Get your <b>whole body in frame</b>, head to feet, with good light and a plain background.</li><li>${c.key === 'plank' ? 'Hold the plank for 10–30 seconds.' : 'Do <b>4–8 reps</b> at your normal pace.'} Clear a safe space around you.</li></ul>
+      <p id="ec-engine" class="ec-engine"></p><p id="ec-err" class="ec-err" role="alert"></p>
+      <div class="ec-row"><button type="button" class="ec-btn" data-ec-cam="user">📷 Front camera</button><button type="button" class="ec-btn ghost" data-ec-cam="environment">📷 Back camera</button></div>
+      <label class="ec-btn ghost ec-file">🎞 Use a video I already recorded<input type="file" id="ec-file" accept="video/*" hidden></label>
+      <p class="ec-foot">Your video stays on this device - nothing is uploaded. AI form checks are guidance only, not coaching or medical advice.</p></div>`;
+    c.el.querySelector('[data-ec-close]').addEventListener('click', closeCoach);
+    mountFigure(c.el.querySelector('#ec-setup-fig'), c.key, { label: 'Ideal form' });
+    const upd = () => { const e = $('ec-engine', c.el); if (!e) return; const [k, t] = engineStatus(); e.className = 'ec-engine ' + k; e.textContent = t; };
+    upd(); clearInterval(c.setupIv); const iv = c.setupIv = setInterval(() => { if (!coach || !document.contains(c.el) || !$('ec-setup-fig', c.el)) return clearInterval(iv); upd(); if (Engine.state !== 'loading') clearInterval(iv); }, 600);
+    c.el.querySelectorAll('[data-ec-cam]').forEach(b => b.addEventListener('click', () => { c.facing = b.getAttribute('data-ec-cam'); c.mirror = c.facing === 'user'; startCamera(); }));
+    c.el.querySelector('#ec-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) analyzeFile(f); });
+    c.el.querySelector('[data-ec-cam]').focus();
+  }
+
+  async function startCamera() {
+    const c = coach; const err = () => $('ec-err', c.el);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err().textContent = 'This browser cannot open the camera here. Use “a video I already recorded” instead.'; return; }
+    try {
+      c.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: c.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    } catch (e) {
+      err().textContent = e && e.name === 'NotAllowedError' ? 'Camera permission was blocked. Allow camera access in your browser settings, or use “a video I already recorded”.' : 'Could not open the camera (' + ((e && e.name) || 'error') + '). You can use “a video I already recorded” instead.';
+      return;
+    }
+    showLive();
+  }
+
+  function showLive() {
+    const c = coach, g = GUIDES[c.key] || GENERIC;
+    c.el.innerHTML = `<div class="ec-sheet live">
+      <div class="ec-head"><div><p class="ec-eyebrow">Get in position</p><h2 class="ec-title">${esc(c.name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
+      <div class="ec-stage ${c.mirror ? 'mirror' : ''}" id="ec-stage"><video id="ec-video" playsinline muted autoplay></video><canvas id="ec-canvas"></canvas><div id="ec-count" class="ec-count" aria-live="assertive"></div></div>
+      <div class="ec-statusrow"><span id="ec-frame" class="ec-pill wait">Looking for you…</span><span id="ec-engine" class="ec-pill"></span><span id="ec-time" class="ec-pill">0:00</span></div>
+      <p id="ec-err" class="ec-err" role="alert"></p>
+      <div class="ec-row"><button type="button" class="ec-btn" id="ec-rec">● Start recording</button><button type="button" class="ec-btn ghost" id="ec-back">Back</button></div>
+      <p class="ec-sub">Press start, then you have 5 seconds to get into position.</p></div>`;
+    c.el.querySelector('[data-ec-close]').addEventListener('click', closeCoach);
+    $('ec-back', c.el).addEventListener('click', () => { stopStream(); cancelAnimationFrame(c.loopId); showSetup(); });
+    const video = $('ec-video', c.el); video.srcObject = c.stream; video.play().catch(() => {});
+    video.addEventListener('loadedmetadata', () => { c.aspect = video.videoWidth / video.videoHeight; $('ec-stage', c.el).style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight; });
+    $('ec-rec', c.el).addEventListener('click', () => c.recording ? stopRecording() : beginCountdown());
+    Engine.beginSession && Engine.beginSession();
+    Engine.load().then(() => { if (coach === c) paintEngine(); });
+    paintEngine(); c.loopId = requestAnimationFrame(liveLoop);
+  }
+  function paintEngine() {
+    const c = coach; if (!c) return; const p = $('ec-engine', c.el); if (!p) return;
+    const [k, t] = engineStatus(); p.className = 'ec-pill ' + k; p.textContent = Engine.state === 'ready' ? 'Pose ✓' : Engine.state === 'failed' ? 'No pose engine' : 'Loading pose…';
+    p.title = t;
+  }
+  const BODY = [11, 23, 25, 27];
+  function liveLoop(now) {
+    const c = coach; if (!c || !c.stream) return;
+    const video = $('ec-video', c.el), canvas = $('ec-canvas', c.el);
+    if (video && video.readyState >= 2 && Engine.state === 'ready' && now - c.lastDetect >= 66) {
+      c.lastDetect = now;
+      let lm = null; try { lm = Engine.detect(video, performance.now()); } catch (e) { lm = null; }
+      drawSkeleton(canvas, video, lm, null);
+      const vis = lm ? Math.min(...[11, 12, 23, 24, 25, 26, 27, 28].map(i => lm[i][2])) : 0;
+      const side = lm ? Math.max(Math.min(...BODY.map(i => lm[i][2])), Math.min(...BODY.map(i => lm[i + 1][2]))) : 0;
+      c.framingOk = side > 0.55;
+      const pill = $('ec-frame', c.el); if (pill) { pill.className = 'ec-pill ' + (c.framingOk ? 'ok' : 'wait'); pill.textContent = c.framingOk ? '✓ Full body in frame' : 'Step back so your whole body fits'; }
+      if (c.recording && lm) c.frames.push({ t: (performance.now() - c.startMs) / 1000, lm: lm.map(p => [Math.round(p[0] * 10000) / 10000, Math.round(p[1] * 10000) / 10000, Math.round(p[2] * 100) / 100]) });
+    }
+    if (c.recording) { const tt = $('ec-time', c.el); if (tt) tt.textContent = fmt((performance.now() - c.startMs) / 1000); if ((performance.now() - c.startMs) / 1000 >= (MAX_SECONDS[c.key] || DEFAULT_MAX)) stopRecording(); }
+    c.loopId = requestAnimationFrame(liveLoop);
+  }
+  function drawSkeleton(canvas, video, lm, issueIdx) {
+    if (!canvas) return; const w = video.videoWidth || 640, h = video.videoHeight || 480;
+    if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, w, h); if (!lm) return;
+    ctx.lineWidth = Math.max(3, w / 160); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(200,255,0,.9)';
+    A.CONNECTIONS.forEach(([a, b]) => { if (lm[a][2] < 0.4 || lm[b][2] < 0.4) return; ctx.beginPath(); ctx.moveTo(lm[a][0] * w, lm[a][1] * h); ctx.lineTo(lm[b][0] * w, lm[b][1] * h); ctx.stroke(); });
+    ctx.fillStyle = '#fff'; [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if (lm[i][2] < 0.4) return; ctx.beginPath(); ctx.arc(lm[i][0] * w, lm[i][1] * h, Math.max(4, w / 120), 0, 6.283); ctx.fill(); });
+  }
+
+  function beginCountdown() {
+    const c = coach, btn = $('ec-rec', c.el), cnt = $('ec-count', c.el); let n = c.fast ? 1 : 5;
+    btn.disabled = true; cnt.textContent = n; cnt.classList.add('on');
+    clearInterval(c.countdownTimer);
+    c.countdownTimer = setInterval(() => { n--; if (n <= 0) { clearInterval(c.countdownTimer); cnt.classList.remove('on'); cnt.textContent = ''; btn.disabled = false; startRecording(); } else cnt.textContent = n; }, c.fast ? 200 : 1000);
+  }
+  function startRecording() {
+    const c = coach;
+    if (typeof MediaRecorder === 'undefined') { $('ec-err', c.el).textContent = 'This browser cannot record video. Use “a video I already recorded” instead.'; return; }
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    const mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    try { c.recorder = new MediaRecorder(c.stream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : undefined); } catch (e) { $('ec-err', c.el).textContent = 'Could not start recording on this device.'; return; }
+    c.chunks = []; c.frames = []; c.mime = c.recorder.mimeType || mime || 'video/webm';
+    c.recorder.ondataavailable = ev => { if (ev.data && ev.data.size) c.chunks.push(ev.data); };
+    c.recorder.onstop = () => finishRecording();
+    c.recorder.start(250); c.startMs = performance.now(); c.recording = true;
+    const btn = $('ec-rec', c.el); btn.textContent = '■ Stop'; btn.classList.add('rec');
+  }
+  function stopRecording() { const c = coach; if (!c || !c.recording) return; c.recording = false; try { c.recorder.stop(); } catch (e) { finishRecording(); } }
+  function finishRecording() {
+    const c = coach; if (!c) return; cancelAnimationFrame(c.loopId); stopStream();
+    c.blob = new Blob(c.chunks, { type: c.mime }); if (c.blobUrl) URL.revokeObjectURL(c.blobUrl); c.blobUrl = URL.createObjectURL(c.blob); c.source = 'camera';
+    runAnalysis();
+  }
+
+  // Some videos (e.g. recorded in a browser) report an unknown length until you seek to the end
+  function fixDuration(video) {
+    return new Promise(res => {
+      if (isFinite(video.duration) && video.duration > 0) return res();
+      const done = () => { video.removeEventListener('timeupdate', done); video.removeEventListener('durationchange', done); try { video.currentTime = 0; } catch (e) { /* ignore */ } setTimeout(res, 50); };
+      video.addEventListener('timeupdate', done); video.addEventListener('durationchange', () => { if (isFinite(video.duration)) done(); });
+      try { video.currentTime = 1e101; } catch (e) { res(); }
+      setTimeout(res, 3000);
+    });
+  }
+  // video file path -------------------------------------------------------
+  function analyzeFile(file) {
+    const c = coach; if (!c) return;
+    if (file.size > 300 * 1024 * 1024) { $('ec-err', c.el).textContent = 'That video is too large (300 MB max).'; return; }
+    if (c.blobUrl) URL.revokeObjectURL(c.blobUrl);
+    c.blob = file; c.blobUrl = URL.createObjectURL(file); c.source = 'file'; c.mirror = false; c.frames = [];
+    c.el.innerHTML = `<div class="ec-sheet"><div class="ec-head"><div><p class="ec-eyebrow">Analysing</p><h2 class="ec-title">${esc(c.name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
+      <div class="ec-stage" id="ec-stage"><video id="ec-video" playsinline muted></video><canvas id="ec-canvas"></canvas></div>
+      <div class="ec-bar"><i id="ec-prog"></i></div><p id="ec-ptext" class="ec-sub">Loading…</p><p id="ec-err" class="ec-err" role="alert"></p></div>`;
+    c.el.querySelector('[data-ec-close]').addEventListener('click', closeCoach);
+    const video = $('ec-video', c.el); video.src = c.blobUrl; video.muted = true;
+    video.addEventListener('error', () => { $('ec-err', c.el).textContent = 'I could not open that video file.'; });
+    video.addEventListener('loadedmetadata', async () => {
+      c.aspect = video.videoWidth / video.videoHeight; $('ec-stage', c.el).style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+      const ok = await Engine.load();
+      if (!ok) { showReview(null); return; }
+      await fixDuration(video);
+      Engine.beginSession(); let last = -1; const canvas = $('ec-canvas', c.el);
+      const grab = () => {
+        const t = video.currentTime; if (t - last >= 0.064 || last < 0) {
+          last = t; let lm = null; try { lm = Engine.detect(video, t * 1000); } catch (e) { lm = null; }
+          drawSkeleton(canvas, video, lm, null);
+          if (lm) c.frames.push({ t, lm: lm.map(p => [Math.round(p[0] * 10000) / 10000, Math.round(p[1] * 10000) / 10000, Math.round(p[2] * 100) / 100]) });
+        }
+        const dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 60; $('ec-prog', c.el).style.width = Math.min(100, t / dur * 100) + '%'; $('ec-ptext', c.el).textContent = 'Analysing your movement… ' + Math.min(100, Math.round(t / dur * 100)) + '%';
+      };
+      video.playbackRate = 1; await video.play().catch(() => {});
+      await new Promise(res => {
+        let done = false; const end = () => { if (!done) { done = true; res(); } };
+        video.addEventListener('ended', end);
+        if (video.requestVideoFrameCallback) { const loop = () => { if (done) return; grab(); video.requestVideoFrameCallback(loop); }; video.requestVideoFrameCallback(loop); }
+        else { const iv = setInterval(() => { if (done || !coach) { clearInterval(iv); return; } grab(); }, 50); }
+        setTimeout(end, (Math.min(isFinite(video.duration) ? video.duration : 120, 300) + 5) * 1000);
+      });
+      if (coach === c) runAnalysis();
+    }, { once: true });
+  }
+
+  // ------------------------------------------------------------------ analysis + review
+  function runAnalysis() {
+    const c = coach; let result = null;
+    if (c.frames.length) result = A.analyze(c.check || c.key, c.frames, { aspect: c.aspect || 1 });
+    showReview(result);
+  }
+  const ICON = { good: '✓', warn: '!', bad: '✕' };
+  function nearestFrame(frames, t) {
+    let lo = 0, hi = frames.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (frames[mid].t <= t) lo = mid; else hi = mid; }
+    return Math.abs(frames[lo].t - t) <= Math.abs(frames[hi].t - t) ? frames[lo] : frames[hi];
+  }
+  function showReview(res) {
+    const c = coach; if (!c) return;
+    const g = GUIDES[c.key] || GENERIC, ok = res && res.ok;
+    const prev = ok ? history().find(h => h.key === c.key) : null;
+    if (ok) saveHistory({ key: c.key, score: res.score, reps: res.reps.length, hold: res.holdSeconds || 0, at: Date.now() });
+    window.ExerciseCoach.lastResult = res;
+    const issues = ok ? res.issues.slice().sort((a, b) => ({ bad: 0, warn: 1, good: 2 }[a.level] - { bad: 0, warn: 1, good: 2 }[b.level])) : [];
+    const failMsg = res && !res.ok ? res.message : (!res ? (Engine.state === 'failed' ? 'The pose engine could not load (it needs an internet connection), so I cannot measure your form automatically right now. Compare your clip with the example below and tick the checks yourself.' : 'I could not detect you in the video, so I cannot measure your form automatically. Compare your clip with the example below and tick the checks yourself.') : '');
+    c.el.innerHTML = `<div class="ec-sheet review">
+      <div class="ec-head"><div><p class="ec-eyebrow">Your form check</p><h2 class="ec-title">${esc(c.name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
+      <div class="ec-stage ${c.mirror ? 'mirror' : ''}" id="ec-stage"><video id="ec-video" playsinline controls src="${c.blobUrl}"></video><canvas id="ec-canvas"></canvas></div>
+      ${ok ? `<div class="ec-score"><div class="ec-ring" style="--p:${res.score}"><b>${res.score}</b><span>/100</span></div><div><h3>${esc(res.grade)}</h3><p>${esc(res.summaryLine)}${prev ? ' Last time: ' + prev.score + '.' : ''}</p></div></div>
+        ${res.notes.map(n => `<p class="ec-note">${esc(n)}</p>`).join('')}
+        ${res.reps.length ? `<div class="ec-reps" role="group" aria-label="Reps">${res.reps.map(r => { const worst = issues.some(is => is.badReps && is.badReps.includes(r.n)) ? 'bad' : issues.some(is => is.warnReps && is.warnReps.includes(r.n)) ? 'warn' : 'good'; return `<button type="button" class="ec-rep ${worst}" data-rep="${r.n}" aria-label="Rep ${r.n}, ${worst === 'good' ? 'good' : worst === 'warn' ? 'needs a small fix' : 'needs work'}">${r.n}</button>`; }).join('')}</div><p class="ec-sub" id="ec-repinfo">Tap a rep to jump to its lowest point.</p>` : ''}
+        <h3 class="ec-h3">What I saw</h3>
+        <div class="ec-cards">${issues.map(is => `<div class="ec-card ${is.level}"><span class="ec-ic" aria-hidden="true">${ICON[is.level]}</span><div><b>${esc(is.text)}</b>${is.level !== 'good' ? `<small>${is.reps && is.reps.length ? 'Seen in rep' + (is.reps.length > 1 ? 's ' : ' ') + is.reps.join(', ') + '.' : ''}</small><p><u>How to fix it:</u> ${esc(is.fix)}</p>` : ''}</div></div>`).join('')}</div>`
+        : `<div class="ec-note">${esc(failMsg)}</div>`}
+      <h3 class="ec-h3">${ok ? 'The ideal form' : 'Compare with the ideal form'}</h3>
+      <div class="ec-figcard small"><div class="ec-fig" id="ec-ideal"></div><div class="ec-figbar"><button type="button" class="ec-chip" id="ec-ideal-bottom">Show bottom position</button><button type="button" class="ec-chip" id="ec-ideal-play">▶ Animate</button></div><p class="ec-cap">Match this shape at the bottom of each rep</p></div>
+      ${ok ? '' : `<div class="ec-checks">${g.cues.map((q, i) => `<label><input type="checkbox"> ${esc(q)}</label>`).join('')}</div>`}
+      <p class="ec-foot">AI form checks use a single camera angle and can be wrong. They are guidance only, not coaching or medical advice. Stop if anything hurts.</p>
+      <div class="ec-row"><button type="button" class="ec-btn" id="ec-again">🎥 Record again</button><a class="ec-btn ghost" id="ec-dl" download="${esc(c.name.replace(/[^\w]+/g, '-'))}.${/mp4/.test(c.mime || c.blob.type || '') ? 'mp4' : 'webm'}" href="${c.blobUrl}">⬇ Save clip</a></div></div>`;
+    c.el.querySelector('[data-ec-close]').addEventListener('click', closeCoach);
+    $('ec-again', c.el).addEventListener('click', () => { if (c.blobUrl) { URL.revokeObjectURL(c.blobUrl); c.blobUrl = null; } c.frames = []; showSetup(); });
+    const ideal = mountFigure($('ec-ideal', c.el), c.key, { label: 'Ideal form' });
+    const showBottom = () => { const pat = F.PATTERNS[c.key]; ideal.pause(); ideal.seek((pat.move + pat.hold) + 20); $('ec-ideal-play', c.el).textContent = '▶ Animate'; };
+    $('ec-ideal-bottom', c.el).addEventListener('click', showBottom);
+    $('ec-ideal-play', c.el).addEventListener('click', e => { const on = ideal.toggle(); e.target.textContent = on ? '⏸ Pause' : '▶ Animate'; });
+    const video = $('ec-video', c.el), canvas = $('ec-canvas', c.el);
+    video.addEventListener('loadedmetadata', () => { $('ec-stage', c.el).style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight; if (video.duration === Infinity) { video.currentTime = 1e9; video.addEventListener('timeupdate', function fix() { video.removeEventListener('timeupdate', fix); video.currentTime = 0; }); } });
+    if (ok) {
+      let stopAt = null;
+      const paint = () => { if (!coach) return; if (c.frames.length) drawSkeleton(canvas, video, nearestFrame(c.frames, video.currentTime).lm, null); if (stopAt != null && video.currentTime >= stopAt) { video.pause(); stopAt = null; } requestAnimationFrame(paint); };
+      requestAnimationFrame(paint);
+      c.el.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => {
+        const rep = res.reps[+b.getAttribute('data-rep') - 1]; video.pause(); video.currentTime = rep.bottom; stopAt = null; showBottom();
+        const bad = issues.filter(is => (is.badReps || []).includes(rep.n) || (is.warnReps || []).includes(rep.n));
+        $('ec-repinfo', c.el).textContent = 'Rep ' + rep.n + ' (' + rep.total.toFixed(1) + ' s)' + (bad.length ? ': ' + bad.map(x => x.text).join('; ') + '.' : ': looked good.');
+        c.el.querySelectorAll('.ec-rep').forEach(x => x.classList.toggle('sel', x === b));
+      }));
+    }
+    $('ec-again', c.el).focus();
+  }
+
+  // public hooks (also used by tests)
+  window.ExerciseCoach = { matchExercise, GUIDES, mountFigure, openCoach: (n) => { const m = matchExercise(n); openCoach(n, m); }, closeCoach, __setEngine(e) { Engine = e; }, __getEngine: () => Engine, __fast: false, history, analyzeFile: f => analyzeFile(f) };
+})();
+
 </script>
 
 </body>
