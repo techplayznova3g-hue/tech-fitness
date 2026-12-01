@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.11.28.1">
-    <meta name="app-update-note" content="New: animated exercise demos and a camera form check that shows your form and how to fix it.">
+    <meta name="app-version" content="2026.11.30.1">
+    <meta name="app-update-note" content="New: log every set, earn XP and ranks, quests, badges and personal records - plus Monday to Friday plans and form checks.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -367,7 +367,8 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
                     </p>
                 </section>
 
-                <!-- Training plan picker (rendered by JS) -->
+                <!-- This week strip + training plan picker (rendered by JS) -->
+                <div id="week-strip-card"></div>
                 <div id="plan-picker-card"></div>
 
                 <!-- Action Header -->
@@ -531,6 +532,9 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
                         </div>
                     </div>
                 </div>
+
+                <!-- Rank, quests, badges, records (rendered by JS) -->
+                <div id="rank-card"></div>
 
                 <!-- Top Stat Cards -->
                 <div class="grid grid-cols-2 gap-3.5">
@@ -1491,6 +1495,7 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
                 template = goalGroup[level] || goalGroup.Beginner || [];
             }
             appState.exercises = template.map(item => ({ ...item, completed: false }));
+            try { if (window.TFWeek) TFWeek.fromProfile(); } catch (e) { console.error('Week setup error:', e); }
             appState.onboardingComplete = true;
             saveState();
             routeUserView();
@@ -1923,6 +1928,7 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
                         <p class="text-xs text-slate-400">${escapeHTML(e.meta || '')}</p>
                     </div>
                     <button type="button" onclick="openExerciseGuide(${i})" aria-label="How to do ${escapeHTML(e.name)}" class="ec-play">▶</button>
+                    <button type="button" onclick="openLiftLog(${i})" aria-label="Log sets for ${escapeHTML(e.name)}" class="lf-log ${window.lfLabel && window.lfLabel(e.name) !== 'Log' ? 'has' : ''}">${window.lfLabel ? window.lfLabel(e.name) : 'Log'}</button>
                     <button type="button" onclick="deleteExercise(${i})" aria-label="Remove ${escapeHTML(e.name)}" class="p-2 text-slate-500 text-lg leading-none">×</button>
                 </div>`).join('') : '<p class="text-sm text-slate-400 text-center py-6">No exercises yet. Tap Add to build your session.</p>';
             const summary = document.getElementById('workout-summary-text');
@@ -2639,6 +2645,16 @@ loadNutritionData();
 .pw-sub{font-size:12px;line-height:1.5;color:var(--muted)}
 .pw-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .pw-pill.on{background:var(--lime);color:var(--lime-ink)}
+.pw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pw-day{position:relative;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:9px 0 7px;font-size:12px;font-weight:800;text-align:center;line-height:1.25;min-height:46px}
+.pw-day small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.pw-day.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}.pw-day.on small{color:var(--lime-ink)}
+.pw-day.today:not(.on){box-shadow:0 0 0 2px rgba(200,255,0,.45)}
+.pw-day.rest:not(.on){opacity:.8}
+.pw-day.done::after{content:"✓";position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid var(--surface)}
+.pw-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.pw-planname{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+.pw-mini{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:10px 14px;font-weight:700;font-size:12px;white-space:nowrap;min-height:40px}
 .pw-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pw-chip{position:relative;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:18px;padding:10px 4px 9px;font-size:12px;font-weight:700;text-align:center;line-height:1.2}
 .pw-chip .e{display:block;font-size:18px;margin-bottom:3px}
@@ -2831,13 +2847,176 @@ loadNutritionData();
     return arr.map(x => ({ ...x, completed: false }));
   }
 
+  // ======================================================================
+  // WEEKLY SCHEDULE: a different workout Monday to Friday, optional recovery at the weekend
+  // ======================================================================
+  const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const todayIdx = () => (new Date().getDay() + 6) % 7;
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const weekIdNow = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - todayIdx()); return ymd(d); };
+
+  // sets / reps / time by exercise kind and level (Beginner, Intermediate, Advanced)
+  // kinds: c compound, i isolation, t timed hold, ct interval cardio, cs steady cardio, cl long steady, m mobility
+  const STY = {
+    circuit: { rest: '45 s', c: ['3 rounds × 12 reps', '3 rounds × 15 reps', '4 rounds × 15 reps'], i: ['3 rounds × 15 reps', '3 rounds × 20 reps', '4 rounds × 20 reps'], t: ['3 × 30 sec', '3 × 40 sec', '4 × 45 sec'], ct: ['8 × (30 sec hard, 30 sec easy)', '10 × (40 sec hard, 20 sec easy)', '12 × (40 sec hard, 20 sec easy)'], cs: ['20 mins easy', '30 mins easy', '40 mins easy'], cl: ['30 mins easy', '40 mins easy', '50 mins easy'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] },
+    strength: { rest: '2 min', c: ['3 sets × 8 reps', '4 sets × 6–8 reps', '5 sets × 5–6 reps'], i: ['3 sets × 10 reps', '3 sets × 10–12 reps', '4 sets × 10–12 reps'], t: ['3 × 30 sec', '3 × 40 sec', '4 × 45 sec'], ct: ['6 × (30 sec hard, 60 sec easy)', '8 × (30 sec hard, 60 sec easy)', '10 × (30 sec hard, 60 sec easy)'], cs: ['15 mins easy', '20 mins easy', '30 mins easy'], cl: ['20 mins easy', '30 mins easy', '40 mins easy'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] },
+    size: { rest: '2 min', c: ['3 sets × 10 reps', '4 sets × 8–10 reps', '5 sets × 6–8 reps'], i: ['3 sets × 12 reps', '3 sets × 12–15 reps', '4 sets × 12–15 reps'], t: ['3 × 30 sec', '3 × 40 sec', '4 × 45 sec'], ct: ['6 × (30 sec hard, 60 sec easy)', '8 × (30 sec hard, 60 sec easy)', '8 × (30 sec hard, 60 sec easy)'], cs: ['15 mins easy', '20 mins easy', '20 mins easy'], cl: ['20 mins easy', '25 mins easy', '30 mins easy'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] },
+    hyper: { rest: '60–90 s', c: ['3 sets × 12 reps', '4 sets × 10–12 reps', '4 sets × 10 reps'], i: ['3 sets × 12–15 reps', '3 sets × 15 reps', '4 sets × 15 reps'], t: ['3 × 30 sec', '3 × 40 sec', '4 × 45 sec'], ct: ['6 × (30 sec hard, 60 sec easy)', '8 × (30 sec hard, 60 sec easy)', '10 × (30 sec hard, 60 sec easy)'], cs: ['15 mins easy', '20 mins easy', '30 mins easy'], cl: ['20 mins easy', '30 mins easy', '40 mins easy'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] },
+    tone: { rest: '45 s', c: ['2 sets × 12 reps', '3 sets × 12 reps', '3 sets × 15 reps'], i: ['2 sets × 12 reps', '3 sets × 12 reps', '3 sets × 15 reps'], t: ['2 × 20 sec', '3 × 30 sec', '3 × 40 sec'], ct: ['6 × (30 sec brisk, 30 sec easy)', '8 × (30 sec brisk, 30 sec easy)', '10 × (30 sec brisk, 30 sec easy)'], cs: ['20 mins easy', '30 mins easy', '40 mins easy'], cl: ['30 mins easy', '40 mins easy', '50 mins easy'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] },
+    endure: { rest: '30 s', c: ['3 rounds × 15 reps', '4 rounds × 15 reps', '4 rounds × 20 reps'], i: ['3 rounds × 15 reps', '4 rounds × 15 reps', '4 rounds × 20 reps'], t: ['3 × 30 sec', '3 × 45 sec', '4 × 45 sec'], ct: ['8 × (40 sec hard, 20 sec easy)', '10 × (40 sec hard, 20 sec easy)', '12 × (40 sec hard, 20 sec easy)'], cs: ['25 mins steady', '35 mins steady', '45 mins steady'], cl: ['35 mins steady', '50 mins steady', '65 mins steady'], m: ['2 × 30 sec', '2 × 45 sec', '3 × 45 sec'] }
+  };
+  const W = (title, ...items) => ({ title, items });          // item: 'Exercise name|kind'
+  const REC = W('Recovery · core and mobility', 'Dead Bug|i', 'Side Plank|t', 'Bicycle Crunches|i', 'Cat-Cow Stretch|m', 'World’s Greatest Stretch|m');
+  const SCHEDULE = {
+    'lose-fat': { style: 'circuit',
+      body: [W('Full-body circuit', 'Bodyweight Squats|c', 'Push-ups|c', 'Reverse Lunges|c', 'Mountain Climbers|ct', 'Plank|t'),
+        W('Cardio intervals and core', 'Jumping Jacks|ct', 'High Knees|ct', 'Burpees|ct', 'Bicycle Crunches|i', 'Dead Bug|i'),
+        W('Lower-body circuit', 'Jump Squats|c', 'Reverse Lunges|c', 'Glute Bridges|c', 'Wall Sit|t', 'Calf Raises|i'),
+        W('Upper-body and core circuit', 'Push-ups|c', 'Tricep Bench Dips|i', 'Inverted Rows (sturdy table or bar)|c', 'Superman Holds|t', 'Plank|t'),
+        W('Full-body HIIT', 'Burpees|ct', 'Mountain Climbers|ct', 'Jumping Jacks|ct', 'Bodyweight Squats|c', 'Push-ups|c')],
+      weights: [W('Full-body circuit', 'Goblet Squats|c', 'Dumbbell Romanian Deadlifts|c', 'Dumbbell Thrusters|c', 'One-Arm Dumbbell Rows|c', 'Plank|t'),
+        W('Cardio and core', 'Dumbbell / Kettlebell Swings|c', 'Brisk Walk or Easy Jog|cs', 'Bicycle Crunches|i', 'Dead Bug|i'),
+        W('Lower-body circuit', 'Goblet Squats|c', 'Reverse Lunges (holding dumbbells)|c', 'Glute Bridges (weighted)|c', 'Calf Raises|i'),
+        W('Upper-body circuit', 'Push-ups|c', 'Dumbbell Overhead Press|c', 'Bent-Over Row|c', 'Farmer’s Carry (walk holding weights)|t'),
+        W('Full-body HIIT', 'Dumbbell Thrusters|c', 'Dumbbell / Kettlebell Swings|c', 'Burpees|ct', 'Mountain Climbers|ct')] },
+    'cutting': { style: 'strength',
+      weights: [W('Upper · push', 'Bench Press (dumbbell or barbell)|c', 'Overhead Press|c', 'Incline Dumbbell Press|c', 'Dumbbell Lateral Raises|i', 'Overhead Triceps Extension|i'),
+        W('Lower · squat', 'Squat (barbell or goblet)|c', 'Romanian Deadlift|c', 'Reverse Lunges (holding dumbbells)|c', 'Calf Raises|i', 'Plank|t'),
+        W('Easy cardio and core', 'Incline Walk or Easy Jog|cs', 'Dead Bug|i', 'Bicycle Crunches|i', 'Side Plank|t'),
+        W('Upper · pull', 'Bent-Over Row|c', 'One-Arm Dumbbell Row|c', 'Pull-ups or Lat Pulldown|c', 'Dumbbell Biceps Curl|i', 'Rear-Delt Raises|i'),
+        W('Lower · hinge and cardio', 'Romanian Deadlift|c', 'Goblet Squats|c', 'Glute Bridges (weighted)|c', 'Easy Cardio (incline walk, bike or row)|cs')],
+      body: [W('Upper · push', 'Tempo Push-ups (3 sec lowering)|c', 'Pike Push-ups|c', 'Decline Push-ups (feet on a chair)|c', 'Tricep Bench Dips|i', 'Plank Shoulder Taps|t'),
+        W('Lower · single-leg', 'Bulgarian Split Squats (back foot on a chair)|c', 'Bodyweight Squats|c', 'Single-Leg Glute Bridges|c', 'Calf Raises|i', 'Wall Sit|t'),
+        W('Easy cardio and core', 'Incline Walk or Easy Jog|cs', 'Dead Bug|i', 'Bicycle Crunches|i', 'Side Plank|t'),
+        W('Upper · pull and back', 'Inverted Rows (sturdy table or bar)|c', 'Superman Holds|t', 'Reverse Snow Angels|i', 'Prone Y-T-W Raises|i', 'Hollow Body Hold|t'),
+        W('Lower · glutes and cardio', 'Reverse Lunges|c', 'Single-Leg Glute Bridges|c', 'Jump Squats|c', 'Incline Walk or Easy Jog|cs')] },
+    'bulking': { style: 'size',
+      weights: [W('Push · chest, shoulders, triceps', 'Bench Press (dumbbell or barbell)|c', 'Overhead Press|c', 'Incline Dumbbell Press|c', 'Dumbbell Lateral Raises|i', 'Overhead Triceps Extension|i'),
+        W('Pull · back and biceps', 'Bent-Over Row|c', 'Pull-ups or Lat Pulldown|c', 'One-Arm Dumbbell Row|c', 'Rear-Delt Raises|i', 'Dumbbell Biceps Curl|i'),
+        W('Legs', 'Squat (barbell or goblet)|c', 'Romanian Deadlift|c', 'Bulgarian Split Squats (back foot on a bench)|c', 'Calf Raises|i', 'Plank|t'),
+        W('Upper · volume', 'Incline Dumbbell Press|c', 'One-Arm Dumbbell Row|c', 'Overhead Press|c', 'Dumbbell Biceps Curl|i', 'Overhead Triceps Extension|i'),
+        W('Lower · glutes and hamstrings', 'Romanian Deadlift|c', 'Glute Bridges (weighted)|c', 'Goblet Squats|c', 'Reverse Lunges (holding dumbbells)|c', 'Calf Raises|i')],
+      body: [W('Push · chest, shoulders, triceps', 'Decline Push-ups (feet on a chair)|c', 'Pike Push-ups|c', 'Diamond Push-ups|c', 'Tricep Bench Dips|i', 'Plank Shoulder Taps|t'),
+        W('Pull · back and core', 'Inverted Rows (sturdy table or bar)|c', 'Superman Holds|t', 'Reverse Snow Angels|i', 'Prone Y-T-W Raises|i'),
+        W('Legs', 'Bulgarian Split Squats (back foot on a chair)|c', 'Bodyweight Squats|c', 'Single-Leg Romanian Deadlifts|c', 'Calf Raises|i', 'Wall Sit|t'),
+        W('Upper · volume', 'Push-ups|c', 'Inverted Rows (sturdy table or bar)|c', 'Pike Push-ups|c', 'Hollow Body Hold|t'),
+        W('Lower · glutes and hamstrings', 'Single-Leg Glute Bridges|c', 'Single-Leg Romanian Deadlifts|c', 'Reverse Lunges|c', 'Jump Squats|c', 'Calf Raises|i')] },
+    'build-muscle': { style: 'hyper',
+      weights: [W('Upper · chest and back', 'Incline Dumbbell Press|c', 'One-Arm Dumbbell Row|c', 'Bench Press (dumbbell or barbell)|c', 'Bent-Over Row|c', 'Dumbbell Lateral Raises|i'),
+        W('Lower · quads and glutes', 'Goblet Squats|c', 'Reverse Lunges (holding dumbbells)|c', 'Glute Bridges (weighted)|c', 'Calf Raises|i', 'Plank|t'), REC,
+        W('Upper · shoulders and arms', 'Overhead Press|c', 'Dumbbell Lateral Raises|i', 'Dumbbell Biceps Curl|i', 'Overhead Triceps Extension|i', 'Rear-Delt Raises|i'),
+        W('Lower · hamstrings and glutes', 'Romanian Deadlift|c', 'Bulgarian Split Squats (back foot on a bench)|c', 'Glute Bridges (weighted)|c', 'Calf Raises|i', 'Hollow Body Hold|t')],
+      body: [W('Upper · chest and back', 'Push-ups|c', 'Inverted Rows (sturdy table or bar)|c', 'Decline Push-ups (feet on a chair)|c', 'Superman Holds|t', 'Tricep Bench Dips|i'),
+        W('Lower · quads and glutes', 'Bodyweight Squats|c', 'Reverse Lunges|c', 'Single-Leg Glute Bridges|c', 'Calf Raises|i', 'Wall Sit|t'), REC,
+        W('Upper · shoulders and arms', 'Pike Push-ups|c', 'Diamond Push-ups|c', 'Reverse Snow Angels|i', 'Prone Y-T-W Raises|i', 'Plank|t'),
+        W('Lower · hamstrings and glutes', 'Single-Leg Romanian Deadlifts|c', 'Bulgarian Split Squats (back foot on a chair)|c', 'Glute Bridges|c', 'Calf Raises|i', 'Hollow Body Hold|t')] },
+    'active': { style: 'tone',
+      body: [W('Full-body strength', 'Bodyweight Squats|c', 'Incline Push-ups (hands on a bench)|c', 'Reverse Lunges|c', 'Glute Bridges|c', 'Plank|t'),
+        W('Cardio walk', 'Brisk Walk or Easy Jog|cs', 'Jumping Jacks|ct'),
+        W('Mobility and core', 'Cat-Cow Stretch|m', 'World’s Greatest Stretch|m', 'Dead Bug|i', 'Side Plank|t'),
+        W('Full-body strength', 'Bodyweight Squats|c', 'Push-ups|c', 'Superman Holds|t', 'Glute Bridges|c', 'Mountain Climbers|ct'),
+        W('Fun cardio and stretch', 'Brisk Walk or Easy Jog|cs', 'High Knees|ct', 'Hip Flexor Stretch|m')] },
+    'endurance': { style: 'endure',
+      body: [W('Easy aerobic', 'Brisk Walk or Easy Jog|cs', 'Jumping Jacks|ct', 'Plank|t'),
+        W('Strength circuit', 'Bodyweight Squats|c', 'Push-ups|c', 'Reverse Lunges|c', 'Glute Bridges|c', 'Mountain Climbers|ct'),
+        W('Intervals', 'High Knees|ct', 'Burpees|ct', 'Brisk Walk or Easy Jog|cs'),
+        W('Core and mobility', 'Dead Bug|i', 'Side Plank|t', 'Hollow Body Hold|t', 'Cat-Cow Stretch|m', 'Hip Flexor Stretch|m'),
+        W('Long steady session', 'Brisk Walk or Easy Jog (long, steady pace)|cl', 'Calf Raises|i', 'Hamstring Stretch|m')] }
+  };
+  function metaFor(name, kind, sty, li) {
+    const S = STY[sty]; let m = (S[kind] || STY.tone[kind])[li];
+    const suffix = /lunge|split squat|single-leg/i.test(name) ? '/leg' : /one-arm/i.test(name) ? '/arm' : /side plank|dead bug/i.test(name) ? '/side' : '';
+    if (suffix && /(reps|sec)$/.test(m)) m += suffix;
+    if ((kind === 'c' || kind === 'i') && S.rest) m += ' · rest ' + S.rest;
+    return m;
+  }
+  function buildWeek(key, level, mode) {
+    const sc = SCHEDULE[key], li = Math.max(0, LEVELS.indexOf(level)), variant = sc[mode] || sc.body || sc.weights, days = {};
+    DAYS.slice(0, 5).forEach((d, i) => {
+      const w = variant[i];
+      days[d] = { title: w.title, exercises: w.items.map((it, j) => { const [name, kind] = it.split('|'); return { id: key + '-' + d + '-' + (j + 1), name, meta: metaFor(name, kind, sc.style, li), completed: false }; }) };
+    });
+    days.sat = { title: 'Active recovery (optional)', optional: true, exercises: [{ id: 'rec-sat-1', name: 'Easy Walk', meta: '20–30 mins easy', completed: false }, { id: 'rec-sat-2', name: 'Full-Body Mobility Flow', meta: '10 mins', completed: false }] };
+    days.sun = { title: 'Rest day', optional: true, exercises: [{ id: 'rec-sun-1', name: 'Gentle Stretching (optional)', meta: '10 mins', completed: false }] };
+    return days;
+  }
+
+  const clone = a => (a || []).map(e => ({ ...e }));
+  function sync() {
+    const w = appState && appState.weekPlan; if (!w || !w.days) return;
+    const d = DAYS[w.sel]; if (w.days[d] && Array.isArray(appState.exercises)) w.days[d].exercises = clone(appState.exercises);
+  }
+  const dayDone = d => !!d && d.exercises.length > 0 && d.exercises.every(e => e.completed);
+  function loadDay(w) { appState.exercises = clone(w.days[DAYS[w.sel]].exercises); }
+  function applyWeek(key, level, mode) {
+    const days = buildWeek(key, level, mode), sel = todayIdx();
+    appState.weekPlan = { key, level, mode, days, sel, auto: true, lastDate: ymd(new Date()) };
+    appState.weekId = weekIdNow(); loadDay(appState.weekPlan);
+    appState.planKey = key; appState.planMode = mode;
+  }
+  function fromProfile() { applyWeek(keyFromGoal(), LEVELS.includes(profile().level) ? profile().level : 'Beginner', autoMode()); }
+  // a new week clears the ticks; a new day shows that day's workout
+  function ensureWeek() {
+    if (typeof appState === 'undefined' || !appState || !appState.profile) return false;
+    const wid = weekIdNow(), today = ymd(new Date()), w = appState.weekPlan; let changed = false;
+    if (appState.weekId !== wid) {
+      if (appState.weekId) appState.weeklyActivity = [false, false, false, false, false, false, false];
+      appState.weekId = wid; changed = true;
+      if (w && w.days) { Object.values(w.days).forEach(d => d.exercises.forEach(e => { e.completed = false; })); w.sel = todayIdx(); w.auto = true; w.lastDate = today; loadDay(w); }
+    } else if (w && w.days && w.lastDate !== today) {
+      sync(); w.sel = todayIdx(); w.auto = true; w.lastDate = today; loadDay(w); changed = true;
+    }
+    if (changed) { try { saveState(); } catch (e) { /* ignore */ } }
+    return changed;
+  }
+  window.TFWeek = { apply: applyWeek, fromProfile, ensure: ensureWeek, sync, build: buildWeek, DAYS, SCHEDULE, todayIdx };
+  window.selectWeekDay = function (i) {
+    const w = appState.weekPlan; if (!w) return;
+    sync(); w.sel = i; w.auto = (i === todayIdx()); loadDay(w); saveState(); renderWorkouts();
+  };
+  window.buildMyWeek = function () {
+    if (Array.isArray(appState.exercises) && appState.exercises.some(e => e.completed) && !confirm('Replace your current checklist with a Monday to Friday plan?')) return;
+    fromProfile(); saveState(); routeUserView(); showToast('📅 Your week is ready!');
+  };
+  function renderWeekStrip() {
+    const host = $('week-strip-card'); if (!host || typeof appState === 'undefined' || !appState.profile) return;
+    const w = appState.weekPlan;
+    if (!w) {
+      host.innerHTML = `<div class="pw-card"><div><p class="pw-eyebrow">Your week</p><h3 class="pw-title">Monday to Friday plan</h3><p class="pw-sub">Get a different workout for each weekday, with optional recovery at the weekend, based on your goal.</p></div><button type="button" class="pw-btn" onclick="buildMyWeek()">Build my week</button></div>`;
+      return;
+    }
+    sync();
+    const t = todayIdx(), done = DAYS.slice(0, 5).filter(d => dayDone(w.days[d])).length, cur = w.days[DAYS[w.sel]], def = PLANS[w.key] || { label: 'Plan' };
+    host.innerHTML = `<div class="pw-card">
+      <div class="pw-head"><div><p class="pw-eyebrow">This week · ${esc(def.label)} plan</p><h3 class="pw-title">${DAY_NAMES[w.sel]}${w.sel === t ? ' · today' : ''}</h3><p class="pw-sub">${esc(cur.title)}${cur.optional ? '' : ''}</p></div><span class="pw-pill${done >= 5 ? ' on' : ''}">${done}/5 days</span></div>
+      <div class="pw-days" role="group" aria-label="Choose a day">${DAYS.map((d, i) => {
+        const dd = w.days[d], isDone = dayDone(dd), cls = ['pw-day', i === w.sel ? 'on' : '', isDone ? 'done' : '', i === t ? 'today' : '', dd.optional ? 'rest' : ''].join(' ');
+        return `<button type="button" class="${cls}" onclick="selectWeekDay(${i})" aria-pressed="${i === w.sel}" aria-label="${DAY_NAMES[i]}, ${esc(dd.title)}${isDone ? ', completed' : ''}${i === t ? ', today' : ''}">${DAY_SHORT[i]}<small>${dd.optional ? (i === 5 ? 'Opt.' : 'Rest') : (isDone ? 'Done' : 'Train')}</small></button>`;
+      }).join('')}</div>
+      ${cur.optional ? `<p class="pw-sub">${w.sel === 5 ? 'Optional recovery: an easy walk and some mobility help your body bounce back for Monday.' : 'Rest day. Recovery is when your body gets stronger - a little stretching is plenty.'}</p>` : ''}
+    </div>`;
+  }
+  window.renderWeekStrip = renderWeekStrip;
+  const _saveState = window.saveState;
+  window.saveState = function () { try { sync(); } catch (e) { /* ignore */ } return _saveState.apply(this, arguments); };
+  const _renderWorkouts = window.renderWorkouts;
+  window.renderWorkouts = function () { _renderWorkouts.apply(this, arguments); try { window.renderWeekStrip(); } catch (e) { console.error(e); } };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !appState || !appState.onboardingComplete) return;
+    try { if (ensureWeek()) renderWorkouts(); } catch (e) { /* ignore */ }
+  });
+
   let planPreview = null;
+  let planOpen = false;
   function ensurePreview() {
     if (planPreview) return;
     planPreview = {
       key: PLANS[appState.planKey] ? appState.planKey : keyFromGoal(),
       level: LEVELS.includes(profile().level) ? profile().level : 'Beginner',
-      mode: appState.planMode || autoMode()
+      mode: appState.planMode || autoMode(),
+      day: Math.min(todayIdx(), 4)
     };
   }
 
@@ -2845,30 +3024,40 @@ loadNutritionData();
     const host = $('plan-picker-card');
     if (!host || typeof appState === 'undefined' || !appState.profile) return;
     ensurePreview();
-    const p = planPreview, def = PLANS[p.key], adult = isAdult();
+    const p = planPreview, def = PLANS[p.key], adult = isAdult(), wp = appState.weekPlan;
+    if (wp && !planOpen) {
+      const cur = PLANS[wp.key] || def;
+      host.innerHTML = `<div class="pw-card pw-bar"><div><p class="pw-eyebrow">Training plan</p><b class="pw-planname">${esc(cur.emoji)} ${esc(cur.label)} · ${esc(wp.level)}</b><p class="pw-sub">${hasVariants(wp.key) ? (wp.mode === 'weights' ? 'With weights' : 'No equipment') + ' · ' : ''}Mon–Fri workouts</p></div><button type="button" class="pw-mini" onclick="togglePlanPicker(true)">Change plan</button></div>`;
+      return;
+    }
     const chips = PLAN_ORDER.map(k => {
       const d = PLANS[k], locked = d.minAge && !adult;
       return `<button type="button" class="pw-chip${k === p.key ? ' on' : ''}${locked ? ' lock' : ''}" onclick="selectTrainingPlan('${k}')">
         ${appState.planKey === k ? '<i class="cur" title="Current plan"></i>' : ''}<span class="e">${locked ? '🔒' : d.emoji}</span>${d.label}</button>`;
     }).join('');
     const showMode = hasVariants(p.key);
-    const list = buildPlanExercises(p.key, p.level, p.mode)
-      .map(e => `<div class="pw-ex"><div>${esc(e.name)}</div><span>${esc(e.meta)}</span><button type="button" class="ec-mini" data-ec="${esc(e.name)}" aria-label="How to do ${esc(e.name)}">▶</button></div>`).join('');
-    const same = appState.planKey === p.key && appState.planMode === p.mode && profile().level === p.level;
+    const days = buildWeek(p.key, p.level, p.mode), dk = DAYS[p.day] || 'mon', pd = days[dk];
+    const dayChips = DAYS.slice(0, 5).map((d, i) => `<button type="button" class="${i === p.day ? 'on' : ''}" onclick="setPlanDay(${i})" aria-label="${DAY_NAMES[i]}, ${esc(days[d].title)}">${DAY_SHORT[i]}</button>`).join('');
+    const list = pd.exercises.map(e => `<div class="pw-ex"><div>${esc(e.name)}</div><span>${esc(e.meta)}</span><button type="button" class="ec-mini" data-ec="${esc(e.name)}" aria-label="How to do ${esc(e.name)}">▶</button></div>`).join('');
+    const same = appState.planKey === p.key && appState.planMode === p.mode && profile().level === p.level && !!wp;
     host.innerHTML = `<div class="pw-card">
-      <div><p class="pw-eyebrow">Pick your focus</p><h3 class="pw-title">Training plan</h3>
-      <p class="pw-sub">Choose what you are working towards and Tech Fitness swaps your checklist to match.</p></div>
+      <div class="pw-head"><div><p class="pw-eyebrow">Pick your focus</p><h3 class="pw-title">Training plan</h3>
+      <p class="pw-sub">Choose what you are working towards and get a different workout for every weekday.</p></div>${wp ? '<button type="button" class="pw-mini" onclick="togglePlanPicker(false)">Close</button>' : ''}</div>
       <div class="pw-chips">${chips}</div>
       <div><p class="pw-sub" style="color:var(--ink)">${esc(!adult && def.teenBlurb ? def.teenBlurb : def.blurb)}</p></div>
       <div><p class="pw-label">Level</p><div class="pw-seg">${LEVELS.map(l => `<button type="button" class="${l === p.level ? 'on' : ''}" onclick="setPlanLevel('${l}')">${l}</button>`).join('')}</div></div>
       ${showMode ? `<div><p class="pw-label">Equipment</p><div class="pw-seg">
         <button type="button" class="${p.mode === 'body' ? 'on' : ''}" onclick="setPlanMode('body')">No equipment</button>
         <button type="button" class="${p.mode === 'weights' ? 'on' : ''}" onclick="setPlanMode('weights')">With weights</button></div></div>` : ''}
-      <div><p class="pw-label">Preview</p><div class="pw-list">${list}</div></div>
+      <div><p class="pw-label">Your week</p><div class="pw-seg" role="group" aria-label="Preview a day">${dayChips}</div>
+        <p class="pw-sub" style="margin:8px 0 6px;color:var(--ink)"><b>${DAY_NAMES[p.day]}</b> · ${esc(pd.title)}</p><div class="pw-list">${list}</div>
+        <p class="pw-sub" style="margin-top:8px">Saturday is optional active recovery and Sunday is a rest day.</p></div>
       <ul class="pw-tips">${(!adult && def.teenTips ? def.teenTips : def.tips).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <button type="button" class="pw-btn" onclick="applyTrainingPlan()">${same ? 'Restart this plan' : 'Use this plan'}</button>
+      <button type="button" class="pw-btn" onclick="applyTrainingPlan()">${same ? 'Restart this week' : 'Use this plan'}</button>
     </div>`;
   }
+  window.togglePlanPicker = function (open) { planOpen = !!open; planPreview = null; renderPlanPicker(); };
+  window.setPlanDay = function (i) { ensurePreview(); planPreview.day = i; renderPlanPicker(); };
 
   window.selectTrainingPlan = function (key) {
     const d = PLANS[key]; if (!d) return;
@@ -2882,18 +3071,18 @@ loadNutritionData();
     const p = planPreview, def = PLANS[p.key];
     if (def.minAge && !isAdult()) { showToast('The ' + def.label + ' plan is for ages 18 and over.'); return; }
     if (Array.isArray(appState.exercises) && appState.exercises.length &&
-        !confirm('Replace your current checklist with the ' + def.label + ' plan?')) return;
-    appState.exercises = buildPlanExercises(p.key, p.level, p.mode);
-    appState.planKey = p.key; appState.planMode = p.mode;
+        !confirm('Replace your current checklist and week with the ' + def.label + ' plan?')) return;
+    applyWeek(p.key, p.level, p.mode); planOpen = false;
     appState.profile.level = p.level; appState.profile.goal = def.goal; appState.profile.goalFocus = def.focus;
     saveState();
     routeUserView();
-    showToast('✅ ' + def.label + ' plan is ready!');
+    showToast('✅ ' + def.label + ' week is ready!');
   };
 
   // Show the chosen plan name in the header badge.
   const _routeUserView = window.routeUserView;
   window.routeUserView = function () {
+    try { ensureWeek(); } catch (e) { console.error('Week error:', e); }
     _routeUserView.apply(this, arguments);
     try {
       const def = PLANS[appState.planKey];
@@ -2901,11 +3090,11 @@ loadNutritionData();
         const g = $('header-user-goal'); if (g) g.textContent = def.label + ' • ' + (profile().level || '');
         const b = $('plan-badge'); if (b) b.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ' + esc(def.label) + ' Plan';
       }
-      planPreview = null; renderPlanPicker();
+      planPreview = null; renderPlanPicker(); window.renderWeekStrip();
     } catch (e) { console.error('Plan picker error:', e); }
   };
   const _retake = window.retakeOnboardingQuiz;
-  window.retakeOnboardingQuiz = function () { appState.planKey = null; appState.planMode = null; planPreview = null; return _retake.apply(this, arguments); };
+  window.retakeOnboardingQuiz = function () { appState.planKey = null; appState.planMode = null; appState.weekPlan = null; planPreview = null; planOpen = false; return _retake.apply(this, arguments); };
 
   // ======================================================================
   // PART 2 - SMARTWATCH (Bluetooth heart rate, GPX/TCX import, health log)
@@ -4949,6 +5138,296 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
   window.ExerciseCoach = { matchExercise, GUIDES, mountFigure, openCoach: (n) => { const m = matchExercise(n); openCoach(n, m); }, closeCoach, __setEngine(e) { Engine = e; }, __getEngine: () => Engine, __fast: false, history, analyzeFile: f => analyzeFile(f) };
 })();
 
+</script>
+
+<!-- ==================== LIFTOFF-STYLE LOGGING, RANKS, QUESTS ==================== -->
+<style id="lift-styles">
+.lf-log{height:34px;min-width:44px;padding:0 10px;flex:none;border-radius:999px;border:1px solid rgba(200,255,0,.45);background:rgba(200,255,0,.1);color:#c8ff00;font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
+.lf-log.has{background:#c8ff00;color:#0b0c0b}
+.lf-xp{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer}
+.lf-xp .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink)}
+.lf-xp .row span:last-child{color:var(--muted);font-weight:600}
+.lf-bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.lf-bar i{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .4s ease}
+.lf-rank{display:flex;align-items:center;gap:14px}
+.lf-badge-big{width:64px;height:64px;flex:none;border-radius:20px;background:var(--soft);display:grid;place-items:center;font-size:32px}
+.lf-rank h3{margin:0;font-size:20px;font-weight:800;color:var(--ink)}.lf-rank p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.lf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lf-stat{background:var(--soft);border-radius:16px;padding:10px 4px;text-align:center}.lf-stat b{display:block;font-size:16px;color:var(--ink)}.lf-stat span{font-size:10px;color:var(--muted)}
+.lf-sec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+.lf-quest{display:grid;gap:6px;background:var(--soft);border-radius:16px;padding:10px 12px}
+.lf-quest .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink);font-weight:700}.lf-quest .top span:last-child{color:var(--lime);font-size:12px;white-space:nowrap}
+.lf-quest.done .top span:last-child::before{content:"✓ "}
+.lf-quest small{font-size:11px;color:var(--muted)}
+.lf-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lf-b{background:var(--soft);border-radius:16px;padding:10px 4px;text-align:center;font-size:10px;line-height:1.25;color:var(--muted);opacity:.45}
+.lf-b i{display:block;font-style:normal;font-size:24px;margin-bottom:4px;filter:grayscale(1)}
+.lf-b.on{opacity:1;color:var(--ink)}.lf-b.on i{filter:none}
+.lf-pr{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:14px;padding:9px 12px;font-size:13px;color:var(--ink)}.lf-pr span{color:var(--muted);font-size:12px;text-align:right}
+.lf-sel{width:100%;padding:11px 12px;font-size:14px}
+.lf-chart{width:100%;height:110px;display:block;background:var(--soft);border-radius:16px}
+.lf-sheet-last{font-size:12px;color:var(--muted);margin:0}.lf-sheet-last b{color:var(--ink)}
+.lf-unit{display:flex;gap:6px;align-items:center}
+.lf-set{display:grid;grid-template-columns:30px 1fr 1fr 44px 28px;gap:8px;align-items:center}
+.lf-set .n{font-weight:800;color:var(--muted);text-align:center;font-size:13px}
+.lf-set input{width:100%;padding:11px 8px;font-size:16px;text-align:center;font-weight:700}
+.lf-set .ck{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:transparent;font-size:18px;font-weight:900}
+.lf-set .ck.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.lf-set .rm{border:0;background:transparent;color:var(--muted);font-size:18px;padding:0}
+.lf-head{display:grid;grid-template-columns:30px 1fr 1fr 44px 28px;gap:8px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.lf-rest{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border-radius:16px;padding:10px 12px;font-size:13px;color:var(--ink);font-weight:700}
+.lf-rest .t{font-family:Orbitron,Inter,sans-serif;color:var(--lime);font-size:18px}
+.lf-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lf-hist{display:grid;gap:6px}.lf-hist div{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);background:var(--soft);border-radius:12px;padding:8px 10px}.lf-hist b{color:var(--ink)}
+</style>
+
+<script id="lift-logic">
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = v => escapeHTML(String(v));
+  const KEY = 'tech_fitness_lifts_v1';
+  const LB = 2.20462;
+
+  // ---------------------------------------------------------------- data
+  const blank = () => ({ days: {}, xp: 0, badges: {}, prs: {}, prCount: 0, unit: 'kg', awarded: {}, claimed: {}, rest: 90, flags: {}, weekBase: null });
+  let L = blank();
+  try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (p && typeof p === 'object' && !Array.isArray(p)) L = Object.assign(blank(), p); } catch (e) { /* start fresh */ }
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) { showToast('Could not save your lifting log on this device.'); } };
+  const dayKey = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const exKey = name => String(name || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  const f1 = n => Math.round(n * 10) / 10;
+  const toDisp = kg => L.unit === 'lb' ? Math.round(kg * LB * 2) / 2 : f1(kg);
+  const toKg = v => L.unit === 'lb' ? f1(v / LB) : f1(v);
+  const score = (w, r) => w > 0 ? (r <= 1 ? w : w * (1 + Math.min(r, 12) / 30)) : r;     // estimated 1RM (Epley), reps for bodyweight
+  const setsOf = (day, key) => (L.days[day] && L.days[day].ex[key]) ? L.days[day].ex[key].sets : null;
+  function lastSession(key, beforeToday) {
+    const today = dayKey(); const days = Object.keys(L.days).sort().reverse();
+    for (const d of days) { if (beforeToday && d >= today) continue; const e = L.days[d].ex[key]; if (e && e.sets.length) return { day: d, sets: e.sets, name: e.name }; }
+    return null;
+  }
+  function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); }
+  function totals() {
+    let sets = 0, vol = 0, sessions = 0;
+    Object.values(L.days).forEach(d => { let any = false; Object.values(d.ex).forEach(e => e.sets.forEach(s => { sets++; vol += s.w * s.r; any = true; })); if (any) sessions++; });
+    return { sets, vol, sessions };
+  }
+  function weekCounts() {
+    const ws = weekStart(); let sets = 0;
+    Object.keys(L.days).forEach(d => { if (d >= ws) Object.values(L.days[d].ex).forEach(e => { sets += e.sets.length; }); });
+    const prs = Object.values(L.prs).filter(p => dayKey(new Date(p.t)) >= ws && !p.base).length;
+    return { sets, prs };
+  }
+
+  // ---------------------------------------------------------------- levels and ranks
+  const RANKS = [['Iron', '⚙️', 1], ['Bronze', '🥉', 5], ['Silver', '🥈', 10], ['Gold', '🥇', 17], ['Platinum', '💠', 25], ['Diamond', '💎', 35], ['Legend', '👑', 50]];
+  const need = lvl => 150 + 50 * lvl;
+  function levelInfo(xp) {
+    let lvl = 1, left = xp; while (left >= need(lvl)) { left -= need(lvl); lvl++; }
+    return { level: lvl, into: left, need: need(lvl), pct: Math.round(left / need(lvl) * 100) };
+  }
+  function rankFor(level) {
+    let i = 0; RANKS.forEach((r, k) => { if (level >= r[2]) i = k; });
+    const r = RANKS[i], next = RANKS[i + 1]; let div = '';
+    if (next) { const span = next[2] - r[2], step = Math.max(1, span / 3), d = Math.min(3, Math.floor((level - r[2]) / step) + 1); div = ['I', 'II', 'III'][d - 1]; }
+    return { name: r[0], icon: r[1], div, label: r[0] + (div ? ' ' + div : '') };
+  }
+
+  // ---------------------------------------------------------------- badges and quests
+  const BADGES = [
+    ['first_set', '💪', 'First rep', 'Log your first set', s => s.sets >= 1],
+    ['sets_100', '💯', 'Century', 'Log 100 sets', s => s.sets >= 100],
+    ['sets_500', '⚙️', 'Set machine', 'Log 500 sets', s => s.sets >= 500],
+    ['vol_10k', '🏗️', '10 tonnes', 'Lift 10,000 kg in total', s => s.vol >= 10000],
+    ['vol_100k', '🚛', '100 tonnes', 'Lift 100,000 kg in total', s => s.vol >= 100000],
+    ['first_pr', '🏆', 'Record breaker', 'Set a personal record', s => s.prs >= 1],
+    ['pr_10', '🎯', 'PR hunter', 'Set 10 personal records', s => s.prs >= 10],
+    ['workout_1', '✅', 'Day one', 'Complete a workout', s => s.workouts >= 1],
+    ['workout_10', '🔟', 'Ten down', 'Complete 10 workouts', s => s.workouts >= 10],
+    ['workout_25', '🌟', 'Regular', 'Complete 25 workouts', s => s.workouts >= 25],
+    ['streak_3', '🔥', 'On a roll', 'Reach a 3-day streak', s => s.streak >= 3],
+    ['streak_7', '⚡', 'Week warrior', 'Reach a 7-day streak', s => s.streak >= 7],
+    ['perfect_week', '📅', 'Perfect week', 'Finish all 5 weekdays in one week', s => !!L.flags.perfectWeek]
+  ];
+  function stats() { const t = totals(); return { sets: t.sets, vol: t.vol, sessions: t.sessions, prs: L.prCount, workouts: appState.totalWorkouts || 0, streak: Math.max(appState.streak || 0, L.flags.bestStreak || 0) }; }
+  const QUESTS = [
+    { id: 'wk_train', period: 'week', xp: 150, title: 'Train 4 days', target: 4, prog: () => (appState.weeklyActivity || []).filter(Boolean).length },
+    { id: 'wk_sets', period: 'week', xp: 150, title: 'Log 40 sets', target: 40, prog: () => weekCounts().sets },
+    { id: 'wk_pr', period: 'week', xp: 150, title: 'Set a personal record', target: 1, prog: () => weekCounts().prs },
+    { id: 'dy_ex', period: 'day', xp: 60, title: 'Log 3 exercises today', target: 3, prog: () => Object.values((L.days[dayKey()] || { ex: {} }).ex).filter(e => e.sets.length).length }
+  ];
+  const periodId = q => q.period === 'week' ? weekStart() : dayKey();
+  function award(xp, reason) { if (xp <= 0) return; const before = levelInfo(L.xp).level; L.xp += xp; const after = levelInfo(L.xp).level; if (after > before) { const rk = rankFor(after); showToast('⬆️ Level ' + after + ' · ' + rk.label + '!'); } }
+  function evaluate() {
+    const msgs = []; const s = stats();
+    BADGES.forEach(b => { if (!L.badges[b[0]] && b[4](s)) { L.badges[b[0]] = Date.now(); award(50); msgs.push(b[1] + ' ' + b[2] + ' unlocked'); } });
+    QUESTS.forEach(q => { const k = q.id + '@' + periodId(q); if (!L.claimed[k] && q.prog() >= q.target) { L.claimed[k] = Date.now(); award(q.xp); msgs.push('🎯 Quest done: ' + q.title + ' (+' + q.xp + ' XP)'); } });
+    persist(); return msgs;
+  }
+
+  // ---------------------------------------------------------------- the set logger
+  let lg = null, restIv = 0;
+  const fmtT = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function targetFrom(meta) {
+    const n = /(\d+)\s*(?:sets|rounds)/i.exec(meta || ''), r = /×\s*(\d+)/.exec(meta || '');
+    return { sets: n ? Math.min(8, +n[1]) : 3, reps: r ? r[1] : '' };
+  }
+  window.lfLabel = function (name) { const n = (setsOf(dayKey(), exKey(name)) || []).length; return n ? n + (n === 1 ? ' set' : ' sets') : 'Log'; };
+  window.openLiftLog = function (i) {
+    const e = appState.exercises[i]; if (!e) return;
+    const key = exKey(e.name), today = setsOf(dayKey(), key), last = lastSession(key, true), tgt = targetFrom(e.meta);
+    let rows;
+    if (today && today.length) rows = today.map(s => ({ w: String(toDisp(s.w) || ''), r: String(s.r), d: true }));
+    else if (last) rows = last.sets.map(s => ({ w: String(toDisp(s.w) || ''), r: String(s.r), d: false }));
+    else rows = Array.from({ length: tgt.sets }, () => ({ w: '', r: '', d: false }));
+    lg = { i, key, name: e.name, rows, ph: tgt.reps, last };
+    drawLogger();
+  };
+  function lastLine() {
+    const l = lg.last; if (!l) return 'No history for this exercise yet - this will be your baseline.';
+    const body = l.sets.map(s => (s.w > 0 ? toDisp(s.w) + ' ' + L.unit + ' × ' : '') + s.r).join(', ');
+    return 'Last time (' + new Date(l.day + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '): <b>' + esc(body) + '</b>';
+  }
+  function drawLogger() {
+    let el = $('lf-sheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'lf-sheet'; el.className = 'ec-overlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Log sets for ' + lg.name);
+    document.body.appendChild(el); document.body.classList.add('ec-lock');
+    const todayHas = !!setsOf(dayKey(), lg.key);
+    el.innerHTML = `<div class="ec-sheet"><div class="ec-head"><div><p class="ec-eyebrow">Log your sets</p><h2 class="ec-title">${esc(lg.name)}</h2></div><button type="button" class="ec-x" aria-label="Close" onclick="lfClose()">×</button></div>
+      <p class="lf-sheet-last">${lastLine()}</p>
+      <div class="lf-unit"><span class="ec-sub">Weight in</span><button type="button" class="ec-chip${L.unit === 'kg' ? ' on' : ''}" onclick="lfUnit('kg')">kg</button><button type="button" class="ec-chip${L.unit === 'lb' ? ' on' : ''}" onclick="lfUnit('lb')">lb</button></div>
+      <div class="lf-head"><span>Set</span><span>${L.unit}</span><span>Reps</span><span>Done</span><span></span></div>
+      <div id="lf-rows" style="display:grid;gap:8px"></div>
+      <div class="ec-row"><button type="button" class="ec-btn ghost" onclick="lfAddSet()">＋ Add set</button><button type="button" class="ec-btn ghost" onclick="lfCopySet()">Copy last set</button></div>
+      <div id="lf-rest"></div>
+      <button type="button" class="ec-btn" onclick="lfSave()">Save ${esc(lg.name.split(' (')[0])}</button>
+      ${todayHas ? '<button type="button" class="ec-btn ghost" onclick="lfClear()">Clear today’s log for this exercise</button>' : ''}
+      <p class="ec-foot">Leave weight empty for bodyweight moves. Personal records use your best estimated one-rep max.</p></div>`;
+    drawRows(); drawRest();
+    el.querySelector('.ec-x').focus();
+  }
+  function drawRows() {
+    $('lf-rows').innerHTML = lg.rows.map((r, i) => `<div class="lf-set"><span class="n">${i + 1}</span>
+      <input type="number" inputmode="decimal" min="0" step="0.5" placeholder="${L.unit}" value="${esc(r.w)}" oninput="lfEdit(${i},'w',this.value)" aria-label="Set ${i + 1} weight">
+      <input type="number" inputmode="numeric" min="0" step="1" placeholder="${esc(lg.ph || 'reps')}" value="${esc(r.r)}" oninput="lfEdit(${i},'r',this.value)" aria-label="Set ${i + 1} reps">
+      <button type="button" class="ck${r.d ? ' on' : ''}" onclick="lfTick(${i})" aria-label="Mark set ${i + 1} done" aria-pressed="${r.d}">✓</button>
+      <button type="button" class="rm" onclick="lfRemove(${i})" aria-label="Remove set ${i + 1}">×</button></div>`).join('');
+  }
+  function drawRest() {
+    const box = $('lf-rest'); if (!box) return;
+    box.innerHTML = lg.rest > 0 ? `<div class="lf-rest"><span>Rest</span><span class="t" aria-live="off">${fmtT(lg.rest)}</span><button type="button" class="ec-chip" onclick="lfSkipRest()">Skip</button></div>`
+      : `<div class="lf-chips"><span class="ec-sub" style="align-self:center">Rest timer</span>${[60, 90, 120, 180].map(s => `<button type="button" class="ec-chip${L.rest === s ? ' on' : ''}" onclick="lfRestLen(${s})">${s}s</button>`).join('')}</div>`;
+  }
+  window.lfEdit = (i, f, v) => { if (lg && lg.rows[i]) lg.rows[i][f] = v; };
+  window.lfAddSet = () => { lg.rows.push({ w: '', r: '', d: false }); drawRows(); };
+  window.lfCopySet = () => { const l = lg.rows[lg.rows.length - 1] || { w: '', r: '' }; lg.rows.push({ w: l.w, r: l.r, d: false }); drawRows(); };
+  window.lfRemove = i => { lg.rows.splice(i, 1); if (!lg.rows.length) lg.rows.push({ w: '', r: '', d: false }); drawRows(); };
+  window.lfUnit = u => { if (u === L.unit) return; const conv = v => v === '' ? '' : String(u === 'lb' ? Math.round(Number(v) * LB * 2) / 2 : f1(Number(v) / LB)); lg.rows.forEach(r => { r.w = conv(r.w); }); L.unit = u; persist(); drawLogger(); };
+  window.lfRestLen = s => { L.rest = s; persist(); drawRest(); };
+  window.lfSkipRest = () => { clearInterval(restIv); lg.rest = 0; drawRest(); };
+  window.lfTick = i => {
+    const r = lg.rows[i]; if (!r) return; r.d = !r.d; drawRows();
+    if (r.d) { clearInterval(restIv); lg.rest = L.rest; drawRest(); restIv = setInterval(() => { if (!lg || !$('lf-rest')) { clearInterval(restIv); return; } lg.rest--; if (lg.rest <= 0) { clearInterval(restIv); lg.rest = 0; try { navigator.vibrate && navigator.vibrate(200); } catch (e) { /* ignore */ } showToast('⏱️ Rest over - next set!'); } drawRest(); }, 1000); }
+  };
+  window.lfClose = function () { clearInterval(restIv); const el = $('lf-sheet'); if (el) el.remove(); if (!document.querySelector('.ec-overlay')) document.body.classList.remove('ec-lock'); lg = null; };
+  window.lfClear = function () {
+    if (!lg || !confirm('Clear today’s log for ' + lg.name + '?')) return;
+    const d = L.days[dayKey()]; if (d) { delete d.ex[lg.key]; if (!Object.keys(d.ex).length) delete L.days[dayKey()]; } persist(); lfClose(); renderWorkouts(); renderRankCard();
+  };
+  window.lfSave = function () {
+    if (!lg) return;
+    const sets = lg.rows.map(r => ({ w: r.w === '' ? 0 : toKg(Number(r.w)), r: Math.floor(Number(r.r)) })).filter(s => s.r > 0 && s.r <= 1000 && s.w >= 0 && s.w <= 2000);
+    if (!sets.length) { showToast('Enter the reps for at least one set.'); return; }
+    const day = dayKey(), key = lg.key, name = lg.name.split(' (')[0].trim() || lg.name;
+    const before = (setsOf(day, key) || []).length, prior = L.prs[key];
+    L.days[day] = L.days[day] || { t: Date.now(), ex: {} }; L.days[day].ex[key] = { name, sets };
+    const a = L.awarded[day] = L.awarded[day] || { setXp: 0, pr: {} };
+    const addXp = Math.min(Math.max(0, sets.length - before) * 10, Math.max(0, 200 - a.setXp)); a.setXp += addXp;
+    let best = sets.reduce((m, s) => Math.max(m, score(s.w, s.r)), 0), msgs = [];
+    const bestSet = sets.reduce((m, s) => score(s.w, s.r) > score(m.w, m.r) ? s : m, sets[0]);
+    let prNow = false;
+    if (!prior) L.prs[key] = { name, score: best, w: bestSet.w, r: bestSet.r, t: Date.now(), base: true };
+    else if (best > prior.score * 1.005) { L.prs[key] = { name, score: best, w: bestSet.w, r: bestSet.r, t: Date.now() }; if (!a.pr[key]) { a.pr[key] = 1; L.prCount++; prNow = true; award(50); } }
+    award(addXp);
+    msgs = evaluate();
+    // tick the checklist item
+    const ex = appState.exercises.find((e, idx) => idx === lg.i && exKey(e.name) === key) || appState.exercises.find(e => exKey(e.name) === key);
+    if (ex && !ex.completed) { ex.completed = true; saveState(); }
+    const idx = lg.i; lfClose(); renderWorkouts(); renderRankCard();
+    showToast((prNow ? '🏆 New PR on ' + name + '! ' : '✅ ' + name + ' logged. ') + (addXp + (prNow ? 50 : 0) ? '+' + (addXp + (prNow ? 50 : 0)) + ' XP' : ''));
+    msgs.forEach((m, k) => setTimeout(() => showToast(m), 1800 * (k + 1)));
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('lf-sheet')) { e.stopImmediatePropagation(); lfClose(); } }, true);
+
+  // ---------------------------------------------------------------- progress screen
+  function chartSVG(key) {
+    const pts = Object.keys(L.days).sort().map(d => { const e = L.days[d].ex[key]; return e && e.sets.length ? { d, v: Math.max(...e.sets.map(s => score(s.w, s.r))), bw: e.sets.every(s => !(s.w > 0)) } : null; }).filter(Boolean);
+    if (!pts.length) return '<p class="ec-sub">Log this exercise to see your progress here.</p>';
+    const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = Math.max(1, hi - lo);
+    const xy = pts.map((p, i) => [pts.length === 1 ? 150 : 14 + i * (272 / (pts.length - 1)), 88 - (p.v - lo) / span * 64]);
+    const label = pts[0].bw ? 'Best reps' : 'Estimated 1RM (' + L.unit + ')', disp = v => pts[0].bw ? Math.round(v) : toDisp(v);
+    return `<svg class="lf-chart" viewBox="0 0 300 110" role="img" aria-label="${esc(label)} over time"><polyline fill="none" stroke="#c8ff00" stroke-width="2.5" stroke-linejoin="round" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c8ff00"/>`).join('')}<text x="10" y="12" fill="#8b8f88" font-size="10">${esc(label)}: ${disp(lo)} → ${disp(hi)}</text></svg>
+      <div class="lf-hist">${pts.slice(-5).reverse().map(p => { const e = L.days[p.d].ex[key]; return `<div><span>${new Date(p.d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span><b>${esc(e.sets.map(s => (s.w > 0 ? toDisp(s.w) + '×' : '') + s.r).join(' · '))}</b></div>`; }).join('')}</div>`;
+  }
+  let chartKey = null;
+  window.lfChart = function (k) { chartKey = k; const b = $('lf-chart-box'); if (b) b.innerHTML = chartSVG(k); };
+  window.lfCsv = function () {
+    const rows = [['date', 'exercise', 'set', 'weight_kg', 'reps']];
+    Object.keys(L.days).sort().forEach(d => Object.values(L.days[d].ex).forEach(e => e.sets.forEach((s, i) => rows.push([d, '"' + e.name.replace(/"/g, '""') + '"', i + 1, s.w, s.r]))));
+    const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'tech-fitness-lifting-log.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  function renderRankCard() {
+    const host = $('rank-card'); if (!host || typeof appState === 'undefined' || !appState.profile) return;
+    try { evaluate(); } catch (e) { /* ignore */ }
+    const info = levelInfo(L.xp), rk = rankFor(info.level), t = totals(), s = stats();
+    const logged = {}; Object.values(L.days).forEach(d => Object.entries(d.ex).forEach(([k, e]) => { logged[k] = e.name; }));
+    const keys = Object.keys(logged).sort((a, b) => logged[a].localeCompare(logged[b])); if (!chartKey || !logged[chartKey]) chartKey = keys[0] || null;
+    const prs = Object.entries(L.prs).filter(([, p]) => !p.base || true).sort((a, b) => b[1].t - a[1].t).slice(0, 6);
+    host.innerHTML = `<div class="pw-card">
+      <div class="lf-rank"><div class="lf-badge-big" aria-hidden="true">${rk.icon}</div><div style="flex:1;min-width:0"><p class="pw-eyebrow">Your rank</p><h3>${esc(rk.label)}</h3><p>Level ${info.level} · ${L.xp.toLocaleString()} XP total</p></div></div>
+      <div><div class="lf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${info.need}" aria-valuenow="${info.into}"><i style="width:${info.pct}%"></i></div><p class="pw-sub" style="margin-top:6px">${info.into} / ${info.need} XP to level ${info.level + 1}. Earn XP for every set (+10), personal records (+50), finished workouts (+100), quests and badges.</p></div>
+      <div class="lf-stats"><div class="lf-stat"><b>${t.sets}</b><span>Sets</span></div><div class="lf-stat"><b>${t.vol >= 1000 ? f1(t.vol / 1000) + 't' : Math.round(t.vol) + ' kg'}</b><span>Lifted</span></div><div class="lf-stat"><b>${L.prCount}</b><span>PRs</span></div><div class="lf-stat"><b>${t.sessions}</b><span>Sessions</span></div></div>
+      <p class="lf-sec">Quests</p>
+      ${QUESTS.map(q => { const p = Math.min(q.target, q.prog()), done = p >= q.target; return `<div class="lf-quest${done ? ' done' : ''}"><div class="top"><span>${esc(q.title)}</span><span>+${q.xp} XP</span></div><div class="lf-bar"><i style="width:${Math.round(p / q.target * 100)}%"></i></div><small>${p} / ${q.target} · ${q.period === 'week' ? 'resets Monday' : 'resets daily'}</small></div>`; }).join('')}
+      <p class="lf-sec">Badges (${Object.keys(L.badges).length}/${BADGES.length})</p>
+      <div class="lf-badges">${BADGES.map(b => `<div class="lf-b${L.badges[b[0]] ? ' on' : ''}" title="${esc(b[3])}"><i aria-hidden="true">${b[1]}</i>${esc(b[2])}<br><span style="font-size:9px">${esc(b[3])}</span></div>`).join('')}</div>
+      <p class="lf-sec">Personal records</p>
+      ${prs.length ? prs.map(([k, p]) => `<div class="lf-pr"><b>${esc(p.name)}</b><span>${p.w > 0 ? toDisp(p.w) + ' ' + L.unit + ' × ' + p.r : p.r + ' reps'}${p.w > 0 ? ' · est. 1RM ' + toDisp(p.score) : ''}</span></div>`).join('') : '<p class="ec-sub">Log your sets from the Workouts tab (tap “Log” on an exercise) to start collecting records.</p>'}
+      <p class="lf-sec">Progress</p>
+      ${keys.length ? `<select class="lf-sel" aria-label="Choose an exercise" onchange="lfChart(this.value)">${keys.map(k => `<option value="${esc(k)}"${k === chartKey ? ' selected' : ''}>${esc(logged[k])}</option>`).join('')}</select><div id="lf-chart-box">${chartSVG(chartKey)}</div>` : '<p class="ec-sub">Your exercise charts will appear after your first logged set.</p>'}
+      ${keys.length ? '<button type="button" class="pw-btn ghost" onclick="lfCsv()">⬇ Download my lifting log (CSV)</button>' : ''}
+    </div>`;
+  }
+  window.renderRankCard = renderRankCard;
+
+  // ---------------------------------------------------------------- hooks
+  const _rp = window.renderProgress; window.renderProgress = function () { _rp.apply(this, arguments); try { renderRankCard(); } catch (e) { console.error(e); } };
+  const _rws = window.renderWeekStrip;
+  window.renderWeekStrip = function () {
+    _rws.apply(this, arguments);
+    try {
+      const card = document.querySelector('#week-strip-card .pw-card'); if (!card || !appState.weekPlan) return;
+      const info = levelInfo(L.xp), rk = rankFor(info.level);
+      card.insertAdjacentHTML('beforeend', `<div class="lf-xp" onclick="switchTab('progress')" role="button" tabindex="0" aria-label="Open your rank"><div class="row"><span>${rk.icon} ${esc(rk.label)} · Level ${info.level}</span><span>${info.into} / ${info.need} XP</span></div><div class="lf-bar"><i style="width:${info.pct}%"></i></div></div>`);
+    } catch (e) { console.error(e); }
+  };
+  const _cfw = window.completeFullWorkout;
+  window.completeFullWorkout = function () {
+    const before = appState.lastLoggedDate, r = _cfw.apply(this, arguments), today = new Date().toDateString();
+    try {
+      if (before !== today && appState.lastLoggedDate === today) {
+        const a = L.awarded[dayKey()] = L.awarded[dayKey()] || { setXp: 0, pr: {} };
+        if (!a.workout) { a.workout = 1; award(100); showToast('+100 XP for finishing your workout'); }
+        L.flags.bestStreak = Math.max(L.flags.bestStreak || 0, appState.streak || 0);
+        const w = appState.weekPlan; if (w && w.days && ['mon', 'tue', 'wed', 'thu', 'fri'].every(d => w.days[d].exercises.length && w.days[d].exercises.every(e => e.completed))) L.flags.perfectWeek = 1;
+        evaluate().forEach((m, k) => setTimeout(() => showToast(m), 1800 * (k + 1)));
+        renderWorkouts(); renderRankCard();
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
+  window.LiftLog = { get data() { return L; }, score, exKey, levelInfo, rankFor, evaluate, stats };
+})();
 </script>
 
 </body>
