@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.11.30.1">
-    <meta name="app-update-note" content="New: log every set, earn XP and ranks, quests, badges and personal records - plus Monday to Friday plans and form checks.">
+    <meta name="app-version" content="2026.12.02.1">
+    <meta name="app-update-note" content="New: a calories-left ring in your food diary, plus set logging with XP and ranks, Monday to Friday plans and form checks.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -5427,6 +5427,76 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
     return r;
   };
   window.LiftLog = { get data() { return L; }, score, exKey, levelInfo, rankFor, evaluate, stats };
+})();
+</script>
+
+<!-- ==================== CALORIES LEFT RING (Diary + Plan) ==================== -->
+<style id="ring-styles">
+.ndr{display:flex;align-items:center;gap:18px;background:#171817;border:1px solid #2a2c29;border-radius:28px;padding:18px}
+.ndr-ring{position:relative;width:136px;height:136px;flex:none}
+.ndr-ring svg{width:100%;height:100%;display:block}
+.ndr-ring .arc{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.ndr-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ndr-c strong{font-size:27px;font-weight:900;color:#f4f5f0;letter-spacing:-.02em}
+.ndr-c small{font-size:11px;font-weight:700;color:#8b8f88;margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.ndr.over .ndr-c strong{color:#ff7a70}
+.ndr-side{flex:1;min-width:0;display:grid;gap:10px}
+.ndr-side div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#8b8f88}
+.ndr-side b{font-size:16px;color:#f4f5f0;font-weight:800}
+.ndr-side .tgt b{color:#c8ff00}
+.ndr-edit{border:1px solid #2a2c29;background:#232422;color:#f4f5f0;border-radius:999px;padding:10px 12px;font-size:12px;font-weight:700;min-height:40px;width:100%}
+.ndr-empty .ndr-c strong{font-size:22px;color:#8b8f88}
+.ndr-cta{background:#c8ff00;color:#0b0c0b;border:0;border-radius:999px;padding:12px 14px;font-weight:800;font-size:13px;min-height:44px;width:100%}
+.ndr-macros{display:grid;gap:10px;background:#171817;border:1px solid #2a2c29;border-radius:22px;padding:14px 16px;margin-top:10px}
+.ndr-macros div{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;font-size:12px;color:#8b8f88}
+.ndr-macros i{display:block;height:7px;border-radius:99px;background:#232422;overflow:hidden}
+.ndr-macros b{display:block;height:100%;border-radius:99px}
+.ndr-macros em{font-style:normal;color:#c9cdc4;font-weight:700}
+@media (max-width:360px){.ndr{flex-direction:column;align-items:stretch}.ndr-ring{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.ndr-ring .arc{transition:none}}
+</style>
+<script id="ring-logic">
+(function () {
+  'use strict';
+  const C = 2 * Math.PI * 54;
+  const fmt = n => Math.round(n).toLocaleString();
+  function ringHTML(dateKey) {
+    const g = nutritionData.goal, t = nutritionTotals(nutritionDay(dateKey));
+    if (!g || !(g.kcal > 0)) {
+      return `<section class="ndr ndr-empty" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="No daily calorie target set yet"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#232422" stroke-width="10" stroke-dasharray="4 8" stroke-linecap="round"/></svg><div class="ndr-c"><strong>—</strong><small>kcal left</small></div></div>
+        <div class="ndr-side"><div style="display:block;line-height:1.5">Choose how many calories you want to eat each day and I will show how much you have left.</div><button type="button" class="ndr-cta" onclick="ndrEdit()">Set my daily calories</button></div></section>`;
+    }
+    const left = Math.round(g.kcal - t.kcal), over = left < 0, pct = Math.max(0, Math.min(1, t.kcal / g.kcal));
+    const color = over ? '#ff5a4f' : pct >= 0.9 ? '#ffd23f' : '#c8ff00';
+    const label = over ? fmt(-left) + ' calories over your ' + fmt(g.kcal) + ' calorie target' : fmt(left) + ' of ' + fmt(g.kcal) + ' calories left';
+    const bar = (n, v, m, c) => m > 0 ? `<div><span>${n}</span><i><b style="width:${Math.min(100, v / m * 100)}%;background:${c}"></b></i><em>${Math.round(v)} / ${m} g</em></div>` : '';
+    return `<section class="ndr${over ? ' over' : ''}" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="${label}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#232422" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="54" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg>
+        <div class="ndr-c"><strong>${fmt(Math.abs(left))}</strong><small>kcal ${over ? 'over' : 'left'}</small></div></div>
+      <div class="ndr-side"><div class="tgt"><span>Daily target</span><b>${fmt(g.kcal)}</b></div><div><span>Eaten</span><b>${fmt(t.kcal)}</b></div><button type="button" class="ndr-edit" onclick="ndrEdit()">Change target</button></div></section>
+      <div class="ndr-macros">${bar('Protein', t.p, g.p, '#ff7a59')}${bar('Carbs', t.c, g.c, '#4ade80')}${bar('Fat', t.f, g.f, '#ffd23f')}</div>`;
+  }
+  function animate(root) { requestAnimationFrame(() => requestAnimationFrame(() => { root.querySelectorAll('.arc').forEach(a => { a.style.strokeDashoffset = a.getAttribute('data-offset'); }); })); }
+  window.ndrEdit = function () {
+    showNutritionView('plan');
+    setTimeout(() => { const i = document.getElementById('ct-kcal'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } }, 150);
+  };
+  const _diary = renderNutritionDiary;
+  renderNutritionDiary = function () {
+    _diary();
+    const box = document.getElementById('nutrition-diary-summary'); if (!box) return;
+    try { box.innerHTML = ringHTML(nutritionDateKey(nutritionSelectedDate)); animate(box); } catch (e) { console.error('Ring error:', e); }
+  };
+  const _plan = renderNutritionPlanView;
+  renderNutritionPlanView = function () {
+    _plan();
+    const el = document.getElementById('nutrition-view-plan'); if (!el) return;
+    try {
+      const old = el.querySelector('.ndr-wrap'); if (old) old.remove();
+      const wrap = document.createElement('div'); wrap.className = 'ndr-wrap'; wrap.innerHTML = ringHTML(nutritionDateKey(new Date()));
+      const head = el.firstElementChild; if (head) head.insertAdjacentElement('afterend', wrap); else el.prepend(wrap);
+      animate(wrap);
+    } catch (e) { console.error('Ring error:', e); }
+  };
 })();
 </script>
 
