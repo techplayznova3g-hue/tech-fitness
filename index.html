@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.04.1">
-    <meta name="app-update-note" content="New: refreshed premium dark interface with electric-lime accents, cleaner cards and refined navigation.">
+    <meta name="app-version" content="2026.12.04.3">
+    <meta name="app-update-note" content="New: reference-inspired mobile dashboard, workout tiles, food diary and analytics styling.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -165,6 +165,270 @@ nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px +
 ::selection{background:var(--tf-lime);color:#10140b}
 @media(min-width:700px){main{max-width:640px!important;padding-left:24px!important;padding-right:24px!important}header .max-w-md{max-width:640px!important}}
 @media(prefers-reduced-motion:reduce){main>section{animation:none!important}}
+</style>
+
+
+<style id="tf-reference-layout-redesign">
+/* =========================================================
+   TECH FITNESS — REFERENCE-LED LAYOUT REDESIGN v2
+   Rebuilds the visual hierarchy, not just the colour palette.
+   ========================================================= */
+:root{
+ --tf-bg:#080a08;--tf-card:#121612;--tf-card2:#191f19;--tf-line:#293329;
+ --tf-white:#f4f7f1;--tf-muted:#929d91;--tf-accent:#c7ff00;--tf-accent2:#a6db00;
+ --tf-radius:22px;
+}
+html,body{background:var(--tf-bg)!important;color:var(--tf-white)!important}
+body{background-image:radial-gradient(ellipse at 50% -15%,rgba(199,255,0,.09),transparent 38%)!important;font-family:Inter,system-ui,sans-serif!important}
+#main-app-shell{background:transparent!important}
+header.sticky{height:68px;padding:0 22px!important;background:rgba(8,10,8,.92)!important;border-bottom:1px solid rgba(255,255,255,.055)!important;backdrop-filter:blur(22px)!important}
+header.sticky>div{max-width:760px!important;height:100%}
+header h1{font-size:13px!important;letter-spacing:.19em!important;font-weight:900!important}
+header .w-9.h-9{width:38px!important;height:38px!important;border-radius:13px!important;background:var(--tf-accent)!important;box-shadow:0 0 25px rgba(199,255,0,.18)!important}
+main{max-width:760px!important;padding:25px 22px 160px!important}
+main>section{gap:22px!important}
+main h2{font-size:clamp(25px,5vw,34px)!important;line-height:1.08!important;letter-spacing:-.055em!important;font-weight:850!important}
+main h3{letter-spacing:-.035em!important}
+main .rounded-2xl,main .rounded-3xl{border-radius:var(--tf-radius)!important}
+main .bg-slate-900,main .bg-slate-900\/90,main .bg-slate-900\/80{background:linear-gradient(145deg,#171e17,#101510)!important}
+main .border,main [class*=border-slate]{border-color:var(--tf-line)!important}
+main .shadow-xl,main .shadow-lg{box-shadow:0 18px 50px rgba(0,0,0,.22)!important}
+main p{line-height:1.55}
+main .text-xs.uppercase,main .tracking-wider{letter-spacing:.15em!important}
+main button{font-weight:750!important;transition:transform .18s ease,background .18s ease,border-color .18s ease!important}
+main button:active{transform:scale(.965)!important}
+main button[class*=bg-emerald],main button[class*=bg-cyan],main button[class*=bg-gradient]{background:var(--tf-accent)!important;color:#11150b!important;border:1px solid var(--tf-accent)!important;box-shadow:0 8px 25px rgba(199,255,0,.11)!important}
+main button[class*=bg-slate-800],main button[class*=bg-slate-700]{background:#202820!important;border:1px solid #344034!important;color:var(--tf-white)!important}
+main input:not([type=range]),main textarea,main select{background:#0d120d!important;border:1px solid #303b30!important;color:var(--tf-white)!important;border-radius:14px!important}
+main input[type=range]{accent-color:var(--tf-accent)!important}
+
+/* Workout home — oversized session hero and visual progress */
+#tab-workouts{display:flex;flex-direction:column;gap:20px!important}
+#tab-workouts>div:first-child{min-height:190px;padding:25px!important;border:1px solid rgba(199,255,0,.2)!important;background:linear-gradient(125deg,#1d2818 0%,#121812 54%,#0d110d 100%)!important;box-shadow:0 22px 55px rgba(0,0,0,.3)!important}
+#tab-workouts>div:first-child:after{content:"";position:absolute;width:230px;height:230px;right:-70px;top:-92px;border:1px solid rgba(199,255,0,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(199,255,0,.025),0 0 0 48px rgba(199,255,0,.018);pointer-events:none}
+#plan-badge{background:rgba(199,255,0,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(199,255,0,.23)!important;border-radius:99px!important;padding:7px 11px!important;text-transform:uppercase;letter-spacing:.11em;font-size:9px!important}
+#greeting-title{font-size:30px!important;line-height:1.05!important;margin-top:8px!important;max-width:270px}
+#workout-summary-text{font-size:12px!important;color:#a8b2a5!important}
+#daily-progress-ring{stroke:var(--tf-accent)!important;filter:drop-shadow(0 0 7px rgba(199,255,0,.25))}
+#daily-progress-percent{font-size:15px!important;color:var(--tf-accent)!important}
+#daily-progress-bar{background:var(--tf-accent)!important;border-radius:99px!important}
+#tab-workouts>div:nth-of-type(2){border-radius:18px!important}
+#week-strip-card .pw-card,#plan-picker-card>div{background:#111711!important;border:1px solid var(--tf-line)!important;border-radius:22px!important;padding:19px!important}
+#week-strip-card .pw-day{border-radius:14px!important;background:#202820!important;border:1px solid #303b30!important}
+#week-strip-card .pw-day.on,#week-strip-card .pw-day.done{background:var(--tf-accent)!important;color:#11150b!important;border-color:var(--tf-accent)!important}
+#exercise-list{display:grid;grid-template-columns:1fr;gap:11px!important}
+#exercise-list>div{min-height:82px;padding:15px!important;background:linear-gradient(145deg,#171e17,#111611)!important;border:1px solid #2b352b!important;border-radius:19px!important;box-shadow:0 8px 24px rgba(0,0,0,.15)!important}
+#exercise-list>div>button:first-child{width:28px!important;height:28px!important;border-width:1.5px!important;border-color:#64705f!important;flex-shrink:0}
+#exercise-list>div>div p:first-child{font-size:14px!important;font-weight:800!important;letter-spacing:-.02em}
+#exercise-list>div>div p:nth-child(2){font-size:11px!important;color:#98a396!important;margin-top:3px}
+#exercise-list .ec-play{width:34px!important;height:34px!important;border-radius:11px!important;background:#242e22!important;color:var(--tf-accent)!important;border:1px solid #394735!important}
+#exercise-list .lf-log{border-radius:10px!important;background:rgba(199,255,0,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(199,255,0,.22)!important;padding:8px 10px!important;font-size:10px!important}
+#complete-workout-btn{min-height:58px!important;border-radius:17px!important;font-size:12px!important;letter-spacing:.12em!important}
+#bmi-card{background:#111711!important;border-color:#293329!important}
+#bmi-card>div:last-of-type{background:#1b241b!important;border-color:#344034!important}
+
+/* Profile/progress page: crisp stat tiles and visual grouping */
+#tab-progress{gap:18px!important}
+#tab-progress>div:first-child{padding:18px!important;background:linear-gradient(120deg,#1b2519,#111711)!important;border:1px solid rgba(199,255,0,.16)!important}
+#profile-avatar{background:var(--tf-accent)!important;color:#11150b!important;border-radius:15px!important}
+#tab-progress [class*=grid]{gap:10px!important}
+#tab-progress [class*=rounded-2xl]{border-radius:18px!important}
+#tab-progress [class*=bg-slate-900]{background:#141a14!important}
+
+/* Explore and timer surfaces */
+#tab-timer>div,#tab-explore>div{border-radius:22px!important}
+#timer-display{color:var(--tf-accent)!important;text-shadow:0 0 24px rgba(199,255,0,.16)!important}
+#run-map{border:1px solid var(--tf-line)!important;border-radius:20px!important;overflow:hidden}
+
+/* Floating navigation — labelled, icon-led app dock */
+nav.fixed{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(13px + env(safe-area-inset-bottom,0px))!important;width:min(680px,calc(100% - 24px))!important;max-width:680px!important;border:1px solid #303a30!important;border-radius:22px!important;background:rgba(17,22,17,.94)!important;box-shadow:0 15px 45px rgba(0,0,0,.48)!important;backdrop-filter:blur(22px)!important;overflow:hidden}
+nav.fixed>div{height:72px!important;max-width:none!important;padding:0 7px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
+.nav-btn{display:flex!important;flex-direction:column!important;gap:4px!important;justify-content:center!important;align-items:center!important;color:#899487!important}
+.nav-btn>span{display:block!important;font-size:9px!important;font-weight:750!important;letter-spacing:.025em!important}
+.nav-icon-bg{width:35px!important;height:31px!important;border-radius:11px!important;background:transparent!important;display:grid!important;place-items:center!important;margin:0!important}
+.nav-btn.text-cyan-400{color:var(--tf-accent)!important}
+.nav-btn.text-cyan-400 .nav-icon-bg{background:rgba(199,255,0,.13)!important;color:var(--tf-accent)!important}
+#mini-music-player{bottom:98px!important}
+#mini-music-player>div>div{background:rgba(20,26,20,.96)!important;border:1px solid #303a30!important;border-radius:17px!important}
+
+/* Nutrition app — same premium graphite/lime visual system */
+.nutrition-app{--n-bg:#080a08!important;--n-panel:#121812!important;--n-panel2:#1a221a!important;--n-line:#2b362b!important;--n-text:#f4f7f1!important;--n-muted:#929d91!important;--n-green:#c7ff00!important;--n-green2:#a6db00!important;background:var(--n-bg)!important;color:var(--n-text)!important}
+.nutrition-shell{background:radial-gradient(ellipse at 82% 0%,rgba(199,255,0,.09),transparent 34%),var(--n-bg)!important}
+.nutrition-topbar{max-width:1040px!important;height:76px!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:rgba(8,10,8,.9)!important}
+.nutrition-brand-mark{background:var(--tf-accent)!important;color:#11150b!important;border-radius:12px!important}
+.nutrition-back,.nutrition-profile{background:#141b14!important;border-color:#303a30!important;border-radius:13px!important}
+.nutrition-main,.nutrition-content,.nutrition-dashboard{max-width:1040px!important}
+.nutrition-welcome{padding:34px!important;border:1px solid rgba(199,255,0,.18)!important;border-radius:27px!important;background:linear-gradient(120deg,#1d2918,#111711 68%,#0c100c)!important;overflow:hidden!important}
+.nutrition-welcome h1{font-size:clamp(34px,6vw,54px)!important;line-height:.99!important;letter-spacing:-.065em!important;font-weight:850!important}
+.nutrition-welcome h1 em{color:var(--tf-accent)!important;font-style:normal!important}
+.nutrition-eyebrow{color:var(--tf-accent)!important;letter-spacing:.16em!important;font-weight:850!important}
+.nutrition-panel,.nutrition-stat-card,.nutrition-tip-card,.nutrition-section-block,.nb,.ndr{background:linear-gradient(145deg,#171e17,#111611)!important;border:1px solid #2b362b!important;border-radius:21px!important;color:var(--tf-white)!important;box-shadow:0 14px 36px rgba(0,0,0,.16)!important}
+.nutrition-stat-card{padding:20px!important;min-height:140px!important}
+.nutrition-stat-card strong{font-size:35px!important;letter-spacing:-.06em!important;color:var(--tf-white)!important}
+.nutrition-stat-dark{background:linear-gradient(135deg,#26351d,#151d14)!important;border-color:rgba(199,255,0,.2)!important}
+.nutrition-panel-heading h2,.nutrition-section-block h2{font-size:22px!important;letter-spacing:-.045em!important}
+.nutrition-energy-wrap{border-radius:18px!important;background:#0d120d!important;border:1px solid #2c382c!important;padding:19px!important}
+.nutrition-energy-wrap strong{font-size:38px!important;letter-spacing:-.06em!important}
+.nutrition-macro-grid>div{background:#0e140e!important;border:1px solid #2b362b!important;border-radius:15px!important;padding:13px!important}
+.nutrition-macro-grid i,.nutrition-water-track{background:#2b352b!important;border-radius:99px!important;overflow:hidden}
+.nutrition-macro-grid b,.nutrition-water-track span{background:var(--tf-accent)!important;border-radius:99px!important}
+.nutrition-primary-btn,.nutrition-add-meal,.nd-actions button{background:var(--tf-accent)!important;color:#11150b!important;border:0!important;border-radius:14px!important;font-weight:850!important}
+.nutrition-text-link,.nutrition-mini-action{color:var(--tf-accent)!important}
+.nutrition-food-filters button,.nd-week button{background:#1b231b!important;color:#b5c0b2!important;border:1px solid #303a30!important;border-radius:11px!important}
+.nutrition-food-filters button.active,.nd-week button.active{background:var(--tf-accent)!important;color:#11150b!important;border-color:var(--tf-accent)!important}
+.nutrition-search-wrap{background:#0d120d!important;border:1px solid #303a30!important;border-radius:14px!important}
+.nutrition-search-wrap input{background:transparent!important;color:var(--tf-white)!important}
+.nutrition-meal-preview>*,.nd-list>*{background:#151c15!important;border:1px solid #2b362b!important;border-radius:15px!important}
+.nd-head{background:#111711!important;border:1px solid #2b362b!important;border-radius:16px!important}
+.nd-head button{color:var(--tf-accent)!important}
+.nutrition-tip-card{padding:19px!important}
+.nutrition-tip-card h3{color:var(--tf-white)!important}
+.nutrition-tip-card p:last-child{color:var(--tf-muted)!important}
+.nutrition-app input,.nutrition-app select,.nutrition-app textarea{background:#0d120d!important;color:var(--tf-white)!important;border-color:#303a30!important;border-radius:13px!important}
+.nutrition-app button{transition:transform .16s ease,filter .16s ease!important}
+.nutrition-app button:active{transform:scale(.97)!important}
+#nutrition-scan{background:#080a08!important;color:var(--tf-white)!important}
+.ns-card,.ns-item{background:#141a14!important;border-color:#303a30!important;border-radius:18px!important}
+.ns-cam i{border-color:var(--tf-accent)!important}
+
+@media(min-width:760px){
+ main{padding-left:30px!important;padding-right:30px!important}
+ #tab-workouts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);align-items:start;gap:18px!important}
+ #tab-workouts>div:first-child{grid-column:1/-1}
+ #tab-workouts>#bmi-card{grid-column:2;grid-row:2/span 3}
+ #tab-workouts>#week-strip-card,#tab-workouts>#plan-picker-card,#tab-workouts>div:nth-of-type(3),#tab-workouts>#exercise-list,#tab-workouts>div:last-child{grid-column:1}
+ #exercise-list>div{padding:17px!important}
+}
+@media(max-width:520px){
+ main{padding:18px 14px 160px!important}
+ #tab-workouts>div:first-child{padding:21px!important;min-height:170px}
+ #greeting-title{font-size:25px!important}
+ #exercise-list>div{gap:9px!important;padding:12px!important}
+ #exercise-list .lf-log{padding:7px 8px!important}
+ .nutrition-welcome{padding:24px!important}
+ .nutrition-stat-card{padding:15px!important;min-height:125px!important}
+ .nutrition-topbar{padding:0 14px!important}
+ nav.fixed{width:calc(100% - 18px)!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+ nav.fixed>div{height:68px!important}
+ .nav-btn>span{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style id="tf-exact-reference-ui">
+/* Reference-matched Tech Fitness interface: near-black surfaces, acid-lime highlights,
+   compact mobile dashboard, date rail, program chips, photo-led workout tiles. */
+:root{--ref-bg:#09090b;--ref-panel:#171719;--ref-panel2:#202023;--ref-line:#303034;--ref-lime:#b8f52b;--ref-lime2:#d8ff65;--ref-text:#f5f5f5;--ref-muted:#929296}
+html,body,#main-app-shell{background:var(--ref-bg)!important;color:var(--ref-text)!important}
+body{background-image:none!important;font-family:Inter,system-ui,sans-serif!important}
+header.sticky{height:76px!important;padding:0 18px!important;background:#0b0b0d!important;border:0!important;box-shadow:none!important}
+header.sticky>div{max-width:510px!important;height:100%;}
+header .w-9.h-9{width:40px!important;height:40px!important;border-radius:50%!important;background:#242428!important;color:var(--ref-lime)!important;box-shadow:none!important}
+header h1{font-size:13px!important;letter-spacing:.015em!important;color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important}
+#header-user-goal{font-size:10px!important;color:#96969a!important}
+header button{background:#1b1b1e!important;border:1px solid #303034!important;border-radius:50%!important;color:#d8d8da!important;width:40px;height:40px;padding:9px!important}
+main{max-width:510px!important;padding:14px 16px 145px!important}
+#tab-workouts{display:flex!important;flex-direction:column!important;gap:16px!important}
+#tab-workouts>div:first-child{order:0;min-height:178px!important;padding:22px!important;border:0!important;border-radius:22px!important;background:var(--ref-lime)!important;color:#10120b!important;box-shadow:none!important}
+#tab-workouts>div:first-child h2,#tab-workouts>div:first-child p,#tab-workouts>div:first-child #plan-badge{color:#11140c!important}
+#tab-workouts>div:first-child h2{font-size:28px!important;max-width:210px!important;font-weight:900!important;letter-spacing:-.055em!important}
+#tab-workouts>div:first-child p{font-size:11px!important;opacity:.72}
+#tab-workouts>div:first-child #plan-badge{background:rgba(15,20,8,.1)!important;border:1px solid rgba(15,20,8,.15)!important}
+#tab-workouts>div:first-child svg circle:first-child{stroke:rgba(15,20,8,.16)!important}
+#tab-workouts>div:first-child #daily-progress-ring{stroke:#10140b!important}
+#tab-workouts>div:first-child #daily-progress-percent{color:#11140c!important}
+#tab-workouts>div:first-child .w-full.h-2{background:rgba(15,20,8,.15)!important}
+#tab-workouts>div:first-child #daily-progress-bar{background:#11140c!important}
+/* Place the weekly strip and program chooser before the workout cards. */
+#week-strip-card{order:1}
+#plan-picker-card{order:2}
+#tab-workouts>.flex.items-center.justify-between.pt-1{order:3;padding-top:2px!important}
+#exercise-list{order:4;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#complete-workout-btn{order:5}
+#bmi-card{order:6;margin-top:4px!important}
+#week-strip-card .pw-card,#plan-picker-card>div{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important;border-radius:0!important}
+#week-strip-card .pw-day{background:#151518!important;border:1px solid #424247!important;border-radius:18px!important;min-width:42px!important;min-height:54px!important;color:#c4c4c8!important}
+#week-strip-card .pw-day.on,#week-strip-card .pw-day.done{background:var(--ref-lime)!important;color:#11140c!important;border-color:var(--ref-lime)!important}
+#plan-picker-card button{border-radius:999px!important;background:#1b1b1f!important;color:#d1d1d4!important;border:1px solid transparent!important;padding:9px 15px!important;white-space:nowrap!important}
+#plan-picker-card button.active,#plan-picker-card button[aria-pressed=true]{background:var(--ref-lime)!important;color:#10120b!important}
+#tab-workouts h3{color:#f1f1f2!important;font-size:15px!important;text-transform:none!important;letter-spacing:-.025em!important}
+#tab-workouts>.flex.items-center.justify-between.pt-1 button{background:#1c1c20!important;color:var(--ref-lime)!important;border:1px solid #37373b!important;border-radius:999px!important}
+#exercise-list>div{position:relative!important;display:flex!important;flex-wrap:wrap!important;align-content:flex-end!important;align-items:flex-end!important;min-height:164px!important;padding:12px!important;overflow:hidden!important;border:0!important;border-radius:17px!important;background:linear-gradient(145deg,#25252a,#111114)!important;box-shadow:inset 0 -70px 55px -35px rgba(0,0,0,.92)!important;gap:7px!important}
+#exercise-list>div:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 18%,rgba(184,245,43,.13),transparent 38%);pointer-events:none}
+#exercise-list>div>button:first-child{position:absolute!important;top:10px;left:10px;z-index:2;width:25px!important;height:25px!important;background:rgba(10,10,12,.65)!important;border-color:rgba(255,255,255,.45)!important;color:var(--ref-lime)!important}
+#exercise-list>div>div{position:relative!important;z-index:1;flex:1 0 100%!important;order:3!important}
+#exercise-list>div>div p:first-child{font-size:13px!important;color:white!important;white-space:normal!important}
+#exercise-list>div>div p:nth-child(2){font-size:10px!important;color:#c4c4c7!important}
+#exercise-list .ec-play{position:absolute!important;right:10px;top:10px;z-index:2;background:rgba(10,10,12,.7)!important;color:var(--ref-lime)!important;border:1px solid rgba(255,255,255,.15)!important}
+#exercise-list .lf-log{position:relative!important;z-index:2;order:4!important;background:rgba(184,245,43,.14)!important;color:var(--ref-lime)!important;border:1px solid rgba(184,245,43,.35)!important;padding:6px 8px!important;font-size:9px!important}
+#exercise-list>div>button:last-child{position:absolute!important;right:8px;bottom:7px;z-index:2;color:#bdbdc0!important}
+#complete-workout-btn{background:var(--ref-lime)!important;color:#10120b!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+#bmi-card{background:#151518!important;border:1px solid var(--ref-line)!important;border-radius:20px!important}
+nav.fixed{width:min(430px,calc(100% - 28px))!important;max-width:430px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;border-radius:999px!important;background:rgba(31,31,34,.96)!important;border:1px solid #3b3b40!important;box-shadow:0 10px 35px #0009!important}
+nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:4px!important}
+.nav-btn{color:#b5b5b9!important;gap:3px!important}
+.nav-btn>span{font-size:8px!important}
+.nav-icon-bg{width:34px!important;height:32px!important;border-radius:50%!important}
+.nav-btn.text-cyan-400{color:var(--ref-lime)!important}
+.nav-btn.text-cyan-400 .nav-icon-bg{background:var(--ref-lime)!important;color:#11140c!important;box-shadow:none!important}
+#mini-music-player{bottom:90px!important}
+/* Nutrition: mimic the compact food logger, diary and analytics screens in reference 2. */
+.nutrition-app{--n-bg:#09090b!important;--n-panel:#171719!important;--n-panel2:#202023!important;--n-line:#303034!important;--n-text:#f4f4f5!important;--n-muted:#99999e!important;--n-green:#d8ff65!important;--n-green2:#b8f52b!important;background:#09090b!important}
+.nutrition-shell{background:#09090b!important;padding-bottom:88px!important}
+.nutrition-topbar{height:56px!important;max-width:520px!important;padding:0 15px!important;background:#0b0b0d!important;border-bottom:1px solid #222226!important}
+.nutrition-back,.nutrition-profile{background:#1a1a1e!important;border:1px solid #343439!important;border-radius:999px!important;color:#ddd!important;padding:8px 11px!important}
+.nutrition-brand{font-size:10px!important;letter-spacing:.1em!important}
+.nutrition-brand-mark{width:27px!important;height:27px!important;border-radius:8px!important;background:var(--ref-lime)!important;color:#111!important}
+.nutrition-main{max-width:520px!important;padding:15px 14px 30px!important}
+.nutrition-welcome{min-height:0!important;padding:13px 0 17px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.nutrition-welcome h1,.nutrition-page-heading h1{font-size:27px!important;letter-spacing:-.045em!important;line-height:1.05!important}
+.nutrition-welcome h1 em,.nutrition-page-heading h1 em{color:var(--ref-lime)!important}
+.nutrition-orbit{display:none!important}
+.nutrition-eyebrow{color:var(--ref-lime)!important;font-size:8px!important;letter-spacing:.14em!important}
+.nutrition-summary-grid{gap:8px!important}
+.nutrition-stat-card{min-height:90px!important;padding:12px!important;border-radius:13px!important;background:#171719!important;border:1px solid #2c2c31!important;box-shadow:none!important}
+.nutrition-stat-dark{background:var(--ref-lime)!important;color:#111!important}
+.nutrition-stat-dark .nutrition-stat-label,.nutrition-stat-dark small{color:#333!important}
+.nutrition-stat-card>strong{font-size:25px!important;margin-top:4px!important}
+.nutrition-panel,.nutrition-tip-card{padding:14px!important;margin-top:10px!important;border-radius:14px!important;background:#171719!important;border:1px solid #2c2c31!important;box-shadow:none!important}
+.nutrition-panel-heading h2,.nutrition-section-block h2{font-size:15px!important}
+.nutrition-guidance{padding:9px 10px!important;font-size:10px!important;background:#222226!important;border-color:#38383d!important;color:#c6c6ca!important}
+.nutrition-energy-wrap{padding:11px 3px!important;background:transparent!important;border:0!important}
+.nutrition-energy-wrap strong{font-size:29px!important}
+.nutrition-macro-grid{grid-template-columns:repeat(3,1fr)!important;gap:6px!important;padding-top:10px!important}
+.nutrition-macro-grid>div{padding:9px!important;background:#202023!important;border:1px solid #303034!important;border-radius:10px!important}
+.nutrition-macro-grid strong{font-size:15px!important}
+.nutrition-macro-grid i,.nutrition-water-track{background:#3b3b40!important}
+.nutrition-macro-grid i b,.nutrition-water-track span{background:var(--ref-lime)!important}
+.nutrition-section-block{margin-top:17px!important}
+.nutrition-meal-preview>*{background:#171719!important;border:1px solid #303034!important;border-radius:10px!important}
+.nutrition-add-meal,.nutrition-primary-btn{background:var(--ref-lime)!important;color:#111!important;border:0!important;border-radius:11px!important}
+.nutrition-day-switch,.nd-head{background:#171719!important;border:1px solid #303034!important;border-radius:11px!important}
+.nd-head{padding:9px 11px!important}
+.nd-head button{background:#252529!important;color:var(--ref-lime)!important;border-radius:8px!important}
+.nd-week{display:flex!important;gap:5px!important;overflow-x:auto!important;padding:10px 0!important}
+.nd-week button{flex:1 0 35px!important;min-width:35px!important;background:#1c1c20!important;color:#bcbcc0!important;border:1px solid #343439!important;border-radius:10px!important;padding:7px 3px!important}
+.nd-week button.active{background:var(--ref-lime)!important;color:#111!important;border-color:var(--ref-lime)!important}
+#nutrition-diary-summary,.nutrition-diary-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#nutrition-diary-summary>div,.nutrition-diary-summary>div{background:#1a1a1e!important;border:1px solid #303034!important;border-radius:10px!important;padding:10px!important}
+#nutrition-diary-list .nutrition-meal-group{background:#171719!important;border:1px solid #303034!important;border-radius:12px!important;padding:10px!important;margin:9px 0!important}
+.nutrition-food-row{padding:9px 0!important}
+.nutrition-food-emoji{width:32px!important;height:32px!important;border-radius:8px!important;background:#29292e!important}
+.nutrition-search-wrap{background:#1b1b1f!important;border:1px solid #38383d!important;border-radius:999px!important}
+.nutrition-search-wrap input{padding:11px 0!important}
+.nutrition-food-filters button{background:#202023!important;color:#c4c4c8!important;border:1px solid #37373b!important;border-radius:999px!important}
+.nutrition-food-filters button.active{background:var(--ref-lime)!important;color:#111!important;border-color:var(--ref-lime)!important}
+.nutrition-food-result{padding:11px 2px!important;border-color:#303034!important}
+.nutrition-food-result button{background:#252529!important;color:var(--ref-lime)!important;border:1px solid #414147!important;border-radius:8px!important}
+.nutrition-insight-grid article{background:#171719!important;border:1px solid #303034!important;border-radius:12px!important}
+.nutrition-week-col i.has-meals{background:var(--ref-lime)!important}
+.nutrition-bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:min(440px,calc(100% - 24px))!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;background:rgba(35,35,39,.97)!important;border:1px solid #414147!important;border-radius:999px!important;padding:6px!important;box-shadow:0 10px 35px #0009!important}
+.nutrition-bottom-nav button{border-radius:999px!important;color:#b6b6ba!important;padding:6px 3px!important}
+.nutrition-bottom-nav button.active{background:var(--ref-lime)!important;color:#111!important}
+.nutrition-bottom-nav button.active span{filter:none!important}
+@media(min-width:760px){main{max-width:510px!important}.nutrition-main{max-width:520px!important}}
+@media(max-width:380px){#exercise-list>div{min-height:148px!important;padding:9px!important}#exercise-list>div>div p:first-child{font-size:11px!important}.nutrition-macro-grid{gap:4px!important}.nutrition-macro-grid>div{padding:7px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
 </head>
@@ -1004,7 +1268,8 @@ nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px +
                 workoutLocation: 'At home',
                 equipment: 'No equipment',
                 sessionLength: '30 minutes',
-                weeklyTarget: '4-5 days',
+                walkingLength: '20 minutes',
+                weeklyTarget: '4 days',
                 weightKg: '', heightCm: '', sexForEstimate: '', dietStyle: 'No preference',
                 supplementUse: 'No', supplementDetails: ''
             },
@@ -1419,12 +1684,26 @@ nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px +
                     ]
                 },
                 {
-                    key: 'weeklyTarget', title: 'How often would you like to train?',
-                    sub: 'Rest days are important too. Choose a schedule you can stick to.',
+                    key: 'walkingLength', title: 'How long would you like your walks to be?',
+                    sub: 'Choose a comfortable walking time. You can change it later, and walks can be easy or brisk.',
                     options: [
-                        { value: '2-3 days', desc: 'A gentle, sustainable starting routine' },
-                        { value: '4-5 days', desc: 'A regular weekly routine with recovery days' },
-                        { value: '6 days', desc: 'Frequent training with planned recovery' }
+                        { value: '10 minutes', desc: 'A short, easy walk' },
+                        { value: '15 minutes', desc: 'A quick daily walk' },
+                        { value: '20 minutes', desc: 'A relaxed walk' },
+                        { value: '30 minutes', desc: 'A longer walk' },
+                        { value: '45 minutes', desc: 'An extended walk' },
+                        { value: '60 minutes', desc: 'A long walk when it suits you' }
+                    ]
+                },
+                {
+                    key: 'weeklyTarget', title: 'How many days per week would you like to work out?',
+                    sub: 'Choose the number of workout days that fits your week. Tech Fitness will arrange the days and add recovery days.',
+                    options: [
+                        { value: '2 days', desc: 'Two workout days with plenty of recovery' },
+                        { value: '3 days', desc: 'Three balanced workout days' },
+                        { value: '4 days', desc: 'Four workout days' },
+                        { value: '5 days', desc: 'Monday to Friday' },
+                        { value: '6 days', desc: 'Six days, including a lighter recovery session' }
                     ]
                 },
                 { key: 'weightKg', type: 'number', title: 'What is your current weight?', sub: 'Enter kilograms. Optional; used only for a rough adult estimate.', min: 25, max: 300, placeholder: 'Weight in kg' },
@@ -1828,7 +2107,7 @@ nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px +
             const supplements = adult ? `<ul class="list-disc pl-5 text-sm text-slate-300 space-y-1"><li><strong>Protein powder:</strong> convenience only if food does not provide enough protein; not required.</li><li><strong>Creatine monohydrate:</strong> may modestly support strength and repeated high-intensity training in healthy adults; optional, not a fat burner. Check with a clinician first if you have kidney disease, take medicines or have a medical condition.</li><li><strong>Vitamin D, iron or other micronutrients:</strong> consider only when diet or testing indicates a need; ask a clinician.</li><li>Avoid stimulant-heavy fat burners and products promising rapid results.</li></ul>` : `<p class="text-sm text-slate-300">Under-18s should not start sports supplements based on an app recommendation. Discuss with a parent/guardian and healthcare professional.</p>`;
             const taking = p.supplementUse === 'Yes' ? (p.supplementDetails || 'Names not provided') : 'Not currently taking supplements';
             const safe = x => escapeHTML(String(x ?? ''));
-            host.innerHTML = `<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs uppercase text-emerald-400 font-bold">Your goal</p><h3 class="text-lg font-bold text-white mt-1">${safe(p.goal)} · ${safe(p.goalFocus)}</h3><p class="text-sm text-slate-400 mt-1">${safe(p.weeklyTarget)} · ${safe(p.sessionLength)} · ${safe(p.workoutLocation)}</p></div>${weightStatus}${energy}<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Protein & balanced meals</h3>${protein}<p class="text-sm text-slate-300 mt-3">Build most meals around a protein food, vegetables or fruit, a high-fibre carbohydrate (oats, potatoes, rice, whole grains or beans) and some healthy fat. Adjust portions to hunger, energy and training.</p><p class="text-xs text-slate-500 mt-2">Eating preference: ${safe(p.dietStyle || 'No preference')}</p></div>${macroGuide}<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Simple meal ideas</h3><p class="text-sm text-slate-300 mt-2">${mealIdeas}</p><p class="text-xs text-slate-500 mt-2">These are flexible examples, not a prescribed meal plan. Adjust for allergies, culture, budget and appetite.</p></div><div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Daily habits</h3><ul class="list-disc pl-5 text-sm text-slate-300 space-y-1 mt-2"><li>Eat regular, satisfying meals; avoid skipping meals to compensate.</li><li>Drink water regularly, especially around exercise.</li><li>Include fruit, vegetables and fibre-rich foods each day.</li><li>Allow recovery days and aim for consistent sleep.</li></ul></div><div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Supplements</h3><p class="text-xs text-slate-400 mt-1">Your answer: ${safe(taking)}</p><div class="mt-3">${supplements}</div><p class="text-xs text-slate-500 mt-3">Supplements are optional and cannot replace food, training or sleep. Discuss suitability with a healthcare professional.</p></div><div class="rounded-2xl border border-slate-700 bg-slate-950 p-4"><h3 class="font-bold text-white">Important</h3><p class="text-xs text-slate-400 mt-1">General educational guidance, not medical or dietetic care. If you have a medical condition, take medication, are pregnant/breastfeeding, have a history of disordered eating or unexplained weight changes, get individual advice from a qualified professional.</p></div>`;
+            host.innerHTML = `<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs uppercase text-emerald-400 font-bold">Your goal</p><h3 class="text-lg font-bold text-white mt-1">${safe(p.goal)} · ${safe(p.goalFocus)}</h3><p class="text-sm text-slate-400 mt-1">${safe(p.weeklyTarget)} · ${safe(p.sessionLength)} workouts · ${safe(p.walkingLength || '20 minutes')} walks · ${safe(p.workoutLocation)}</p></div>${weightStatus}${energy}<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Protein & balanced meals</h3>${protein}<p class="text-sm text-slate-300 mt-3">Build most meals around a protein food, vegetables or fruit, a high-fibre carbohydrate (oats, potatoes, rice, whole grains or beans) and some healthy fat. Adjust portions to hunger, energy and training.</p><p class="text-xs text-slate-500 mt-2">Eating preference: ${safe(p.dietStyle || 'No preference')}</p></div>${macroGuide}<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Simple meal ideas</h3><p class="text-sm text-slate-300 mt-2">${mealIdeas}</p><p class="text-xs text-slate-500 mt-2">These are flexible examples, not a prescribed meal plan. Adjust for allergies, culture, budget and appetite.</p></div><div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Daily habits</h3><ul class="list-disc pl-5 text-sm text-slate-300 space-y-1 mt-2"><li>Eat regular, satisfying meals; avoid skipping meals to compensate.</li><li>Drink water regularly, especially around exercise.</li><li>Include fruit, vegetables and fibre-rich foods each day.</li><li>Allow recovery days and aim for consistent sleep.</li></ul></div><div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-white">Supplements</h3><p class="text-xs text-slate-400 mt-1">Your answer: ${safe(taking)}</p><div class="mt-3">${supplements}</div><p class="text-xs text-slate-500 mt-3">Supplements are optional and cannot replace food, training or sleep. Discuss suitability with a healthcare professional.</p></div><div class="rounded-2xl border border-slate-700 bg-slate-950 p-4"><h3 class="font-bold text-white">Important</h3><p class="text-xs text-slate-400 mt-1">General educational guidance, not medical or dietetic care. If you have a medical condition, take medication, are pregnant/breastfeeding, have a history of disordered eating or unexplained weight changes, get individual advice from a qualified professional.</p></div>`;
         }
 
         // ==================== EQUIPMENT INVENTORY & GPS ROUTE TRACKER ====================
@@ -3010,13 +3289,26 @@ loadNutritionData();
   }
   function buildWeek(key, level, mode) {
     const sc = SCHEDULE[key], li = Math.max(0, LEVELS.indexOf(level)), variant = sc[mode] || sc.body || sc.weights, days = {};
-    DAYS.slice(0, 5).forEach((d, i) => {
-      const w = variant[i];
-      days[d] = { title: w.title, exercises: w.items.map((it, j) => { const [name, kind] = it.split('|'); return { id: key + '-' + d + '-' + (j + 1), name, meta: metaFor(name, kind, sc.style, li), completed: false }; }) };
+    const requested = parseInt(String(profile().weeklyTarget || '4').match(/\d+/)?.[0] || '4', 10);
+    const trainingDays = Math.max(2, Math.min(6, requested));
+    const walkText = profile().walkingLength || '20 minutes';
+    const walkMins = parseInt(String(walkText).match(/\d+/)?.[0] || '20', 10);
+    const daySlots = trainingDays === 2 ? [0, 3] : trainingDays === 3 ? [0, 2, 4] : trainingDays === 4 ? [0, 1, 3, 5] : trainingDays === 5 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
+    const workoutIndexes = daySlots.map((_, i) => trainingDays === 1 ? 0 : Math.round(i * (variant.length - 1) / (trainingDays - 1)));
+    DAYS.forEach((d, i) => {
+      const slot = daySlots.indexOf(i);
+      if (slot >= 0) {
+        const w = variant[workoutIndexes[slot]] || variant[slot % variant.length];
+        const items = w.items.map((it, j) => { const [name, kind] = it.split('|'); return { id: key + '-' + d + '-' + (j + 1), name, meta: metaFor(name, kind, sc.style, li), completed: false }; });
+        if (walkMins > 0) items.push({ id: key + '-' + d + '-walk', name: 'Walk', meta: `${walkMins} minutes · comfortable pace`, completed: false });
+        days[d] = { title: w.title, exercises: items };
+      } else if (i === 6) {
+        days[d] = { title: 'Rest day', optional: true, exercises: walkMins > 0 ? [{ id: 'walk-sun', name: 'Optional easy walk', meta: `${walkMins} minutes · relaxed pace`, completed: false }, { id: 'stretch-sun', name: 'Gentle stretching', meta: '5–10 mins · optional', completed: false }] : [{ id: 'stretch-sun', name: 'Gentle stretching', meta: '5–10 mins · optional', completed: false }] };
+      } else {
+        days[d] = { title: 'Recovery day', optional: true, exercises: walkMins > 0 ? [{ id: 'walk-' + d, name: 'Optional easy walk', meta: `${walkMins} minutes · relaxed pace`, completed: false }, { id: 'mobility-' + d, name: 'Mobility and stretching', meta: '5–10 mins · optional', completed: false }] : [{ id: 'mobility-' + d, name: 'Mobility and stretching', meta: '5–10 mins · optional', completed: false }] };
+      }
     });
-    days.sat = { title: 'Active recovery (optional)', optional: true, exercises: [{ id: 'rec-sat-1', name: 'Easy Walk', meta: '20–30 mins easy', completed: false }, { id: 'rec-sat-2', name: 'Full-Body Mobility Flow', meta: '10 mins', completed: false }] };
-    days.sun = { title: 'Rest day', optional: true, exercises: [{ id: 'rec-sun-1', name: 'Gentle Stretching (optional)', meta: '10 mins', completed: false }] };
-    return days;
+    return Object.assign(days, { _trainingDays: trainingDays });
   }
 
   const clone = a => (a || []).map(e => ({ ...e }));
@@ -3028,7 +3320,8 @@ loadNutritionData();
   function loadDay(w) { appState.exercises = clone(w.days[DAYS[w.sel]].exercises); }
   function applyWeek(key, level, mode) {
     const days = buildWeek(key, level, mode), sel = todayIdx();
-    appState.weekPlan = { key, level, mode, days, sel, auto: true, lastDate: ymd(new Date()) };
+    appState.weekPlan = { key, level, mode, days, trainingDays: days._trainingDays || 4, sel, auto: true, lastDate: ymd(new Date()) };
+    delete days._trainingDays;
     appState.weekId = weekIdNow(); loadDay(appState.weekPlan);
     appState.planKey = key; appState.planMode = mode;
   }
@@ -3053,7 +3346,7 @@ loadNutritionData();
     sync(); w.sel = i; w.auto = (i === todayIdx()); loadDay(w); saveState(); renderWorkouts();
   };
   window.buildMyWeek = function () {
-    if (Array.isArray(appState.exercises) && appState.exercises.some(e => e.completed) && !confirm('Replace your current checklist with a Monday to Friday plan?')) return;
+    if (Array.isArray(appState.exercises) && appState.exercises.some(e => e.completed) && !confirm('Replace your current checklist with your updated weekly workout plan?')) return;
     fromProfile(); saveState(); routeUserView(); showToast('📅 Your week is ready!');
   };
   function renderWeekStrip() {
@@ -3064,9 +3357,9 @@ loadNutritionData();
       return;
     }
     sync();
-    const t = todayIdx(), done = DAYS.slice(0, 5).filter(d => dayDone(w.days[d])).length, cur = w.days[DAYS[w.sel]], def = PLANS[w.key] || { label: 'Plan' };
+    const t = todayIdx(), activeDays = DAYS.filter(d => w.days[d] && !w.days[d].optional), done = activeDays.filter(d => dayDone(w.days[d])).length, target = w.trainingDays || activeDays.length || 5, cur = w.days[DAYS[w.sel]], def = PLANS[w.key] || { label: 'Plan' };
     host.innerHTML = `<div class="pw-card">
-      <div class="pw-head"><div><p class="pw-eyebrow">This week · ${esc(def.label)} plan</p><h3 class="pw-title">${DAY_NAMES[w.sel]}${w.sel === t ? ' · today' : ''}</h3><p class="pw-sub">${esc(cur.title)}${cur.optional ? '' : ''}</p></div><span class="pw-pill${done >= 5 ? ' on' : ''}">${done}/5 days</span></div>
+      <div class="pw-head"><div><p class="pw-eyebrow">This week · ${esc(def.label)} plan</p><h3 class="pw-title">${DAY_NAMES[w.sel]}${w.sel === t ? ' · today' : ''}</h3><p class="pw-sub">${esc(cur.title)}${cur.optional ? '' : ''}</p></div><span class="pw-pill${done >= 5 ? ' on' : ''}">${done}/${target} days</span></div>
       <div class="pw-days" role="group" aria-label="Choose a day">${DAYS.map((d, i) => {
         const dd = w.days[d], isDone = dayDone(dd), cls = ['pw-day', i === w.sel ? 'on' : '', isDone ? 'done' : '', i === t ? 'today' : '', dd.optional ? 'rest' : ''].join(' ');
         return `<button type="button" class="${cls}" onclick="selectWeekDay(${i})" aria-pressed="${i === w.sel}" aria-label="${DAY_NAMES[i]}, ${esc(dd.title)}${isDone ? ', completed' : ''}${i === t ? ', today' : ''}">${DAY_SHORT[i]}<small>${dd.optional ? (i === 5 ? 'Opt.' : 'Rest') : (isDone ? 'Done' : 'Train')}</small></button>`;
