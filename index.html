@@ -564,7 +564,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                         <h1 class="text-base font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent truncate">
                             TECH FITNESS
                         </h1>
-                        <p id="header-user-goal" class="text-[11px] font-semibold text-cyan-400 truncate"></p>
+                        <p id="header-user-goal" class="text-[11px] font-semibold text-cyan-400 truncate"></p><p id="app-section-title" class="text-[9px] uppercase tracking-[.2em] text-slate-500">Workouts</p>
                     </div>
                 </div>
 
@@ -588,10 +588,11 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
         </header>
 
         <!-- Main App Content Container -->
-        <main class="flex-1 w-full max-w-md mx-auto px-5 pt-5 pb-36 overflow-y-auto">
+        <main id="dashboard-workspace" class="dashboard-workspace flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-36 overflow-y-auto">
 
             <!-- ==================== TAB 1: WORKOUTS ==================== -->
             <section id="tab-workouts" class="space-y-5">
+                <div class="dashboard-page-heading"><div class="dashboard-page-icon">▦</div><div><p class="dashboard-kicker">TECH FITNESS / WORKOUTS</p><h2>WORKOUT HQ</h2><p>Your training, organised.</p></div></div>
                 <!-- Daily Progress Summary Card -->
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
                     <div class="absolute -right-8 -top-8 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -718,6 +719,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 
             <!-- ==================== TAB: EQUIPMENT & RUN TRACKER ==================== -->
             <section id="tab-explore" class="hidden space-y-5 pb-24">
+                <div class="dashboard-page-heading"><div class="dashboard-page-icon">⌖</div><div><p class="dashboard-kicker">TECH FITNESS / EXPLORE</p><h2>EXPLORE</h2><p>Find routes, equipment and new ways to move.</p></div></div>
                 <div class="space-y-1"><p class="text-xs uppercase tracking-widest text-emerald-500 font-bold">Make training fit your world</p><h2 class="text-2xl font-extrabold text-white">Equipment & Routes</h2><p class="text-sm text-slate-400">Tell us what you own, plan an outdoor route and track your run with GPS.</p></div>
                 <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
                     <div><h3 class="font-bold text-white">Your equipment</h3><p class="text-xs text-slate-400">Select everything you have. Your choices are saved on this device.</p></div>
@@ -757,6 +759,13 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                         <button onclick="toggleMapFullscreen()" class="rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold">Full screen map</button>
                     </div>
                     <div id="run-map" class="w-full rounded-xl overflow-hidden border border-slate-700" style="height: min(68vh, 620px); min-height:420px; background:#e8eee7"></div>
+                    <div class="flex flex-wrap items-center gap-2 mt-2" id="tf-map-controls">
+                      <button type="button" class="community-action" onclick="tfMapZoom(1)" aria-label="Zoom in">＋ Zoom in</button>
+                      <button type="button" class="community-action" onclick="tfMapZoom(-1)" aria-label="Zoom out">− Zoom out</button>
+                      <button type="button" class="community-action" onclick="tfMapFitRoute()">Fit planned route</button>
+                      <button type="button" class="community-action" onclick="tfMapMaxZoom()">Zoom to street level</button>
+                      <span class="text-xs text-slate-400">Pinch with two fingers or use the mouse wheel to zoom</span>
+                    </div>
                     <div class="grid grid-cols-2 gap-2"><button onclick="undoRoutePoint()" class="rounded-xl border border-slate-700 py-3 text-sm font-semibold">Undo last point</button><button onclick="clearPlannedRoute()" class="rounded-xl border border-slate-700 py-3 text-sm font-semibold">Clear route</button></div>
                     <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">Planned distance</p><p id="planned-distance" class="text-xl font-bold">0.00 km</p></div><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">GPS accuracy</p><p id="gps-accuracy" class="text-xl font-bold">Waiting</p></div></div>
                     <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">Estimated steps for route</p><p id="planned-steps" class="text-xl font-bold">0 steps</p></div><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">Steps during your run</p><p id="run-steps" class="text-xl font-bold">0 steps</p></div></div>
@@ -770,6 +779,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 
             <!-- ==================== TAB 2: HIIT TIMER ==================== -->
             <section id="tab-timer" class="hidden space-y-6">
+                <div class="dashboard-page-heading"><div class="dashboard-page-icon">◷</div><div><p class="dashboard-kicker">TECH FITNESS / TIMER</p><h2>TRAINING TIMER</h2><p>Focus on every rep and every rest.</p></div></div>
                 <div class="text-center space-y-1">
                     <h2 class="text-xl font-bold text-white">HIIT & Rest Timer</h2>
                     <p class="text-xs text-slate-400">Precision interval countdown with audio chime</p>
@@ -834,6 +844,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 
             <!-- ==================== TAB 3: PROGRESS & PROFILE ==================== -->
             <section id="tab-progress" class="hidden space-y-5">
+                <div class="dashboard-page-heading"><div class="dashboard-page-icon">◎</div><div><p class="dashboard-kicker">TECH FITNESS / PROGRESS</p><h2>YOUR PROFILE</h2><p>Your stats, milestones and progress.</p></div></div>
                 <!-- Athlete Profile Card -->
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -947,6 +958,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
         
             <!-- COMMUNITY DASHBOARD -->
             <section id="tab-community" class="hidden space-y-5 pb-28">
+                <div class="dashboard-page-heading"><div class="dashboard-page-icon">♧</div><div><p class="dashboard-kicker">TECH FITNESS / COMMUNITY</p><h2>COMMUNITY</h2><p>Share progress. Ask questions. Celebrate PRs.</p></div></div>
               <div class="rounded-3xl p-5 border border-lime-400/20" style="background:linear-gradient(135deg,#1b2615,#101410)">
                 <p class="text-xs uppercase tracking-[.2em] font-bold" style="color:#c7ff00">Tech Fitness community</p>
                 <h2 class="text-2xl font-black text-white mt-1">Stronger together.</h2>
@@ -1067,7 +1079,7 @@ create policy "Users delete own comments" on public.community_comments for delet
 
         <!-- Bottom Mobile Navigation Bar -->
         <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 pb-safe">
-            <div class="max-w-md mx-auto grid grid-cols-5 h-16">
+            <div class="max-w-6xl mx-auto grid grid-cols-6 h-[72px] px-1">
                 <!-- Workouts Tab Button -->
                 <button onclick="switchTab('workouts')" id="nav-workouts" class="nav-btn flex flex-col items-center justify-center py-2 text-cyan-400 transition">
                     <div class="p-1 rounded-xl bg-cyan-500/15 mb-0.5 nav-icon-bg">
@@ -2192,11 +2204,15 @@ create policy "Users delete own comments" on public.community_comments for delet
         let exploreMap = null, plannedRouteLine = null, liveRouteLine = null, plannedRoutePoints = [], plannedRouteMarkers = null;
         let runWatchId = null, runStartedAt = null, runElapsedTimer = null, lastGpsPoint = null, runDistanceMetres = 0;
         let runPath = [];
+        window.tfMapZoom = function(delta) { if (exploreMap) exploreMap.setZoom(Math.max(exploreMap.getMinZoom(), Math.min(24, exploreMap.getZoom()+delta))); };
+        window.tfMapMaxZoom = function() { if (exploreMap) exploreMap.setView(exploreMap.getCenter(), 20, {animate:true}); };
+        window.tfMapFitRoute = function() { if (!exploreMap) return; if (plannedRoutePoints.length >= 2) exploreMap.fitBounds(L.latLngBounds(plannedRoutePoints), {padding:[36,36], maxZoom:18}); else if (plannedRoutePoints.length === 1) exploreMap.setView(plannedRoutePoints[0], 18); else exploreMap.setZoom(16); };
+
         function initExploreTab() {
             document.querySelectorAll('.equipment-choice').forEach(box => { box.checked = (appState.equipmentInventory || []).includes(box.value); });
             const custom = document.getElementById('equipment-custom'); if (custom) custom.value = appState.equipmentCustom || '';
             if (window.L && !exploreMap) {
-                exploreMap = L.map('run-map', {scrollWheelZoom:true, maxZoom:24, zoomSnap:0.5, zoomDelta:0.5}).setView([-29.8587, 31.0218], 13);
+                exploreMap = L.map('run-map', {scrollWheelZoom:true, doubleClickZoom:true, touchZoom:true, keyboard:true, boxZoom:true, maxZoom:24, zoomSnap:0.25, zoomDelta:0.5, wheelPxPerZoomLevel:80}).setView([-29.8587, 31.0218], 13);
                 // Two basemaps: aerial imagery for visible ground features, and street map.
                 const CARTO_BASEMAP_KEY = 'cb1_5dwm_1_4841de01ab2735b02832e461';
                 const streetMap = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`, {
@@ -2301,46 +2317,22 @@ create policy "Users delete own comments" on public.community_comments for delet
 
         // ==================== 6. NAVIGATION & UI HELPERS ====================
         function switchTab(tabName) {
-            const allowedTabs = ['workouts', 'timer', 'progress', 'explore', 'community'];
-            if (tabName === 'nutrition') { if (typeof openNutritionApp === 'function') openNutritionApp(); return; }
-            if (!allowedTabs.includes(tabName)) { console.warn('Unknown Tech Fitness tab:', tabName); return; }
-
-            // Hide every main screen first. Guard optional navigation elements so one
-            // missing icon can never prevent the requested screen from opening.
-            ['workouts', 'timer', 'progress', 'explore', 'community'].forEach(t => {
-                const panel = document.getElementById(`tab-${t}`);
-                if (panel) panel.classList.add('hidden');
-                const btn = document.getElementById(`nav-${t}`);
-                if (btn) {
-                    btn.classList.remove('text-cyan-400');
-                    btn.classList.add('text-slate-400');
-                    const icon = btn.querySelector('.nav-icon-bg');
-                    if (icon) { icon.classList.remove('bg-cyan-500/15'); icon.classList.add('bg-transparent'); }
-                    btn.setAttribute('aria-current', 'false');
-                }
+            const allowedTabs=['workouts','timer','progress','explore','community'];
+            if(tabName==='nutrition'){openNutritionApp();return;}
+            if(!allowedTabs.includes(tabName)) return;
+            const names={workouts:'Workouts',timer:'Timer',progress:'Profile',explore:'Explore',community:'Community'};
+            allowedTabs.forEach(name=>{
+                const panel=document.getElementById('tab-'+name);
+                if(panel){panel.classList.toggle('hidden',name!==tabName);panel.setAttribute('aria-hidden',name===tabName?'false':'true');}
+                const btn=document.getElementById('nav-'+name);
+                if(btn){btn.classList.toggle('text-lime-300',name===tabName);btn.classList.toggle('text-slate-400',name!==tabName);btn.setAttribute('aria-current',name===tabName?'page':'false');const icon=btn.querySelector('.nav-icon-bg');if(icon){icon.classList.toggle('bg-lime-300/15',name===tabName);icon.classList.toggle('bg-transparent',name!==tabName);}}
             });
-
-            const panel = document.getElementById(`tab-${tabName}`);
-            if (!panel) { console.error('Missing tab panel:', tabName); return; }
-            panel.classList.remove('hidden');
-            const activeBtn = document.getElementById(`nav-${tabName}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-400');
-                activeBtn.classList.add('text-cyan-400');
-                const icon = activeBtn.querySelector('.nav-icon-bg');
-                if (icon) { icon.classList.remove('bg-transparent'); icon.classList.add('bg-cyan-500/15'); }
-                activeBtn.setAttribute('aria-current', 'page');
-            }
-
-            try {
-                if (tabName === 'progress' && typeof renderProgress === 'function') renderProgress();
-                if (tabName === 'explore' && typeof initExploreTab === 'function') initExploreTab();
-                if (tabName === 'timer' && typeof updateTimerDisplay === 'function') updateTimerDisplay();
-            } catch (error) {
-                console.error(`Could not fully initialize ${tabName} screen:`, error);
-                if (typeof showToast === 'function') showToast('This screen opened, but some details could not load.');
-            }
+            const header=document.getElementById('app-section-title');if(header)header.textContent=names[tabName];
+            const main=document.getElementById('dashboard-workspace');if(main)main.scrollTo({top:0,behavior:'instant'});
+            document.body.dataset.activeDashboard=tabName;
+            try{if(tabName==='progress'&&typeof renderProgress==='function')renderProgress();if(tabName==='explore'&&typeof initExploreTab==='function')initExploreTab();if(tabName==='timer'&&typeof updateTimerDisplay==='function')updateTimerDisplay();if(tabName==='community'&&typeof loadCommunityPosts==='function')loadCommunityPosts();}catch(err){console.error('Dashboard load error:',tabName,err);}
         }
+
 // ==================== WORKOUT LIST, MODALS & COMPLETION (restored) ====================
         function renderWorkouts() {
             const list = document.getElementById('exercise-list');
@@ -6270,25 +6262,66 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function setCommunityFeed(mode){communityFeedMode=mode;document.querySelectorAll('.community-feed-tab').forEach(b=>b.classList.toggle('active',b.dataset.feed===mode));$('community-feed-heading').textContent=mode==='following'?'Posts from people you follow':'Picked for your programme';renderPosts(cachedCommunityPosts);}
  function setCommunityFilter(filter){communityFilter=filter;document.querySelectorAll('.community-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));renderPosts(cachedCommunityPosts);}
  window.setCommunityFeed=setCommunityFeed;window.setCommunityFilter=setCommunityFilter;
- async function socialData(posts){const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(!sb?.from)return {likes:{},following:[],comments:{}};try{const ids=posts.map(p=>p.id).filter(x=>typeof x==='string');if(!ids.length)return {likes:{},following:[],comments:{}};const [l,f,c]=await Promise.all([sb.from('community_likes').select('post_id,user_id').in('post_id',ids),sb.from('community_follows').select('following_id'),sb.from('community_comments').select('post_id,content')]);return {likes:l.data||[],following:(f.data||[]).map(x=>x.following_id),comments:c.data||[]};}catch(e){return {likes:[],following:[],comments:[]};}}
+ async function socialData(posts){const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(!sb?.from)return {likes:[],following:[],follows:[],comments:[]};try{const ids=posts.map(p=>p.id).filter(x=>typeof x==='string');const user=(await sb.auth.getUser())?.data?.user;const [l,f,c]=await Promise.all([ids.length?sb.from('community_likes').select('post_id,user_id').in('post_id',ids):Promise.resolve({data:[]}),sb.from('community_follows').select('follower_id,following_id'),ids.length?sb.from('community_comments').select('post_id,content').in('post_id',ids):Promise.resolve({data:[]})]);return {likes:l.data||[],following:(f.data||[]).filter(x=>user&&x.follower_id===user.id).map(x=>x.following_id),follows:f.data||[],comments:c.data||[]};}catch(e){return {likes:[],following:[],follows:[],comments:[]};}}
  async function renderPosts(posts){const feed=$('community-feed');if(!feed)return;let visible=[...posts];if(communityFilter!=='all')visible=visible.filter(p=>(p.post_type||p.type)===communityFilter);const social=await socialData(visible);const me=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);let uid=null;try{uid=(await me?.auth?.getUser())?.data?.user?.id||null}catch(_){}const localLikes=readLocal(localLikesKey),localFollows=readLocal(localFollowsKey),localComments=readLocal(localCommentsKey);if(communityFeedMode==='following')visible=visible.filter(p=>(p.user_id&&social.following.includes(p.user_id))||localFollows[p.display_name]);else visible.sort((a,b)=>recommendationScore(b)-recommendationScore(a)||new Date(b.created_at||0)-new Date(a.created_at||0));
  $('community-count').textContent=posts.length;$('community-goal-chip').textContent='For: '+goalTag().replace('-', ' ');
  if(!visible.length){feed.innerHTML=`<div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-sm text-slate-400">${communityFeedMode==='following'?'Follow members to build your Following feed.':'No matching posts yet. Try another filter or be the first to post.'}</div>`;return;}
  const likeRows=Array.isArray(social.likes)?social.likes:[],commentRows=Array.isArray(social.comments)?social.comments:[];
- feed.innerHTML=visible.map(p=>{const type=p.post_type||p.type||'transformation',tag=type==='pr'?'🏆 PERSONAL RECORD':type==='question'?'❓ QUESTION':'📸 TRANSFORMATION',date=p.created_at?new Date(p.created_at).toLocaleString():'';const liked=likeRows.some(x=>x.post_id===p.id&&x.user_id===uid)||!!localLikes[p.id];const likes=likeRows.filter(x=>x.post_id===p.id).length+(localLikes[p.id]?1:0),comments=commentRows.filter(x=>x.post_id===p.id).length+(localComments[p.id]||[]).length;const followed=(p.user_id&&social.following.includes(p.user_id))||!!localFollows[p.display_name];const relevance=recommendationScore(p)>4?'<span class="text-[9px] rounded-full px-2 py-1 bg-lime-300/10 text-lime-200">MATCHES YOUR GOAL</span>':'';return `<article class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3" data-post-id="${esc(p.id)}"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-black tracking-wider text-lime-300">${tag}</span><span class="text-[10px] text-slate-500">${esc(date)}</span></div><div class="flex items-center justify-between gap-2"><div class="font-extrabold text-white">${esc(p.title)}</div>${relevance}</div><div class="flex items-center justify-between"><div class="text-xs text-slate-400">by ${esc(p.display_name||'Member')}</div>${p.user_id&&p.user_id!==uid?`<button class="community-action" onclick="toggleCommunityFollow('${esc(p.user_id)}','${esc(p.display_name||'Member')}')">${followed?'Following ✓':'＋ Follow'}</button>`:''}</div>${p.image_url?`<img src="${esc(p.image_url)}" alt="Community post image" loading="lazy" class="w-full max-h-72 object-cover rounded-xl">`:''}${p.pr_exercise||p.pr_value?`<div class="rounded-xl bg-lime-300/10 border border-lime-300/20 p-3 text-sm text-lime-100">${esc(p.pr_exercise||'PR')} · ${esc(p.pr_value||'')}</div>`:''}<p class="text-sm text-slate-300 whitespace-pre-wrap">${esc(p.content)}</p><div class="flex items-center gap-2 border-t border-slate-800 pt-3"><button class="community-action" onclick="toggleCommunityLike('${esc(p.id)}')">${liked?'♥':'♡'} ${likes} Likes</button><button class="community-action" onclick="addCommunityComment('${esc(p.id)}')">💬 ${comments} Comments</button></div><div class="space-y-1">${commentRows.filter(x=>x.post_id===p.id).slice(-3).map(x=>`<p class="text-xs text-slate-400">${esc(x.content)}</p>`).join('')}${(localComments[p.id]||[]).slice(-3).map(x=>`<p class="text-xs text-slate-400">${esc(x)}</p>`).join('')}</div><div id="comments-${esc(p.id)}" class="space-y-2"></div></article>`}).join('');}
+ feed.innerHTML=visible.map(p=>{const type=p.post_type||p.type||'transformation',tag=type==='pr'?'🏆 PERSONAL RECORD':type==='question'?'❓ QUESTION':'📸 TRANSFORMATION',date=p.created_at?new Date(p.created_at).toLocaleString():'';const liked=likeRows.some(x=>x.post_id===p.id&&x.user_id===uid)||!!localLikes[p.id];const likes=likeRows.filter(x=>x.post_id===p.id).length+(localLikes[p.id]?1:0),comments=commentRows.filter(x=>x.post_id===p.id).length+(localComments[p.id]||[]).length;const followed=(p.user_id&&social.following.includes(p.user_id))||!!localFollows[p.display_name];const relevance=recommendationScore(p)>4?'<span class="text-[9px] rounded-full px-2 py-1 bg-lime-300/10 text-lime-200">MATCHES YOUR GOAL</span>':'';return `<article class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3" data-post-id="${esc(p.id)}"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-black tracking-wider text-lime-300">${tag}</span><span class="text-[10px] text-slate-500">${esc(date)}</span></div><div class="flex items-center justify-between gap-2"><div class="font-extrabold text-white">${esc(p.title)}</div>${relevance}</div><div class="flex items-center justify-between"><div class="text-xs text-slate-400">by <strong class="text-slate-200">${esc(p.display_name||'Member')}</strong>${p.user_id?` · ${(social.follows||[]).filter(x=>x.following_id===p.user_id).length} followers`:''}</div>${p.user_id&&p.user_id!==uid?`<button class="community-action" onclick="toggleCommunityFollow('${esc(p.user_id)}','${esc(p.display_name||'Member')}')">${followed?'Following ✓':'＋ Follow'}</button>`:''}</div>${p.image_url?`<img src="${esc(p.image_url)}" alt="Community post image" loading="lazy" class="w-full max-h-72 object-cover rounded-xl">`:''}${p.pr_exercise||p.pr_value?`<div class="rounded-xl bg-lime-300/10 border border-lime-300/20 p-3 text-sm text-lime-100">${esc(p.pr_exercise||'PR')} · ${esc(p.pr_value||'')}</div>`:''}<p class="text-sm text-slate-300 whitespace-pre-wrap">${esc(p.content)}</p><div class="flex items-center gap-2 border-t border-slate-800 pt-3"><button class="community-action" onclick="toggleCommunityLike('${esc(p.id)}')">${liked?'♥':'♡'} ${likes} Likes</button><button class="community-action" onclick="addCommunityComment('${esc(p.id)}')">↩ Reply · ${comments}</button><button class="community-action" onclick="shareCommunityPost('${esc(p.id)}')">↗ Share</button></div><div class="space-y-1">${commentRows.filter(x=>x.post_id===p.id).slice(-3).map(x=>`<p class="text-xs text-slate-400">${esc(x.content)}</p>`).join('')}${(localComments[p.id]||[]).slice(-3).map(x=>`<p class="text-xs text-slate-400">${esc(x)}</p>`).join('')}</div><div id="comments-${esc(p.id)}" class="space-y-2"></div></article>`}).join('');}
  window.loadCommunityPosts=async function(){const feed=$('community-feed');if(!feed)return;feed.innerHTML='<div class="text-center text-xs text-slate-400 p-4">Loading posts…</div>';try{const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(sb&&typeof sb.from==='function'){const {data,error}=await sb.from('community_posts').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;cachedCommunityPosts=data||[];await renderPosts(cachedCommunityPosts);return;}}catch(err){console.warn('Shared community feed unavailable; showing local posts.',err);}cachedCommunityPosts=localPosts();await renderPosts(cachedCommunityPosts);};
+ window.shareCommunityPost=async function(id){const post=cachedCommunityPosts.find(p=>String(p.id)===String(id));if(!post)return;const url=new URL(location.href);url.hash='community-post-'+encodeURIComponent(id);const shareData={title:post.title||'Tech Fitness post',text:(post.content||'').slice(0,240),url:url.href};try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.url);alert('Post link copied — share it with your friends!');}else{window.prompt('Copy this post link:',shareData.url);}}catch(e){if(e?.name!=='AbortError')alert('Could not open sharing on this device.');}};
+ async function openSharedCommunityPost(){const match=location.hash.match(/^#community-post-(.+)$/);if(!match)return;const id=decodeURIComponent(match[1]);if(typeof window.switchTab==='function')window.switchTab('community');await window.loadCommunityPosts?.();setTimeout(()=>{const card=[...document.querySelectorAll('#community-feed [data-post-id]')].find(el=>el.dataset.postId===id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('ring-2','ring-lime-300');setTimeout(()=>card.classList.remove('ring-2','ring-lime-300'),2200);}},180);}
+ window.addEventListener('hashchange',openSharedCommunityPost);document.addEventListener('DOMContentLoaded',()=>{if(location.hash.startsWith('#community-post-'))openSharedCommunityPost();});
  window.toggleCommunityLike=async function(id){const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);try{const user=(await sb?.auth?.getUser())?.data?.user;if(user){const q=await sb.from('community_likes').select('post_id').eq('post_id',id).eq('user_id',user.id).maybeSingle();if(q.data)await sb.from('community_likes').delete().eq('post_id',id).eq('user_id',user.id);else await sb.from('community_likes').insert({post_id:id,user_id:user.id});}else{const x=readLocal(localLikesKey);x[id]=!x[id];localStorage.setItem(localLikesKey,JSON.stringify(x));}}catch(e){alert('Sign in and run the Community SQL setup to like shared posts.');}await loadCommunityPosts();};
- window.toggleCommunityFollow=async function(id,name){const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);try{const user=(await sb?.auth?.getUser())?.data?.user;if(user){const q=await sb.from('community_follows').select('following_id').eq('following_id',id).maybeSingle();if(q.data)await sb.from('community_follows').delete().eq('following_id',id);else await sb.from('community_follows').insert({follower_id:user.id,following_id:id});}else{const x=readLocal(localFollowsKey);x[name]=!x[name];localStorage.setItem(localFollowsKey,JSON.stringify(x));}}catch(e){alert('Sign in and run the Community SQL setup to follow members.');}await loadCommunityPosts();};
+ window.toggleCommunityFollow=async function(id,name){const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);try{const user=(await sb?.auth?.getUser())?.data?.user;if(user){const q=await sb.from('community_follows').select('following_id').eq('follower_id',user.id).eq('following_id',id).maybeSingle();if(q.data)await sb.from('community_follows').delete().eq('follower_id',user.id).eq('following_id',id);else await sb.from('community_follows').insert({follower_id:user.id,following_id:id});}else{const x=readLocal(localFollowsKey);x[name]=!x[name];localStorage.setItem(localFollowsKey,JSON.stringify(x));}}catch(e){alert('Sign in and run the Community SQL setup to follow members.');}await loadCommunityPosts();};
  window.addCommunityComment=async function(id){const body=prompt('Write a comment (be respectful):');if(!body?.trim())return;const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);try{const user=(await sb?.auth?.getUser())?.data?.user;if(user){const r=await sb.from('community_comments').insert({post_id:id,user_id:user.id,content:body.trim()});if(r.error)throw r.error;}else{const x=readLocal(localCommentsKey);x[id]=x[id]||[];x[id].push(body.trim());localStorage.setItem(localCommentsKey,JSON.stringify(x));}}catch(e){alert('Could not save comment. Check the Community SQL setup and sign-in.');}await loadCommunityPosts();};
  window.submitCommunityPost=async function(){const status=$('community-status'),btn=$('community-submit');const title=$('community-title').value.trim(),content=$('community-content').value.trim(),file=$('community-image').files?.[0];if(!title||!content){status.textContent='Add a title and some text before publishing.';return;}if(file&&file.size>5*1024*1024){status.textContent='Please choose an image smaller than 5 MB.';return;}btn.disabled=true;btn.textContent='Publishing…';status.textContent='';let image_url=null;try{const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(sb&&typeof sb.from==='function'){const {data:userData}=await sb.auth.getUser();const user=userData?.user;if(user){if(file){const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();const path=`${user.id}/${Date.now()}.${ext}`;const up=await sb.storage.from('community-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image_url=sb.storage.from('community-media').getPublicUrl(path).data.publicUrl;}const profile=typeof appState!=='undefined'?appState:{};const row={user_id:user.id,display_name:profile.name||user.user_metadata?.name||user.email?.split('@')[0]||'Member',post_type:selectedCommunityType,goal_tag:goalTag(),title,content,pr_value:$('community-pr-value')?.value.trim()||null,pr_exercise:$('community-pr-exercise')?.value.trim()||null,image_url};const result=await sb.from('community_posts').insert(row);if(result.error)throw result.error;status.textContent='Your post is live for the community!';}else{status.textContent='You are not signed in. This post will be saved on this device only.';const row={id:Date.now(),post_type:selectedCommunityType,goal_tag:goalTag(),title,content,pr_value:$('community-pr-value')?.value.trim(),pr_exercise:$('community-pr-exercise')?.value.trim(),image_url:null,display_name:'You',created_at:new Date().toISOString()};const all=[row,...localPosts()];localStorage.setItem(localKey,JSON.stringify(all));}}
  else{const row={id:Date.now(),post_type:selectedCommunityType,goal_tag:goalTag(),title,content,pr_value:$('community-pr-value')?.value.trim(),pr_exercise:$('community-pr-exercise')?.value.trim(),image_url:null,display_name:'You',created_at:new Date().toISOString()};localStorage.setItem(localKey,JSON.stringify([row,...localPosts()]));status.textContent='Saved on this device. Configure Supabase to share posts between users.';}
  $('community-title').value='';$('community-content').value='';$('community-pr-value').value='';$('community-pr-exercise').value='';$('community-image').value='';await loadCommunityPosts();}catch(err){console.error(err);status.textContent=(err?.message||'Could not publish post.')+' — check the Supabase community setup.';}finally{btn.disabled=false;btn.textContent='Publish post';}};
  window.copyCommunitySql=function(){const pre=document.querySelector('#tab-community details pre');if(pre)navigator.clipboard?.writeText(pre.textContent).then(()=>{const b=document.querySelector('#tab-community details button');if(b)b.textContent='Copied!';}).catch(()=>{});};
  // Robust Explore routing: show the screen even if the optional map library fails.
- function openExplore(){const panel=$('tab-explore');if(!panel)return;['workouts','timer','progress','explore','community'].forEach(t=>{const el=$('tab-'+t);if(el)el.classList.toggle('hidden',t!=='explore');const b=$('nav-'+t);if(b){b.classList.toggle('text-lime-300',t==='explore');b.classList.toggle('text-slate-400',t!=='explore');b.setAttribute('aria-current',t==='explore'?'page':'false');}});try{if(typeof initExploreTab==='function')initExploreTab();}catch(err){console.error('Explore initialization:',err);const st=$('gps-status');if(st)st.textContent='Explore is open, but the map could not load. Equipment and walking tools are still available.';}setTimeout(()=>{if(typeof exploreMap!=='undefined'&&exploreMap&&exploreMap.invalidateSize)exploreMap.invalidateSize();if(window.L&&typeof exploreMap!=='undefined'&&!exploreMap){const map=$('run-map');if(map)map.innerHTML='<div class="p-4 text-sm text-slate-300">Map library did not load. Refresh the page or check your internet connection. You can still use equipment and walking tools below.</div>'; }},350);}
+ function openExplore(){window.switchTab('explore');setTimeout(()=>{if(typeof exploreMap!=='undefined'&&exploreMap&&exploreMap.invalidateSize)exploreMap.invalidateSize();},250);}
  document.addEventListener('click',e=>{const b=e.target.closest('#nav-explore');if(b){e.preventDefault();e.stopImmediatePropagation();openExplore();}const c=e.target.closest('#nav-community');if(c){e.preventDefault();e.stopImmediatePropagation();if(typeof switchTab==='function')switchTab('community');else{['workouts','timer','progress','explore'].forEach(t=>$('tab-'+t)?.classList.add('hidden'));$('tab-community')?.classList.remove('hidden');}loadCommunityPosts();}},true);
  document.addEventListener('DOMContentLoaded',()=>{setType('transformation');});
  window.addEventListener('error',e=>{if(String(e.message||'').includes('Leaflet'))console.warn('Explore map dependency unavailable.');});
+})();
+</script>
+
+
+<style id="independent-dashboard-layout">
+#dashboard-workspace{max-width:1180px!important;width:100%;min-height:calc(100vh - 150px)}
+#main-app-shell{min-height:100vh;background:#07090b}
+#main-app-shell>header{border-color:rgba(255,255,255,.07);background:rgba(7,9,11,.94)}
+#main-app-shell main>section{width:100%;min-height:calc(100vh - 175px);padding:0 0 28px;animation:dashboardEnter .22s ease both}
+#main-app-shell main>section.hidden{display:none!important}
+.dashboard-page-heading{display:flex;align-items:center;gap:15px;padding:20px 0 24px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.dashboard-page-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:18px;background:rgba(199,255,0,.12);border:1px solid rgba(199,255,0,.22);color:#c7ff00;font-size:27px;font-weight:900}
+.dashboard-page-heading h2{font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:950;letter-spacing:-.045em;color:#f8fafc;margin:3px 0 5px}
+.dashboard-page-heading p:last-child{font-size:12px;color:#94a3b8}
+.dashboard-kicker{font-size:9px;letter-spacing:.2em;font-weight:900;color:#c7ff00}
+#main-app-shell main>section>div:not(.dashboard-page-heading){scroll-margin-top:90px}
+#main-app-shell .nav-btn{min-width:0;border-radius:14px;margin:5px 2px;font-size:10px}
+#main-app-shell .nav-btn[aria-current="page"]{background:rgba(199,255,0,.07);color:#d9ff73!important}
+#main-app-shell .nav-btn[aria-current="page"] .nav-icon-bg{background:rgba(199,255,0,.14)!important}
+#main-app-shell nav{background:rgba(8,10,12,.97);border-color:rgba(255,255,255,.09);padding-bottom:env(safe-area-inset-bottom)}
+#main-app-shell nav>div{max-width:900px}
+#main-app-shell .bg-slate-900\/90,#main-app-shell .bg-slate-900{border-color:rgba(255,255,255,.075)}
+#nutrition-app{z-index:100!important}
+@keyframes dashboardEnter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:760px){#main-app-shell main>section{padding:0 12px 40px}.dashboard-page-heading{padding:28px 0 30px}#main-app-shell nav{left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 32px));bottom:14px;border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:0 15px 55px rgba(0,0,0,.5);overflow:hidden}}
+</style>
+<script id="dashboard-router-final">
+(function(){
+ const ids=['workouts','timer','progress','explore','community'];
+ window.addEventListener('DOMContentLoaded',()=>{
+   // Start with exactly one visible dashboard; nutrition remains its own full-screen workspace.
+   const visible=ids.find(id=>{const el=document.getElementById('tab-'+id);return el&&!el.classList.contains('hidden')})||'workouts';
+   if(typeof window.switchTab==='function')window.switchTab(visible);
+   const nav=document.querySelector('#main-app-shell nav');if(nav)nav.setAttribute('aria-label','Dashboard navigation');
+   ids.forEach(id=>{const panel=document.getElementById('tab-'+id);if(panel)panel.setAttribute('role','region');});
+ });
+ // Navigation controls are independent destinations, never anchors within one long dashboard.
+ document.addEventListener('click',function(e){const b=e.target.closest('#nav-workouts,#nav-timer,#nav-progress,#nav-explore,#nav-community');if(!b)return;const id=b.id.replace('nav-','');if(id==='explore'&&typeof window.switchTab==='function'){e.preventDefault();window.switchTab('explore');}else if(id==='community'&&typeof window.switchTab==='function'){e.preventDefault();window.switchTab('community');}},false);
 })();
 </script>
 
