@@ -944,7 +944,54 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                 <div id="nutrition-plan-content" class="space-y-4"></div>
             </section>
 
-        </main>
+        
+            <!-- COMMUNITY DASHBOARD -->
+            <section id="tab-community" class="hidden space-y-5 pb-28">
+              <div class="rounded-3xl p-5 border border-lime-400/20" style="background:linear-gradient(135deg,#1b2615,#101410)">
+                <p class="text-xs uppercase tracking-[.2em] font-bold" style="color:#c7ff00">Tech Fitness community</p>
+                <h2 class="text-2xl font-black text-white mt-1">Stronger together.</h2>
+                <p class="text-sm text-slate-300 mt-2">Share progress, celebrate personal records and help each other out.</p>
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                  <div class="rounded-2xl bg-black/30 p-3"><div id="community-count" class="text-xl font-black text-lime-300">0</div><div class="text-[10px] text-slate-400">Posts</div></div>
+                  <div class="rounded-2xl bg-black/30 p-3"><div class="text-xl font-black text-lime-300">💪</div><div class="text-[10px] text-slate-400">Progress</div></div>
+                  <div class="rounded-2xl bg-black/30 p-3"><div class="text-xl font-black text-lime-300">🏆</div><div class="text-[10px] text-slate-400">PRs</div></div>
+                </div>
+              </div>
+              <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
+                <div class="flex items-center justify-between"><h3 class="font-extrabold text-white">Create a post</h3><span class="text-xs text-slate-500">Your fitness story</span></div>
+                <div class="grid grid-cols-3 gap-2" id="community-type-picker">
+                  <button type="button" data-post-type="transformation" class="community-type rounded-xl p-2 text-xs font-bold border border-lime-300 bg-lime-300/10 text-lime-200">📸 Transformation</button>
+                  <button type="button" data-post-type="question" class="community-type rounded-xl p-2 text-xs font-bold border border-slate-700 text-slate-300">❓ Question</button>
+                  <button type="button" data-post-type="pr" class="community-type rounded-xl p-2 text-xs font-bold border border-slate-700 text-slate-300">🏆 Personal record</button>
+                </div>
+                <input id="community-title" maxlength="90" placeholder="Title (e.g. First 50 kg squat!)" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white">
+                <textarea id="community-content" rows="3" maxlength="1200" placeholder="Share your update, ask the community, or tell us about your PR…" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white"></textarea>
+                <div id="community-pr-fields" class="hidden grid grid-cols-2 gap-2">
+                  <input id="community-pr-value" maxlength="30" placeholder="Record (e.g. 60 kg)" class="rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white">
+                  <input id="community-pr-exercise" maxlength="50" placeholder="Exercise" class="rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white">
+                </div>
+                <label class="block text-xs text-slate-400">Optional transformation photo <input id="community-image" type="file" accept="image/*" class="block w-full mt-2 text-xs"></label>
+                <p class="text-[11px] text-slate-500">Only share photos you are comfortable making visible to other members. Avoid posting private information.</p>
+                <button type="button" id="community-submit" onclick="submitCommunityPost()" class="w-full rounded-xl py-3 font-extrabold text-slate-950" style="background:#c7ff00">Publish post</button>
+                <p id="community-status" role="status" class="text-xs text-slate-400"></p>
+              </div>
+              <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-white">Community feed</h3><button type="button" onclick="loadCommunityPosts()" class="text-xs font-bold text-lime-300">↻ Refresh</button></div>
+              <div id="community-feed" class="space-y-3"><div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 text-center text-sm text-slate-400">Loading community posts…</div></div>
+              <details class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+                <summary class="text-sm font-bold text-slate-300 cursor-pointer">Admin setup: enable shared posts for all users</summary>
+                <p class="text-xs text-slate-400 mt-3">To make posts visible across accounts, run the SQL below in your Supabase SQL Editor and create a public Storage bucket named <b>community-media</b>. Without this setup, posts are saved only on this device.</p>
+                <pre class="whitespace-pre-wrap break-words text-[10px] text-lime-200 bg-slate-950 rounded-xl p-3 mt-2">create table if not exists public.community_posts (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, display_name text not null default 'Member', post_type text not null check (post_type in ('transformation','question','pr')), title text not null, content text not null, pr_value text, pr_exercise text, image_url text, created_at timestamptz not null default now());
+alter table public.community_posts enable row level security;
+create policy "Anyone can read community posts" on public.community_posts for select using (true);
+create policy "Members can create own posts" on public.community_posts for insert to authenticated with check (auth.uid() = user_id);
+create policy "Members can delete own posts" on public.community_posts for delete to authenticated using (auth.uid() = user_id);
+insert into storage.buckets (id,name,public) values ('community-media','community-media',true) on conflict (id) do nothing;
+create policy "Community images are public" on storage.objects for select using (bucket_id = 'community-media');
+create policy "Members upload community images" on storage.objects for insert to authenticated with check (bucket_id = 'community-media' and auth.uid()::text = (storage.foldername(name))[1]);</pre>
+                <button type="button" onclick="copyCommunitySql()" class="mt-2 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Copy setup SQL</button>
+              </details>
+            </section>
+</main>
 
         <!-- ==================== MINI PERSISTENT MUSIC PLAYER BAR ==================== -->
         <div id="mini-music-player" class="fixed bottom-16 inset-x-0 z-30 px-3 pb-2 pointer-events-none">
@@ -1021,6 +1068,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                     <span class="text-[11px] font-semibold tracking-wide">Profile</span>
                 </button>
                 <button onclick="switchTab('explore')" id="nav-explore" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-200 transition"><div class="p-1 rounded-xl bg-transparent mb-0.5 nav-icon-bg"><span class="text-lg">🗺️</span></div><span class="text-[11px] font-semibold tracking-wide">Explore</span></button>
+                <button type="button" onclick="switchTab('community')" id="nav-community" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-200 transition"><div class="p-1 rounded-xl bg-transparent mb-0.5 nav-icon-bg"><span class="text-lg">👥</span></div><span class="text-[11px] font-semibold tracking-wide">Community</span></button>
                 <button type="button" data-open-nutrition="true" id="nav-nutrition" class="nav-btn flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-200 transition"><div class="p-1 rounded-xl bg-transparent mb-0.5 nav-icon-bg"><span class="text-lg">🥗</span></div><span class="text-[11px] font-semibold tracking-wide">Nutrition</span></button>
             </div>
         </nav>
@@ -2223,13 +2271,13 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 
         // ==================== 6. NAVIGATION & UI HELPERS ====================
         function switchTab(tabName) {
-            const allowedTabs = ['workouts', 'timer', 'progress', 'explore'];
+            const allowedTabs = ['workouts', 'timer', 'progress', 'explore', 'community'];
             if (tabName === 'nutrition') { if (typeof openNutritionApp === 'function') openNutritionApp(); return; }
             if (!allowedTabs.includes(tabName)) { console.warn('Unknown Tech Fitness tab:', tabName); return; }
 
             // Hide every main screen first. Guard optional navigation elements so one
             // missing icon can never prevent the requested screen from opening.
-            ['workouts', 'timer', 'progress', 'explore'].forEach(t => {
+            ['workouts', 'timer', 'progress', 'explore', 'community'].forEach(t => {
                 const panel = document.getElementById(`tab-${t}`);
                 if (panel) panel.classList.add('hidden');
                 const btn = document.getElementById(`nav-${t}`);
@@ -6166,6 +6214,35 @@ function tfMatchVoice(text){const lower=text.toLowerCase(),matches=[];nutritionF
 window.tfAddVoiceFood=function(id){const f=nutritionFoods.find(x=>x.id===id);if(!f)return;nutritionDay().push({...f,id:f.id+'-voice-'+Date.now(),meal:nutritionSelectedMeal,loggedAt:Date.now(),source:'voice log'});saveNutritionData();renderNutritionAll();nutritionToast(f.name+' added from voice log.');};
 const originalShow=window.showNutritionView;window.showNutritionView=function(name){if(typeof originalShow==='function')originalShow(name);if(name==='diary')setTimeout(inject,0)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+})();
+</script>
+
+
+<style>
+#tab-community .community-type.active{border-color:#c7ff00!important;background:rgba(199,255,0,.12)!important;color:#d9ff73!important}
+#tab-community input,#tab-community textarea{color-scheme:dark}#tab-community pre{max-height:260px;overflow:auto}
+@media(max-width:430px){#nav-community span:last-child{font-size:9px!important}nav.fixed .nav-btn{min-width:0!important}}
+</style>
+<script id="tf-community-and-explore-fix">
+(function(){
+ let selectedCommunityType='transformation';
+ const localKey='tf_community_posts_v1';
+ const $=id=>document.getElementById(id);
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function setType(type){selectedCommunityType=type;document.querySelectorAll('.community-type').forEach(b=>{const on=b.dataset.postType===type;b.classList.toggle('active',on);b.classList.toggle('border-lime-300',on);b.classList.toggle('bg-lime-300/10',on);b.classList.toggle('text-lime-200',on);});$('community-pr-fields')?.classList.toggle('hidden',type!=='pr');}
+ document.addEventListener('click',e=>{const b=e.target.closest('.community-type');if(b)setType(b.dataset.postType);},true);
+ function localPosts(){try{return JSON.parse(localStorage.getItem(localKey)||'[]')}catch(_){return []}}
+ function renderPosts(posts){const feed=$('community-feed');if(!feed)return;$('community-count').textContent=posts.length; if(!posts.length){feed.innerHTML='<div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-sm text-slate-400">No posts yet. Be the first to share a win or ask a question.</div>';return;}feed.innerHTML=posts.map(p=>{const type=p.post_type||p.type||'transformation';const tag=type==='pr'?'🏆 PERSONAL RECORD':type==='question'?'❓ QUESTION':'📸 TRANSFORMATION';const date=p.created_at?new Date(p.created_at).toLocaleString():'';return `<article class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-black tracking-wider text-lime-300">${tag}</span><span class="text-[10px] text-slate-500">${esc(date)}</span></div><div class="font-extrabold text-white">${esc(p.title)}</div><div class="text-xs text-slate-400">by ${esc(p.display_name||'Member')}</div>${p.image_url?`<img src="${esc(p.image_url)}" alt="Community transformation" loading="lazy" class="w-full max-h-72 object-cover rounded-xl">`:''}${p.pr_exercise||p.pr_value?`<div class="rounded-xl bg-lime-300/10 border border-lime-300/20 p-3 text-sm text-lime-100">${esc(p.pr_exercise||'PR')} · ${esc(p.pr_value||'')}</div>`:''}<p class="text-sm text-slate-300 whitespace-pre-wrap">${esc(p.content)}</p></article>`}).join('');}
+ window.loadCommunityPosts=async function(){const feed=$('community-feed');if(!feed)return;feed.innerHTML='<div class="text-center text-xs text-slate-400 p-4">Loading posts…</div>';try{const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(sb&&typeof sb.from==='function'){const {data,error}=await sb.from('community_posts').select('*').order('created_at',{ascending:false}).limit(60);if(error)throw error;renderPosts(data||[]);return;}}catch(err){console.warn('Shared community feed unavailable; showing local posts.',err);}renderPosts(localPosts());};
+ window.submitCommunityPost=async function(){const status=$('community-status'),btn=$('community-submit');const title=$('community-title').value.trim(),content=$('community-content').value.trim(),file=$('community-image').files?.[0];if(!title||!content){status.textContent='Add a title and some text before publishing.';return;}if(file&&file.size>5*1024*1024){status.textContent='Please choose an image smaller than 5 MB.';return;}btn.disabled=true;btn.textContent='Publishing…';status.textContent='';let image_url=null;try{const sb=(typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient);if(sb&&typeof sb.from==='function'){const {data:userData}=await sb.auth.getUser();const user=userData?.user;if(user){if(file){const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();const path=`${user.id}/${Date.now()}.${ext}`;const up=await sb.storage.from('community-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image_url=sb.storage.from('community-media').getPublicUrl(path).data.publicUrl;}const profile=typeof appState!=='undefined'?appState:{};const row={user_id:user.id,display_name:profile.name||user.user_metadata?.name||user.email?.split('@')[0]||'Member',post_type:selectedCommunityType,title,content,pr_value:$('community-pr-value')?.value.trim()||null,pr_exercise:$('community-pr-exercise')?.value.trim()||null,image_url};const result=await sb.from('community_posts').insert(row);if(result.error)throw result.error;status.textContent='Your post is live for the community!';}else{status.textContent='You are not signed in. This post will be saved on this device only.';const row={id:Date.now(),post_type:selectedCommunityType,title,content,pr_value:$('community-pr-value')?.value.trim(),pr_exercise:$('community-pr-exercise')?.value.trim(),image_url:null,display_name:'You',created_at:new Date().toISOString()};const all=[row,...localPosts()];localStorage.setItem(localKey,JSON.stringify(all));}}
+ else{const row={id:Date.now(),post_type:selectedCommunityType,title,content,pr_value:$('community-pr-value')?.value.trim(),pr_exercise:$('community-pr-exercise')?.value.trim(),image_url:null,display_name:'You',created_at:new Date().toISOString()};localStorage.setItem(localKey,JSON.stringify([row,...localPosts()]));status.textContent='Saved on this device. Configure Supabase to share posts between users.';}
+ $('community-title').value='';$('community-content').value='';$('community-pr-value').value='';$('community-pr-exercise').value='';$('community-image').value='';await loadCommunityPosts();}catch(err){console.error(err);status.textContent=(err?.message||'Could not publish post.')+' — check the Supabase community setup.';}finally{btn.disabled=false;btn.textContent='Publish post';}};
+ window.copyCommunitySql=function(){const pre=document.querySelector('#tab-community details pre');if(pre)navigator.clipboard?.writeText(pre.textContent).then(()=>{const b=document.querySelector('#tab-community details button');if(b)b.textContent='Copied!';}).catch(()=>{});};
+ // Robust Explore routing: show the screen even if the optional map library fails.
+ function openExplore(){const panel=$('tab-explore');if(!panel)return;['workouts','timer','progress','explore','community'].forEach(t=>{const el=$('tab-'+t);if(el)el.classList.toggle('hidden',t!=='explore');const b=$('nav-'+t);if(b){b.classList.toggle('text-lime-300',t==='explore');b.classList.toggle('text-slate-400',t!=='explore');b.setAttribute('aria-current',t==='explore'?'page':'false');}});try{if(typeof initExploreTab==='function')initExploreTab();}catch(err){console.error('Explore initialization:',err);const st=$('gps-status');if(st)st.textContent='Explore is open, but the map could not load. Equipment and walking tools are still available.';}setTimeout(()=>{if(typeof exploreMap!=='undefined'&&exploreMap&&exploreMap.invalidateSize)exploreMap.invalidateSize();if(window.L&&typeof exploreMap!=='undefined'&&!exploreMap){const map=$('run-map');if(map)map.innerHTML='<div class="p-4 text-sm text-slate-300">Map library did not load. Refresh the page or check your internet connection. You can still use equipment and walking tools below.</div>'; }},350);}
+ document.addEventListener('click',e=>{const b=e.target.closest('#nav-explore');if(b){e.preventDefault();e.stopImmediatePropagation();openExplore();}const c=e.target.closest('#nav-community');if(c){e.preventDefault();e.stopImmediatePropagation();if(typeof switchTab==='function')switchTab('community');else{['workouts','timer','progress','explore'].forEach(t=>$('tab-'+t)?.classList.add('hidden'));$('tab-community')?.classList.remove('hidden');}loadCommunityPosts();}},true);
+ document.addEventListener('DOMContentLoaded',()=>{setType('transformation');});
+ window.addEventListener('error',e=>{if(String(e.message||'').includes('Leaflet'))console.warn('Explore map dependency unavailable.');});
 })();
 </script>
 
