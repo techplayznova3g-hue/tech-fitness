@@ -2370,6 +2370,24 @@ const nutritionFoods=[
  {id:'vetkoek',name:'Vetkoek, plain',emoji:'🍞',serving:'1 small',kcal:250,p:5,c:35,f:10,meal:'Snack'},
  {id:'bunny',name:'Bunny chow (chicken)',emoji:'🥘',serving:'1 small portion',kcal:550,p:28,c:62,f:20,meal:'Lunch'}
 ];
+
+/* Expanded everyday database: approximate values per listed serving. */
+const tfExtraFoods = [
+['orange','Orange','🍊','1 medium',62,1,15,0,'Snack'],['blueberries','Blueberries','🫐','1 cup (148g)',84,1,21,0,'Snack'],['strawberries','Strawberries','🍓','1 cup (152g)',49,1,12,0,'Snack'],['raspberries','Raspberries','🍇','1 cup (123g)',64,1,15,1,'Snack'],['blackberries','Blackberries','🫐','1 cup (144g)',62,2,14,1,'Snack'],['mango','Mango','🥭','1 cup pieces',99,1,25,1,'Snack'],['pineapple','Pineapple','🍍','1 cup pieces',82,1,22,0,'Snack'],['watermelon','Watermelon','🍉','1 cup diced',46,1,12,0,'Snack'],['grapes','Grapes','🍇','1 cup',104,1,27,0,'Snack'],['kiwi','Kiwi fruit','🥝','2 medium',84,2,20,1,'Snack'],['pear','Pear','🍐','1 medium',101,1,27,0,'Snack'],['peach','Peach','🍑','1 medium',59,1,14,0,'Snack'],['plum','Plum','🟣','2 medium',60,1,15,0,'Snack'],['guava','Guava','🍈','1 medium',37,1,8,1,'Snack'],['papaya','Papaya','🍈','1 cup',55,1,14,0,'Snack'],['avocado-toast','Avocado toast','🥑','1 slice',220,6,24,11,'Breakfast'],['blueberry-juice','Blueberry juice','🫐','1 glass (250ml)',120,1,29,0,'Snack'],['orange-juice','Fresh orange juice','🍊','1 glass (250ml)',112,2,26,0,'Breakfast'],['apple-juice','Apple juice','🧃','1 glass (250ml)',114,0,28,0,'Snack'],['mango-juice','Mango juice','🥭','1 glass (250ml)',135,1,33,0,'Snack'],['pineapple-juice','Pineapple juice','🍍','1 glass (250ml)',132,1,32,0,'Snack'],['watermelon-juice','Watermelon juice','🍉','1 glass (250ml)',75,1,18,0,'Snack'],['carrot-juice','Carrot juice','🥕','1 glass (250ml)',95,2,22,0,'Snack'],['beetroot-juice','Beetroot juice','🫜','1 glass (250ml)',100,2,23,0,'Snack'],['blueberry-smoothie','Blueberry yoghurt smoothie','🫐','1 glass (300ml)',210,10,34,4,'Snack'],['strawberry-banana-smoothie','Strawberry banana smoothie','🍓','1 glass (300ml)',220,9,39,4,'Snack'],['mango-smoothie','Mango smoothie','🥭','1 glass (300ml)',230,9,38,5,'Snack'],['peanut-banana-smoothie','Peanut butter banana smoothie','🥜','1 glass (300ml)',310,13,38,12,'Snack'],['green-smoothie','Spinach fruit smoothie','🥬','1 glass (300ml)',170,5,34,2,'Snack'],['chocolate-milk','Chocolate milk','🥛','1 cup (250ml)',190,8,30,5,'Snack'],['maas','Amasi / maas','🥛','1 cup (250ml)',150,8,12,7,'Snack'],
+['sweet-potato','Sweet potato, baked','🍠','1 medium',112,2,26,0,'Dinner'],['broccoli','Broccoli, cooked','🥦','1 cup',55,4,11,1,'Dinner'],['carrot','Carrot, raw','🥕','1 medium',25,1,6,0,'Snack'],['tomato','Tomato','🍅','1 medium',22,1,5,0,'Lunch'],['cucumber','Cucumber','🥒','1 cup',16,1,4,0,'Lunch'],['lettuce','Lettuce','🥬','2 cups',16,1,3,0,'Lunch'],['cabbage','Cabbage, cooked','🥬','1 cup',33,2,8,0,'Dinner'],['butternut','Butternut, roasted','🎃','1 cup',82,2,22,0,'Dinner'],['peas','Green peas, cooked','🫛','½ cup',67,4,12,0,'Dinner'],['sweetcorn','Sweetcorn','🌽','1 cob',77,3,17,1,'Dinner'],['mushrooms','Mushrooms, cooked','🍄','1 cup',44,3,8,1,'Dinner'],['green-beans','Green beans, cooked','🫛','1 cup',44,2,10,0,'Dinner'],['onion','Onion','🧅','½ cup',32,1,8,0,'Dinner'],['red-pepper','Red pepper','🫑','½ cup',19,1,5,0,'Lunch'],['beetroot','Beetroot, cooked','🫜','½ cup',37,1,8,0,'Dinner'],
+['beef-mince','Lean beef mince, cooked','🥩','100g',217,26,0,12,'Dinner'],['steak','Beef steak, grilled','🥩','100g',210,27,0,11,'Dinner'],['chicken-thigh','Chicken thigh, cooked','🍗','100g',209,26,0,11,'Dinner'],['turkey','Turkey breast, cooked','🍗','100g',135,30,0,1,'Lunch'],['salmon','Salmon, cooked','🐟','100g',206,22,0,13,'Dinner'],['hake','Hake, cooked','🐟','100g',90,20,0,1,'Dinner'],['sardines','Sardines, canned','🐟','1 small tin (90g)',185,22,0,10,'Lunch'],['pilchards','Pilchards in tomato sauce','🐟','½ tin (90g)',160,17,5,8,'Lunch'],['prawns','Prawns, cooked','🍤','100g',99,24,0,0,'Dinner'],['tofu','Firm tofu','🧊','100g',144,17,3,9,'Dinner'],['lentils','Lentils, cooked','🫘','½ cup',115,9,20,0,'Lunch'],['chickpeas','Chickpeas, cooked','🫘','½ cup',135,7,22,2,'Lunch'],['kidney-beans','Kidney beans, cooked','🫘','½ cup',112,8,20,0,'Lunch'],['chicken-liver','Chicken liver, cooked','🍗','75g',126,19,1,5,'Dinner'],['pork','Pork loin, cooked','🥩','100g',196,29,0,8,'Dinner'],
+['cheddar','Cheddar cheese','🧀','30g',121,7,0,10,'Snack'],['cottage-cheese','Cottage cheese','🧀','½ cup',110,13,5,4,'Snack'],['plain-yoghurt','Plain yoghurt','🥛','170g',105,9,12,3,'Breakfast'],['strawberry-yoghurt','Strawberry yoghurt','🍓','170g',150,7,24,3,'Breakfast'],['whey-shake','Whey protein shake (prepared)','🥤','1 serving',130,25,4,2,'Snack'],['almonds','Almonds','🌰','28g handful',164,6,6,14,'Snack'],['cashews','Cashews','🥜','28g handful',157,5,9,12,'Snack'],['walnuts','Walnuts','🌰','28g handful',185,4,4,18,'Snack'],['mixed-nuts','Mixed nuts','🥜','28g handful',170,5,7,15,'Snack'],['pumpkin-seeds','Pumpkin seeds','🌱','28g',158,9,4,14,'Snack'],['sunflower-seeds','Sunflower seeds','🌻','28g',164,6,6,14,'Snack'],
+['brown-rice','Brown rice, cooked','🍚','1 cup',216,5,45,2,'Lunch'],['pasta','Pasta, cooked','🍝','1 cup',220,8,43,1,'Lunch'],['wholewheat-pasta','Wholewheat pasta, cooked','🍝','1 cup',174,7,37,1,'Lunch'],['quinoa','Quinoa, cooked','🌾','1 cup',222,8,39,4,'Lunch'],['couscous','Couscous, cooked','🍚','1 cup',176,6,36,0,'Lunch'],['oats-porridge','Oat porridge with milk','🥣','1 bowl',250,11,38,6,'Breakfast'],['cornflakes','Cornflakes','🥣','30g',113,2,26,0,'Breakfast'],['granola','Granola','🥣','½ cup',220,5,32,8,'Breakfast'],['pancakes','Plain pancakes','🥞','2 medium',220,6,34,7,'Breakfast'],['weetbix','Weet-Bix','🥣','2 biscuits',130,4,25,1,'Breakfast'],['roti','Roti','🫓','1 medium',180,5,30,5,'Lunch'],['wrap','Wholewheat wrap','🌯','1 medium',170,6,28,4,'Lunch'],['sourdough','Sourdough bread','🍞','1 slice',120,4,23,1,'Breakfast'],['bagel','Plain bagel','🥯','1 medium',270,10,53,2,'Breakfast'],
+['peanut-butter-toast','Peanut butter toast','🍞','2 slices + 1 tbsp',285,12,38,11,'Breakfast'],['chicken-sandwich','Chicken sandwich','🥪','1 sandwich',360,27,42,9,'Lunch'],['tuna-sandwich','Tuna sandwich','🥪','1 sandwich',330,25,38,8,'Lunch'],['egg-sandwich','Egg sandwich','🥪','1 sandwich',310,16,34,12,'Breakfast'],['cheese-toastie','Cheese toastie','🥪','1 sandwich',350,16,34,17,'Lunch'],['chicken-salad','Chicken salad','🥗','1 bowl',320,30,18,13,'Lunch'],['greek-salad','Greek salad','🥗','1 bowl',180,6,12,12,'Lunch'],['chicken-wrap','Chicken wrap','🌯','1 wrap',420,30,45,13,'Lunch'],['beef-burger','Beef burger','🍔','1 burger',480,25,42,23,'Dinner'],['chicken-burger','Chicken burger','🍔','1 burger',430,27,48,14,'Dinner'],['margherita-pizza','Margherita pizza','🍕','2 slices',520,22,62,20,'Dinner'],['lasagne','Beef lasagne','🍝','1 portion',420,25,38,18,'Dinner'],['chicken-curry','Chicken curry','🍛','1 cup',330,27,15,18,'Dinner'],['beef-stew','Beef stew','🍲','1 bowl',350,28,22,16,'Dinner'],['sushi','Salmon avocado sushi','🍣','6 pieces',300,14,42,8,'Lunch'],['fish-chips','Fish and chips','🐟','1 serving',650,25,75,28,'Dinner'],['omelette','Cheese omelette','🍳','2 eggs + cheese',260,19,2,19,'Breakfast'],['scrambled-eggs','Scrambled eggs','🍳','2 eggs',180,13,2,13,'Breakfast'],['baked-beans','Baked beans','🫘','½ cup',130,6,24,1,'Breakfast'],['hummus','Hummus','🧆','¼ cup',160,5,14,9,'Snack'],
+['pap-chicken','Pap with chicken stew','🍲','1 plate',520,32,58,17,'Dinner'],['pap-beans','Pap with beans','🌽','1 plate',390,16,70,5,'Dinner'],['chakalaka','Chakalaka','🌶️','½ cup',90,2,15,3,'Dinner'],['samp-beans','Umngqusho (samp and beans)','🥣','1 cup',280,12,52,3,'Dinner'],['morogo','Morogo / cooked leafy greens','🥬','½ cup',45,3,7,1,'Dinner'],['biltong-large','Biltong','🥩','50g',160,27,3,4,'Snack'],['boerewors-roll','Boerewors roll','🌭','1 roll',430,18,42,21,'Lunch'],['kota','Kota / quarter loaf','🥪','1 portion',700,24,78,32,'Lunch'],['gatsby','Chicken Gatsby','🥖','¼ gatsby',650,28,75,25,'Dinner'],['vetkoek-mince','Vetkoek with mince','🥘','1 medium',430,18,45,20,'Lunch'],['pap-vleis','Pap with beef stew','🍲','1 plate',560,30,65,18,'Dinner'],['chicken-breyani','Chicken breyani','🍛','1 plate',560,28,72,17,'Dinner'],['samoosa','Chicken samoosa','🥟','1 medium',150,7,15,7,'Snack'],['koeksister','Koeksister','🍩','1 small',160,2,28,5,'Snack'],['melktert','Melktert','🥧','1 slice',280,6,35,13,'Snack'],['rusks','Buttermilk rusk','🍪','1 rusk',130,3,20,4,'Snack']
+];
+// Correct and normalize the compact dataset; values are estimates, not product-label facts.
+for (const row of tfExtraFoods) {
+  if (!Number.isFinite(row[4])) continue;
+  const [id,name,emoji,serving,kcal,p,c,f,meal] = row;
+  if (!nutritionFoods.some(x=>x.id===id)) nutritionFoods.push({id,name,emoji,serving,kcal,p,c,f,meal,source:'estimated reference'});
+}
+
 let nutritionData={days:{},water:{}};let nutritionSelectedDate=new Date();let nutritionSelectedMeal='Breakfast';
 function nutritionDateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function nutritionDay(key=nutritionDateKey(nutritionSelectedDate)){
@@ -2392,7 +2410,9 @@ function loadNutritionData(){
         days: parsed.days && typeof parsed.days==='object' && !Array.isArray(parsed.days) ? parsed.days : {},
         water: parsed.water && typeof parsed.water==='object' && !Array.isArray(parsed.water) ? parsed.water : {},
         goal: parsed.goal||null,
-        weights: parsed.weights && typeof parsed.weights==='object' && !Array.isArray(parsed.weights) ? parsed.weights : {}
+        weights: parsed.weights && typeof parsed.weights==='object' && !Array.isArray(parsed.weights) ? parsed.weights : {},
+        favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+        checkins: parsed.checkins && typeof parsed.checkins==='object' && !Array.isArray(parsed.checkins) ? parsed.checkins : {}
       };
       Object.keys(nutritionData.days).forEach(k=>{if(!Array.isArray(nutritionData.days[k])) nutritionData.days[k]=[];});
     }
@@ -2774,6 +2794,8 @@ loadNutritionData();
     'cutting': {
       body: [
         ['Tempo Push-ups (3 sec lowering)', '3 sets × 8 reps', '4 sets × 10 reps', '4 sets × 12 reps'],
+        ['Push-up progression (incline → standard → archer)', '3 sets × 8 incline reps', '3 sets × 8 standard reps', '3 sets × 5 assisted archer reps'],
+        ['Assisted One-Arm Push-up (advanced progression)', '3 sets × 5/side wall or high-incline', '3 sets × 5/side low-incline', '3 sets × 3/side assisted floor reps'],
         ['Bulgarian Split Squats', '3 sets × 8 reps/leg', '4 sets × 10 reps/leg', '4 sets × 12 reps/leg'],
         ['Pike Push-ups', '3 sets × 8 reps', '3 sets × 10 reps', '4 sets × 12 reps'],
         ['Single-Leg Glute Bridges', '3 sets × 12 reps/leg', '3 sets × 15 reps/leg', '4 sets × 15 reps/leg'],
@@ -3876,7 +3898,28 @@ loadNutritionData();
     ['gravy', 'Gravy', '🥫', '¼ cup', 25, 1, 4, 1, 'Dinner'],
     ['chakalaka', 'Chakalaka', '🌶️', '½ cup', 80, 3, 14, 2, 'Dinner'],
     ['chutney', 'Chutney', '🥫', '1 tbsp', 25, 0, 6, 0, 'Lunch'],
-    ['ketchup', 'Tomato sauce (ketchup)', '🍅', '1 tbsp', 17, 0, 4, 0, 'Lunch']
+    ['ketchup', 'Tomato sauce (ketchup)', '🍅', '1 tbsp', 17, 0, 4, 0, 'Lunch'],
+    ['blueberryjuice', 'Blueberry juice, 100% (unsweetened)', '🫐', '1 glass (250ml)', 120, 1, 29, 0, 'Snack'],
+    ['blueberrysmoothie', 'Blueberry banana smoothie (milk)', '🫐', '1 glass (300ml)', 210, 9, 36, 5, 'Breakfast'],
+    ['strawberryjuice', 'Strawberry juice, unsweetened', '🍓', '1 glass (250ml)', 95, 1, 22, 0, 'Snack'],
+    ['strawberrybanana', 'Strawberry-banana smoothie', '🍓', '1 glass (300ml)', 190, 8, 32, 4, 'Breakfast'],
+    ['mangojuice', 'Mango juice, 100% juice', '🥭', '1 glass (250ml)', 135, 1, 33, 0, 'Snack'],
+    ['orangejuice', 'Fresh orange juice', '🍊', '1 glass (250ml)', 112, 2, 26, 0, 'Breakfast'],
+    ['applejuice', 'Apple juice, 100%', '🧃', '1 glass (250ml)', 115, 0, 28, 0, 'Snack'],
+    ['watermelonjuice', 'Watermelon juice (no added sugar)', '🍉', '1 glass (250ml)', 75, 1, 18, 0, 'Snack'],
+    ['pineapplejuice', 'Pineapple juice, 100%', '🍍', '1 glass (250ml)', 130, 1, 32, 0, 'Snack'],
+    ['mixedberrysmoothie', 'Mixed berry yoghurt smoothie', '🫐', '1 glass (300ml)', 205, 10, 31, 4, 'Breakfast'],
+    ['mangolassi', 'Mango yoghurt smoothie', '🥭', '1 glass (300ml)', 220, 9, 35, 5, 'Breakfast'],
+    ['carrotjuice', 'Carrot juice', '🥕', '1 glass (250ml)', 95, 2, 22, 0, 'Snack'],
+    ['grapes', 'Grapes', '🍇', '1 cup', 104, 1, 27, 0, 'Snack'],
+    ['blueberries', 'Blueberries', '🫐', '1 cup', 84, 1, 21, 0, 'Snack'],
+    ['strawberries', 'Strawberries', '🍓', '1 cup', 49, 1, 12, 0, 'Snack'],
+    ['mango', 'Mango', '🥭', '1 cup pieces', 99, 1, 25, 1, 'Snack'],
+    ['pineapple', 'Pineapple', '🍍', '1 cup pieces', 82, 1, 22, 0, 'Snack'],
+    ['watermelon', 'Watermelon', '🍉', '1 cup pieces', 46, 1, 12, 0, 'Snack'],
+    ['kiwi', 'Kiwi fruit', '🥝', '2 medium', 84, 2, 20, 1, 'Snack'],
+    ['peach', 'Peach', '🍑', '1 medium', 59, 1, 14, 0, 'Snack'],
+    ['smoothieprotein', 'Banana peanut butter smoothie (milk)', '🥜', '1 glass (300ml)', 285, 11, 35, 11, 'Breakfast']
   ];
   MORE.forEach(m => { if (!nutritionFoods.some(f => f.id === m[0])) nutritionFoods.push({ id: m[0], name: m[1], emoji: m[2], serving: m[3], kcal: m[4], p: m[5], c: m[6], f: m[7], meal: m[8] }); });
 
@@ -4381,8 +4424,11 @@ const ECFigure = (function () {
     const ankle = ex.ankle || [22, 172], dxw = ex.dxw || 0;
     const base = P(90 - phi, phi - 90, phi - 90, 0, 0, { fo: 70, an: ['ankle', ankle[0], ankle[1]], far: ex.far });
     const J = joints(base);
-    const target = [J.sh[0] + dxw, 178];
-    const el = ik2(J.sh, target, L.ua, L.fa, +1);
+    // Hands sit slightly in front of the shoulder (toward the head), while
+    // the elbow folds back toward the feet. This gives a visible, realistic
+    // elbow track instead of the old straight-down/sideways-looking arm.
+    const target = [J.sh[0] + 10 + dxw, 178];
+    const el = ik2(J.sh, target, L.ua, L.fa, -1);
     base.near.ua = base.far.ua = angDown(J.sh, el);
     base.near.fa = base.far.fa = angDown(el, target);
     if (ex.hipAnchor) { const J2 = joints(base); base.anchor = { pt: 'hip', x: J2.hip[0], y: J2.hip[1] }; }
@@ -4395,6 +4441,15 @@ const ECFigure = (function () {
     squat: { view: 'side', frames: [P(0, 0, 0, 8, 8), P(42, 90, -30, 85, 88, { nk: -12 })], seq: [0, 1], move: 1100, hold: 350 },
     lunge: { view: 'side', frames: [P(0, 0, 0, 10, 10, { an: ['ankle', 170, 172] }), P(4, 90, 0, 10, 10, { far: [-40, -78, 10, 10], an: ['ankle', 170, 172] })], seq: [0, 1], move: 1100, hold: 350 },
     pushup: { view: 'side', frames: [prone(22.3), prone(8)], seq: [0, 1], move: 1000, hold: 300 },
+    // Exercise-specific push-up demonstrations. Each pattern has its own joint positions,
+    // rather than reusing the standard push-up clip for every variation.
+    diamondPushup: { view: 'side', closeHands: true, frames: (function(){ const a=prone(22.3), b=prone(8); [a,b].forEach(p=>{p.near.ua=18;p.far.ua=18;p.near.fa=-8;p.far.fa=-8;}); return [a,b]; })(), seq: [0, 1], move: 1050, hold: 300 },
+    widePushup: { view: 'side', wideHands: true, frames: (function(){ const a=prone(22.3), b=prone(8); [a,b].forEach(p=>{p.near.ua=-24;p.far.ua=-24;p.near.fa=18;p.far.fa=18;}); return [a,b]; })(), seq: [0, 1], move: 1050, hold: 300 },
+    kneePushup: { view: 'side', frames: [prone(22.3, { ankle: [72, 172] }), prone(8, { ankle: [72, 172] })], seq: [0, 1], move: 1050, hold: 300 },
+    inclinePushup: { view: 'side', incline: true, frames: [prone(22.3, { ankle: [22, 172] }), prone(8, { ankle: [22, 172] })], seq: [0, 1], move: 1050, hold: 300 },
+    declinePushup: { view: 'side', decline: true, frames: [prone(30), prone(12)], seq: [0, 1], move: 1050, hold: 300 },
+    archerPushup: { view: 'side', archer: true, frames: (function(){ const a=prone(22.3), b=prone(8); [a,b].forEach(p=>{p.near.ua=28;p.far.ua=-18;p.near.fa=-20;p.far.fa=24;}); return [a,b]; })(), seq: [0, 1], move: 1100, hold: 300 },
+    oneArmPushup: { view: 'side', singleArm: true, frames: [prone(22.3), prone(8)], seq: [0, 1], move: 1200, hold: 350 },
     plank: { view: 'side', frames: [prone(22.3, { hipAnchor: true }), prone(19.5, { hipAnchor: true })], seq: [0, 1], move: 900, hold: 500 },
     climber: (function () {
       const A = prone(22.3, { hipAnchor: true, far: [65, -75, 0, 0] }), B = prone(22.3, { hipAnchor: true });
@@ -4425,6 +4480,65 @@ const ECFigure = (function () {
       prone(22.3, { ankle: [40, 172] }),
       P(0, 0, 0, 176, 178, { an: ['ankle', 130, 154] })], seq: [0, 1, 2, 1, 3], move: 620, hold: 120 }
   };
+
+  // Additional movements used by the built-in weekly plans. These are
+  // dedicated movement patterns, not aliases to unrelated exercise clips.
+  PATTERNS.wallSit = { view: 'side', frames: [P(0, 90, -90, 8, 8), P(0, 90, -90, 8, 8)], seq: [0, 1], move: 900, hold: 650 };
+  PATTERNS.calfRaise = { view: 'side', frames: [P(0, 0, 0, 5, 5, {fo: 8}), P(0, 0, 0, 5, 5, {fo: -18})], seq: [0, 1], move: 700, hold: 250 };
+  PATTERNS.deadbug = { view: 'side', frames: [
+    P(-90, 125, 55, 150, 170, { an: ['ankle', 190, 172], far: [125, 55, -150, -170] }),
+    P(-90, 70, 25, 150, 170, { an: ['ankle', 190, 172], far: [70, 25, -150, -170] })
+  ], seq: [0, 1], move: 850, hold: 180 };
+  PATTERNS.superman = { view: 'side', frames: [
+    P(90, -90, 0, 0, 0, { an: ['ankle', 30, 172] }),
+    P(78, -72, -12, -35, -20, { an: ['ankle', 30, 172] })
+  ], seq: [0, 1], move: 900, hold: 250 };
+  PATTERNS.catcow = { view: 'side', frames: [
+    P(55, 45, -20, 0, 0, { nk: 18, an: ['ankle', 170, 172] }),
+    P(78, 45, -20, 0, 0, { nk: -18, an: ['ankle', 170, 172] })
+  ], seq: [0, 1], move: 1200, hold: 300 };
+  PATTERNS.pullup = { view: 'side', bar: true, frames: [
+    P(0, 18, -18, 178, 178, { an: ['ankle', 120, 170] }),
+    P(0, 18, -18, 112, 80, { an: ['ankle', 120, 170] })
+  ], seq: [0, 1], move: 1000, hold: 300 };
+  PATTERNS.dip = { view: 'side', bench: true, frames: [
+    P(-90, 80, 36, 8, 175, { an: ['hip', 118, 130] }),
+    P(-90, 80, 36, 72, 105, { an: ['hip', 118, 130] })
+  ], seq: [0, 1], move: 950, hold: 250 };
+  PATTERNS.pikePushup = { view: 'side', frames: [
+    P(135, -130, 95, 8, 8, { an: ['ankle', 45, 172] }),
+    P(135, -130, 95, 62, 112, { an: ['ankle', 45, 172] })
+  ], seq: [0, 1], move: 1000, hold: 280 };
+  PATTERNS.bicycle = { view: 'side', frames: [
+    P(-90, 125, 55, -95, -145, { an: ['ankle', 198, 172], far: [45, 85, -95, -145] }),
+    P(-90, 45, 85, -95, -145, { an: ['ankle', 198, 172], far: [125, 55, -95, -145] })
+  ], seq: [0, 1], move: 520, hold: 80 };
+  PATTERNS.snowAngel = { view: 'side', frames: [
+    P(90, 0, 0, -75, -75, { an: ['ankle', 35, 172] }),
+    P(90, 0, 0, 75, 75, { an: ['ankle', 35, 172] })
+  ], seq: [0, 1], move: 900, hold: 180 };
+  PATTERNS.ytw = { view: 'side', frames: [
+    P(65, 18, -4, -65, -20, { nk: -20, an: ['ankle', 160, 172] }),
+    P(65, 18, -4, -15, 75, { nk: -20, an: ['ankle', 160, 172] })
+  ], seq: [0, 1], move: 900, hold: 180 };
+  PATTERNS.hollow = { view: 'side', frames: [
+    P(-65, 145, 35, -95, -150, { nk: 18, an: ['ankle', 198, 172] }),
+    P(-65, 145, 35, -95, -150, { nk: 18, an: ['ankle', 198, 172] })
+  ], seq: [0, 1], move: 900, hold: 550 };
+  PATTERNS.tricepsExtension = { view: 'side', weights: true, frames: [
+    P(0, 0, 0, 178, 178),
+    P(0, 0, 0, 178, 82)
+  ], seq: [0, 1], move: 950, hold: 250 };
+  PATTERNS.thruster = { view: 'side', weights: true, frames: [
+    P(0, 0, 0, 25, 150),
+    P(42, 90, -30, 25, 150, { nk: -12 }),
+    P(0, 0, 0, 176, 178)
+  ], seq: [0, 1, 2, 1, 0], move: 720, hold: 130 };
+  PATTERNS.jumpSquat = { view: 'side', frames: [
+    P(0, 0, 0, 8, 8, { an: ['ankle', 110, 172] }),
+    P(42, 90, -30, 85, 88, { nk: -12, an: ['ankle', 110, 172] }),
+    P(0, 0, 0, 8, 8, { an: ['ankle', 110, 145] })
+  ], seq: [0, 1, 2, 0], move: 520, hold: 100 };
 
   const ease = x => 0.5 - Math.cos(Math.PI * x) / 2;
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -4465,7 +4579,8 @@ const ECFigure = (function () {
     const farOff = [-7, 0];
     const fo = pt => add(pt, farOff);
     S(fo(J.hip), fo(J.fkn), 'far'); S(fo(J.fkn), fo(J.fan), 'far'); S(fo(J.fan), fo(J.ftoe), 'far');
-    S(fo(J.sh), fo(J.fel), 'far'); S(fo(J.fel), fo(J.fwr), 'far');
+    if (!pat.singleArm) { S(fo(J.sh), fo(J.fel), 'far'); S(fo(J.fel), fo(J.fwr), 'far'); }
+    else { const elbow = [J.sh[0] - 13, J.sh[1] + 17], wrist = [J.hip[0] - 3, J.hip[1] - 5]; S(fo(J.sh), elbow, 'far'); S(elbow, wrist, 'far'); }
     S(J.hip, J.sh, 'torso'); S(J.sh, J.head, 'neck');
     S(J.hip, J.kn, 'limb'); S(J.kn, J.an, 'limb'); S(J.an, J.toe, 'limb');
     S(J.sh, J.el, 'limb'); S(J.el, J.wr, 'limb');
@@ -4477,6 +4592,7 @@ const ECFigure = (function () {
   function svgInner(key, p) {
     const pat = PATTERNS[key], sh = shapes(key, p);
     let out = `<line x1="8" y1="${GROUND}" x2="232" y2="${GROUND}" stroke="#2a2c29" stroke-width="3" stroke-linecap="round"/>`;
+    if (pat.bar) out += `<line x1="62" y1="22" x2="178" y2="22" stroke="#858b81" stroke-width="6" stroke-linecap="round"/><line x1="72" y1="22" x2="72" y2="42" stroke="#3a3d38" stroke-width="4"/><line x1="168" y1="22" x2="168" y2="42" stroke="#3a3d38" stroke-width="4"/>`;
     if (pat.bench) { const h = sh.J.hip; out += `<rect x="${h[0] - 92}" y="${h[1] + 8}" width="104" height="9" rx="3" fill="#3a3d38"/><rect x="${h[0] - 80}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/><rect x="${h[0] - 6}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/>`; }
     sh.segs.forEach(s => { out += `<line x1="${s.a[0].toFixed(1)}" y1="${s.a[1].toFixed(1)}" x2="${s.b[0].toFixed(1)}" y2="${s.b[1].toFixed(1)}" stroke="${COL[s.cls]}" stroke-width="${s.cls === 'torso' ? 9 : 7}" stroke-linecap="round"/>`; });
     sh.dots.forEach(d => { out += d.cls === 'head' ? `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.head}"/>` : `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.wt}" stroke="#c8ff00" stroke-width="2.5" opacity="${d.cls.includes('far') ? .5 : 1}"/>`; });
@@ -4750,49 +4866,127 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
 
   // name -> pattern (and whether the camera form check supports it)
   const MATCH = [
-    [/burpee/i, 'burpee', null, 'Shows the basic burpee. Skip the push-up or the jump to scale it.'],
-    [/side plank/i, null],
-    [/plank jack|plank shoulder|spider/i, 'plank', null, 'Hold the plank position shown, then add the jack, tap or knee drive while keeping your hips level.'],
-    [/mountain climber/i, 'climber'],
-    [/jumping jack|star jump/i, 'jacks'],
-    [/pike|handstand|dog/i, null],
-    [/push-?up/i, 'pushup', 'pushup', 'Shows the standard push-up. Hands on a bench make it easier; feet on a bench make it harder.'],
+    [/burpee/i, 'burpee', null, 'Shows the burpee sequence: squat, hands to floor, plank, then return to standing.'],
+    [/mountain climber/i, 'climber', null, 'Alternating knee drives from a high plank.'],
+    [/jumping jack|star jump/i, 'jacks', null, 'Arms and legs jump out and return together.'],
+    [/assisted.?one.?arm|one.?arm/i, 'oneArmPushup', null, 'One working arm bends while the other arm stays out of the support position; keep feet wide and hips square.'],
+    [/archer|typewriter/i, 'archerPushup', null, 'Chest shifts toward the bent arm while the opposite arm stays longer.'],
+    [/diamond|close.?grip/i, 'diamondPushup', null, 'Close-hand push-up with elbows tracking back.'],
+    [/wide.?grip/i, 'widePushup', null, 'Wide-hand push-up with controlled elbow bend.'],
+    [/incline.*push|push.*incline/i, 'inclinePushup', null, 'Incline push-up body line with hands elevated.'],
+    [/decline.*push|push.*decline/i, 'declinePushup', null, 'Decline push-up with feet elevated.'],
+    [/knee.*push|modified push/i, 'kneePushup', null, 'Knees-down push-up with a straight line from shoulders through hips to knees.'],
+    [/pike|handstand|downward dog/i, 'pikePushup', null, 'Pike push-up: hips stay high while the head lowers between the hands.'],
+    [/tempo push.?ups?/i, 'pushup', null, 'Standard push-up with a slower lowering phase.'],
+    [/clap|explosive|pseudo.?planche|spiderman.*push/i, 'pushup', null, 'Shows the push-up base movement; follow the exercise cues for the explosive or advanced variation.'],
+    [/push-?up/i, 'pushup', 'pushup', 'Standard push-up: lower the chest, bend elbows diagonally back, then press to straight arms.'],
+    [/side plank/i, 'plank', null, 'Side-plank hold: turn the body sideways, stack shoulders and hips, and keep the body straight.'],
+    [/plank shoulder tap|shoulder tap/i, 'plank', null, 'High-plank base position; alternate shoulder taps while resisting hip rotation.'],
+    [/plank jack/i, 'plank', null, 'High-plank base position; jump feet apart and together while keeping hips steady.'],
     [/plank/i, 'plank', 'plank'],
+    [/hollow body/i, 'hollow', null, 'Hold the hollow-body position with ribs tucked and lower back gently pressed toward the floor.'],
+    [/dead.?bug/i, 'deadbug', null, 'Lying on your back, alternate opposite arm and leg extensions while keeping your lower back controlled.'],
+    [/bicycle|v.?up/i, 'bicycle', null, 'Alternating bicycle-style trunk and leg movement.'],
+    [/superman/i, 'superman', null, 'Lift the arms and legs gently from a prone position, then lower with control.'],
+    [/reverse snow angel|snow angel/i, 'snowAngel', null, 'Sweep the arms from low by the hips toward overhead while lying face down.'],
+    [/prone y.?t.?w|y.?t.?w/i, 'ytw', null, 'Raise the arms through the Y, T and W positions with the chest supported.'],
+    [/cat.?cow|world.?s greatest stretch|hip flexor stretch|hamstring stretch|stretch|mobility|yoga|cool.?down/i, 'catcow', null, 'A gentle controlled mobility demonstration. Follow the written cues for the named stretch.'],
     [/glute bridge/i, 'bridge', 'bridge'],
-    [/bulgarian|plyometric lunge/i, 'lunge', null, 'Shows a regular lunge. Bulgarian split squats put your back foot up on a bench; plyometric lunges add a jump.'],
-    [/lunge/i, 'lunge', 'lunge'],
-    [/thruster/i, 'squat', null, 'Shows the squat part. As you stand up, press the weights overhead.'],
-    [/cossack|pistol/i, null],
-    [/squat to calf/i, 'squat', null, 'Shows the squat. Rise onto your toes at the top.'],
-    [/jump squat|180|squat pulse/i, 'squat', null, 'Shows the squat. Jump (or pulse in the bottom half) on the way up.'],
-    [/squat/i, 'squat', 'squat'],
-    [/swing/i, 'hinge', null, 'Shows the hip hinge. A swing drives the weight up with an explosive hip snap.'],
-    [/deadlift|rdl|good morning/i, 'hinge', 'hinge'],
+    [/wall sit/i, 'wallSit', null, 'Hold a seated position against a wall with knees bent and back supported.'],
+    [/bulgarian|reverse lunge|plyometric lunge|lunge/i, 'lunge', 'lunge', 'Split-stance lunge pattern. For Bulgarian split squats, place the rear foot on a stable bench.'],
+    [/thruster/i, 'thruster', null, 'Squat down, then drive up and press the weight overhead.'],
+    [/jump squat/i, 'jumpSquat', null, 'Squat down, jump vertically, land softly and reset.'],
+    [/squat pulse|squat to calf|pistol|cossack|goblet squat|bodyweight squat|squat/i, 'squat', 'squat', 'Squat pattern with controlled depth and return to standing.'],
+    [/swing/i, 'hinge', null, 'Hip-hinge pattern. The kettlebell swing adds a dynamic hip drive; keep the back neutral and let the hips create the motion.'],
+    [/deadlift|rdl|romanian|good morning|single-leg romanian/i, 'hinge', 'hinge'],
+    [/overhead triceps extension|triceps extension/i, 'tricepsExtension'],
     [/overhead press|shoulder press|push press/i, 'press'],
     [/bench press|incline.*press|dumbbell press/i, 'bench'],
-    [/inverted/i, null],
-    [/row/i, 'row'],
-    [/nordic/i, null],
-    [/curl/i, 'curl'],
-    [/lateral raise/i, 'raise'],
+    [/tricep bench dip|bench dip|dip/i, 'dip'],
+    [/inverted row|bent.?over row|one.?arm dumbbell row|row/i, 'row'],
+    [/pull.?up|chin.?up|lat pulldown|assisted pull/i, 'pullup', null, 'Hanging pull: start with arms overhead and pull the elbows down to raise the body.'],
+    [/nordic|hamstring curl/i, 'hinge', null, 'Posterior-chain demonstration. Follow the written cues for the Nordic curl or hamstring curl variation.'],
+    [/bicep curl|hammer curl|tricep curl|overhead triceps/i, 'curl'],
+    [/lateral raise|rear.?delt raise|reverse fly/i, 'raise'],
+    [/calf raise|toe raise/i, 'calfRaise'],
     [/high.?knee|marching/i, 'highknees'],
-    [/walk|jog|easy cardio/i, 'walk'],
-    [/crunch|v-up/i, 'crunch', null, 'Shows a basic crunch. Variations (bicycle, V-up) add a twist or lift the legs.']
+    [/walk|jog|easy cardio|incline walk|farmer.?s carry|carry/i, 'walk'],
+    [/crunch|sit.?up/i, 'crunch'],
+    [/jump rope|skipping|cycling|bike|rowing machine|cardio/i, 'walk'],
+    [/single.?leg glute bridge/i, 'bridge'],
+    [/single.?leg/i, 'lunge'],
+    [/reverse snow|prone y|rear.?delt/i, 'snowAngel'],
+    [/wall|isometric hold/i, 'wallSit']
   ];
   function matchExercise(name) {
     for (const [re, key, check, note] of MATCH) if (re.test(name || '')) return { key, check: check || null, note: note || '' };
-    return { key: null, check: null, note: '' };
+    return { key: null, check: null, note: 'This custom exercise name does not have a verified movement animation yet. No unrelated animation is substituted.' };
   }
 
   // ------------------------------------------------------------------ animated figure
   const anims = new Map();
+  const PUSHUP_KEYS = new Set(['pushup','diamondPushup','widePushup','kneePushup','inclinePushup','declinePushup','archerPushup','oneArmPushup','pikePushup']);
+  function pushupAngleSvg(key, view, phase) {
+    // Legacy alternate-angle schematic retained for compatibility; the guide now
+    // uses the side-view skeletal animation only because the other views were unclear.
+    // phase: 0 = top/arms extended, 1 = controlled bottom position.
+    const one = key === 'oneArmPushup', archer = key === 'archerPushup';
+    const wide = key === 'widePushup', close = key === 'diamondPushup';
+    const bend = 25 + phase * 25;
+    const stroke = '#c8ff00', body = '#e9ece4';
+    const line = (x1,y1,x2,y2,w=8,c=stroke) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const dot = (x,y,r=5,c=stroke) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    let out = `<rect x="5" y="5" width="230" height="230" rx="18" fill="#111311"/>`;
+    if (view === 'front') {
+      const spread = wide ? 68 : close ? 31 : 52;
+      const hand = one ? 0 : spread;
+      const elbowOut = one ? 0 : spread + (wide ? 9 : 16);
+      const leftActive = !one;
+      const yShoulder=75, yHand=151, yElbow=105 + phase*13;
+      out += `<text x="120" y="23" fill="#a5aaa0" font-size="10" text-anchor="middle">FRONT VIEW · ELBOW TRACK</text>`;
+      out += line(120,yShoulder,120,178,17,body) + dot(120,53,13,body);
+      if(one){
+        out += line(120,yShoulder,120,yElbow,8,stroke)+line(120,yElbow,120,yHand,8,stroke)+dot(120,yElbow,5);
+        out += `<path d="M120 92 Q157 110 154 134" fill="none" stroke="#7c8278" stroke-width="5" stroke-dasharray="4 5"/>`;
+      } else {
+        const lx=120-hand, rx=120+hand, ex=120-elbowOut, er=120+elbowOut;
+        out += line(120,yShoulder,lx,yHand,8,body)+line(120,yShoulder,rx,yHand,8,body);
+        out += line(120,yShoulder,ex,yElbow,8)+line(ex,yElbow,lx,yHand,8)+line(120,yShoulder,er,yElbow,8)+line(er,yElbow,rx,yHand,8);
+        out += dot(ex,yElbow)+dot(er,yElbow)+dot(lx,yHand,6,body)+dot(rx,yHand,6,body);
+      }
+      out += `<text x="120" y="215" fill="#c8ff00" font-size="10" text-anchor="middle">Elbows bend back, not straight sideways</text>`;
+    } else {
+      // Top-down: head at top, feet at bottom. Shows hand spacing and elbow path.
+      const spread = wide ? 78 : close ? 38 : 59;
+      const hy=78, wy=154, ey=hy+30+phase*8;
+      out += `<text x="120" y="22" fill="#a5aaa0" font-size="10" text-anchor="middle">TOP-DOWN VIEW · HANDS & ELBOWS</text>`;
+      out += `<ellipse cx="120" cy="55" rx="16" ry="20" fill="${body}"/><rect x="111" y="72" width="18" height="100" rx="9" fill="${body}"/><rect x="111" y="166" width="18" height="37" rx="8" fill="#858b81"/>`;
+      if(one){
+        out += line(120,hy,120,ey,9)+line(120,ey,120,wy,9)+dot(120,ey)+dot(120,wy,7);
+        out += `<path d="M120 103 Q167 115 170 146" fill="none" stroke="#858b81" stroke-width="7" stroke-linecap="round" stroke-dasharray="5 5"/>`;
+        out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">One working hand · free arm stays back</text>`;
+      } else {
+        const lx=120-spread, rx=120+spread, le=120-spread-(archer?12: bend*.35), re=120+spread+(archer?12:bend*.35);
+        out += line(120,hy,lx,wy,8)+line(120,hy,rx,wy,8);
+        out += line(120,hy,le,ey,8)+line(le,ey,lx,wy,8)+line(120,hy,re,ey,8)+line(re,ey,rx,wy,8);
+        out += dot(le,ey)+dot(re,ey)+dot(lx,wy,6,body)+dot(rx,wy,6,body);
+        if(archer) out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">Shift chest toward the bent arm</text>`;
+        else out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">Hands set the width · elbows fold back</text>`;
+      }
+    }
+    return out;
+  }
   function mountFigure(host, key, opts) {
     opts = opts || {};
     const vb = F.viewBox(key);
     host.innerHTML = `<svg viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="${esc(opts.label || 'Exercise demonstration')}" preserveAspectRatio="xMidYMid meet"></svg>`;
     const svg = host.firstChild;
-    const state = { key, t0: performance.now(), playing: !reduceMotion() && opts.autoplay !== false, speed: opts.speed || 1, raf: 0, t: 0, last: performance.now() };
-    const draw = () => { svg.innerHTML = F.svgInner(key, F.poseAt(key, state.t)); };
+    const state = { key, t0: performance.now(), playing: !reduceMotion() && opts.autoplay !== false, speed: opts.speed || 1, raf: 0, t: 0, last: performance.now(), view: 'side' };
+    const draw = () => {
+      const b = F.viewBox(key);
+      svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
+      svg.innerHTML = F.svgInner(key, F.poseAt(key, state.t));
+    };
     const tick = now => {
       if (!document.body.contains(host)) { state.raf = 0; return; }
       if (state.playing) { state.t += (now - state.last) * state.speed; }
@@ -4802,7 +4996,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
     state.raf = requestAnimationFrame(tick);
     const api = {
       play() { state.playing = true; }, pause() { state.playing = false; }, toggle() { state.playing = !state.playing; return state.playing; }, isPlaying: () => state.playing,
-      setSpeed(s) { state.speed = s; }, seek(ms) { state.t = ms; draw(); }, stop() { cancelAnimationFrame(state.raf); }, state, draw
+      setSpeed(s) { state.speed = s; }, setView(v) { state.view = v; draw(); }, seek(ms) { state.t = ms; draw(); }, stop() { cancelAnimationFrame(state.raf); }, state, draw
     };
     anims.set(host, api);
     return api;
@@ -4832,13 +5026,19 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
   window.openExerciseGuide = function (ref) {
     const name = typeof ref === 'number' ? ((appState.exercises[ref] || {}).name || '') : String(ref || '');
     lastFocus = document.activeElement;
-    const m = matchExercise(name), g = m.key ? GUIDES[m.key] : GENERIC;
+    const m = matchExercise(name);
+    let g = m.key ? GUIDES[m.key] : GENERIC;
+    if (/one.?arm/i.test(name)) g = { title: 'Assisted one-arm push-up', cues: ['Treat this as an advanced skill, not a test. First build comfortable standard push-ups.', 'Use a high, stable surface for your assisting hand or working hand to reduce the load.', 'Set your feet wider than shoulder width and brace your abs and glutes.', 'Keep the working elbow angled slightly back; lower only as far as you can control without twisting.', 'Press up smoothly. Train both sides evenly and reduce the incline gradually over time.'], mistakes: [['Hips or shoulders twisting', 'Widen your feet, brace your trunk and use more assistance.'], ['Dropping too low', 'Use a higher incline and a shorter pain-free range until strength improves.'], ['Shoulder or wrist pain', 'Stop and return to an easier variation; do not push through pain.']] };
+    else if (/archer|typewriter/i.test(name)) g = { title: 'Archer push-up', cues: ['Start in a wide push-up position with hands wider than your shoulders.', 'Shift your chest toward one hand while bending that elbow.', 'Keep the other arm straighter and your body in one long line.', 'Press back to the middle, then switch sides.', 'Use a raised surface or a smaller side shift to make it easier.'], mistakes: [['Hips rotating', 'Keep your hips facing the floor and brace your core.'], ['Locking the straight elbow aggressively', 'Keep a soft elbow and move within a comfortable range.']] };
+    else if (/pike|handstand/i.test(name)) g = { title: 'Pike push-up progression', cues: ['Start with hands on the floor, about shoulder-width apart.', 'Walk your feet closer so your hips rise into an inverted V shape.', 'Bend your elbows and lower your head toward the floor slightly in front of your hands.', 'Press the floor away and return to the pike position.', 'Keep the range small and controlled; use a stable raised surface if needed.'], mistakes: [['Looking forward and arching your back', 'Keep your head between your arms and ribs tucked.'], ['Elbows flaring straight out', 'Angle your elbows slightly back.']] };
+    else if (/diamond|close.?grip/i.test(name)) g = { title: 'Close-grip push-up', cues: ['Set your hands slightly narrower than shoulder-width; do not force your thumbs together.', 'Brace your abs and glutes so your body stays in a straight line.', 'Lower your chest between your hands with elbows tracking close to your sides.', 'Press up smoothly without letting your shoulders shrug.', 'Raise your hands onto a bench to make the movement easier.'], mistakes: [['Hands too close and wrists uncomfortable', 'Widen your hand position until wrists feel comfortable.'], ['Elbows flaring', 'Guide elbows back at a comfortable angle.']] };
     const el = overlay('ec-guide', 'How to do ' + name);
     el.innerHTML = `<div class="ec-sheet">
       <div class="ec-head"><div><p class="ec-eyebrow">How to do it</p><h2 class="ec-title">${esc(name)}</h2></div><button type="button" class="ec-x" aria-label="Close" data-ec-close>×</button></div>
       ${m.key ? `<div class="ec-figcard"><div class="ec-fig"></div>
-        <div class="ec-figbar"><button type="button" class="ec-chip" data-ec-play aria-pressed="${!reduceMotion()}">${reduceMotion() ? '▶ Play' : '⏸ Pause'}</button><button type="button" class="ec-chip" data-ec-speed aria-pressed="false">Slow motion</button></div></div>
-        ${m.note ? `<p class="ec-note">${esc(m.note)}</p>` : ''}` : `<p class="ec-note">There is no animation for this one yet, but these tips apply to almost every exercise.</p>`}
+        <div class="ec-figbar"><button type="button" class="ec-chip" data-ec-play aria-pressed="${!reduceMotion()}">${reduceMotion() ? '▶ Play' : '⏸ Pause'}</button><button type="button" class="ec-chip" data-ec-speed aria-pressed="false">Slow motion</button></div>
+        ${PUSHUP_KEYS.has(m.key) ? `<p class="ec-cap">Side view: watch the elbow bend as the chest lowers, while the head, hips and heels stay aligned. Elbows should track diagonally back at a comfortable angle.</p>` : ''}</div>
+        ${m.note ? `<p class="ec-note">${esc(m.note)}</p>` : ''}` : `<p class="ec-note">${esc(m.note || 'A matching demonstration is not available yet. No unrelated animation is shown.')}</p>`}
       <h3 class="ec-h3">${m.key ? esc(g.title) + ': ' : ''}step by step</h3>
       <ol class="ec-steps">${g.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
       <h3 class="ec-h3">Common mistakes and how to fix them</h3>
@@ -5497,6 +5697,104 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
       animate(wrap);
     } catch (e) { console.error('Ring error:', e); }
   };
+})();
+</script>
+
+
+<style id="tf-nutrition-advanced-styles">
+.tf-nx-card{background:linear-gradient(145deg,#1a211a,#121512);border:1px solid #303a30;border-radius:22px;padding:16px;margin:14px 0;color:#f4f5f0}
+.tf-nx-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.tf-nx-head h3{font-size:16px;font-weight:850;margin:2px 0}.tf-nx-kicker{font-size:9px;letter-spacing:1.5px;color:#a5bd91;font-weight:850}
+.tf-nx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tf-nx-metric{background:#232a23;border-radius:14px;padding:11px 8px;text-align:center}.tf-nx-metric b{display:block;font-size:20px;color:#c8ff00}.tf-nx-metric span{display:block;font-size:10px;color:#b5bdb2;margin-top:3px}
+.tf-nx-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tf-nx-actions button,.tf-nx-fav{border:1px solid #3b463b;background:#273127;color:#e7eee2;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:750}.tf-nx-actions button.selected,.tf-nx-fav.on{background:#c8ff00;color:#111;border-color:#c8ff00}.tf-nx-fav{padding:7px 10px;min-width:36px}.tf-nx-food-actions{display:flex;align-items:center;gap:6px}.tf-nx-note{font-size:11px;color:#aeb8aa;line-height:1.5;margin-top:9px}
+.tf-nx-favorites{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.tf-nx-favorite{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#222a22;border:1px solid #344034;border-radius:14px;padding:9px 11px;color:#f4f5f0;font-size:11px}.tf-nx-favorite button{background:#c8ff00;color:#111;border:0;border-radius:999px;padding:6px 9px;font-weight:850}
+@media(max-width:380px){.tf-nx-grid{grid-template-columns:1fr 1fr}.tf-nx-metric:last-child{grid-column:span 2}}
+</style>
+<script id="tf-nutrition-advanced-logic">
+(function(){
+'use strict';
+const nxEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nxEnsure(){nutritionData.favorites=Array.isArray(nutritionData.favorites)?nutritionData.favorites:[];nutritionData.checkins=nutritionData.checkins&&typeof nutritionData.checkins==='object'?nutritionData.checkins:{};}
+function nxIsFavorite(id){nxEnsure();return nutritionData.favorites.includes(id)}
+window.nutritionToggleFavorite=function(id){nxEnsure();const i=nutritionData.favorites.indexOf(id);if(i>=0)nutritionData.favorites.splice(i,1);else nutritionData.favorites.push(id);saveNutritionData();renderNutritionLibrary();nxRenderFavorites();nutritionToast(i>=0?'Removed from favourites.':'Added to favourites.');};
+window.nutritionQuickFavorite=function(id){const f=nutritionFoods.find(x=>x.id===id);if(!f)return;nutritionDay().push({...f,meal:nutritionSelectedMeal,loggedAt:Date.now()});saveNutritionData();renderNutritionAll();nxRenderFavorites();nutritionToast(f.name+' added to your diary.');};
+function nxFoodGroup(items){const names=items.map(x=>(x.name||'').toLowerCase());const has=(words)=>names.some(n=>words.some(w=>n.includes(w)));return {fruit:has(['banana','apple','orange','berry','blueberr','strawberr','mango','grape','pineapple','watermelon','kiwi','peach','fruit','juice']),veg:has(['spinach','carrot','tomato','cabbage','butternut','green bean','broccoli','peas','sweetcorn','mushroom','potato','sweet potato','onion','lettuce','vegetable']),protein:has(['chicken','beef','egg','tuna','fish','hake','yoghurt','yogurt','milk','beans','lentil','chickpea','biltong','cheese','peanut butter','tofu'])};}
+function nxRenderFavorites(){const host=document.getElementById('tf-nx-favorites');if(!host)return;nxEnsure();const list=nutritionData.favorites.map(id=>nutritionFoods.find(f=>f.id===id)).filter(Boolean);host.innerHTML=list.length?list.map(f=>`<div class="tf-nx-favorite"><span>${f.emoji} ${nxEsc(f.name)}</span><button type="button" onclick="nutritionQuickFavorite('${nxEsc(f.id)}')">＋ Add</button></div>`).join(''):'<p class="tf-nx-note">Save foods you eat often with the ☆ button in the food library. They will appear here for quick logging.</p>';}
+function nxRenderOverviewPanel(){const view=document.getElementById('nutrition-view-overview');if(!view)return;let panel=document.getElementById('tf-nx-overview');if(!panel){panel=document.createElement('section');panel.id='tf-nx-overview';panel.className='tf-nx-card';const tip=view.querySelector('.nutrition-tip-card');(tip||view).insertAdjacentElement('beforebegin',panel)}
+const key=nutritionDateKey(new Date()),items=nutritionDay(key),groups=nxFoodGroup(items);nxEnsure();const check=nutritionData.checkins[key]||{};const minor=nutritionIsMinor();
+panel.innerHTML=`<div class="tf-nx-head"><div><span class="tf-nx-kicker">SMART DAILY CHECK-IN</span><h3>How is your body feeling?</h3></div><span aria-hidden="true">✦</span></div><div class="tf-nx-grid"><div class="tf-nx-metric"><b>${items.length}</b><span>foods logged</span></div><div class="tf-nx-metric"><b>${Object.values(groups).filter(Boolean).length}/3</b><span>food groups spotted</span></div><div class="tf-nx-metric"><b>${Number(nutritionData.water[key]||0)}</b><span>glasses of water</span></div></div><p class="tf-nx-note">Food-group check is a simple reminder to include variety across fruit, vegetables and protein foods. It is not a score or a target.</p><div class="tf-nx-actions" role="group" aria-label="Daily energy check-in"><button type="button" class="${check.energy==='good'?'selected':''}" onclick="nutritionSaveCheckin('energy','good')">⚡ Feeling good</button><button type="button" class="${check.energy==='okay'?'selected':''}" onclick="nutritionSaveCheckin('energy','okay')">🙂 Doing okay</button><button type="button" class="${check.energy==='low'?'selected':''}" onclick="nutritionSaveCheckin('energy','low')">🌧 Low energy</button></div><p class="tf-nx-note">${check.energy?`Today's check-in: ${check.energy==='good'?'Feeling good':check.energy==='okay'?'Doing okay':'Low energy'}.`:'Log how you feel to notice patterns between meals, hydration, sleep and training.'}</p><div style="margin-top:14px"><div class="tf-nx-head"><div><span class="tf-nx-kicker">YOUR FAVOURITES</span><h3>Quick-add foods</h3></div><button type="button" class="tf-nx-fav" onclick="showNutritionView('foods')">Browse foods ↗</button></div><div id="tf-nx-favorites" class="tf-nx-favorites"></div></div>${minor?'<p class="tf-nx-note">This journal focuses on regular meals, hydration, variety and how you feel. It does not set calorie limits or weight-loss targets.</p>':''}`;
+nxRenderFavorites();}
+window.nutritionSaveCheckin=function(type,value){const key=nutritionDateKey(new Date());nxEnsure();nutritionData.checkins[key]=nutritionData.checkins[key]||{};nutritionData.checkins[key][type]=value;saveNutritionData();nxRenderOverviewPanel();nutritionToast('Daily check-in saved.');};
+const _overview=window.renderNutritionOverview;
+window.renderNutritionOverview=function(){if(typeof _overview==='function')_overview();const minor=nutritionIsMinor();const energy=document.getElementById('nutrition-energy-wrap'),macros=document.getElementById('nutrition-macro-grid'),note=document.getElementById('nutrition-minor-note');if(minor){energy?.classList.add('hidden');macros?.classList.add('hidden');if(note)note.textContent='Food tracking is for noticing regular meals, variety and fuelling your day — not calorie limits or weight-loss targets.';}nxRenderOverviewPanel();};
+const _library=window.renderNutritionLibrary;
+window.renderNutritionLibrary=function(){if(typeof _library==='function')_library();const host=document.getElementById('nutrition-library-list');if(!host)return;host.querySelectorAll('.nutrition-food-row').forEach((row,i)=>{const f=nutritionFoods.filter(x=>(x.name+' '+x.serving).toLowerCase().includes((document.getElementById('nutrition-library-search')?.value||'').toLowerCase().trim()))[i];if(!f)return;const action=row.querySelector('button');if(!action)return;const wrap=document.createElement('div');wrap.className='tf-nx-food-actions';const fav=document.createElement('button');fav.type='button';fav.className='tf-nx-fav'+(nxIsFavorite(f.id)?' on':'');fav.textContent=nxIsFavorite(f.id)?'★':'☆';fav.setAttribute('aria-label',nxIsFavorite(f.id)?'Remove favourite':'Add favourite');fav.onclick=()=>nutritionToggleFavorite(f.id);action.parentNode.insertBefore(wrap,action);wrap.appendChild(fav);wrap.appendChild(action);});};
+const _budget=window.renderNutritionBudget;
+window.renderNutritionBudget=function(){const el=document.getElementById('nutrition-budget');if(nutritionIsMinor()){if(el)el.innerHTML='<section class="nutrition-panel"><p class="nutrition-eyebrow">FUEL & RECOVERY</p><h2>Build steady habits</h2><p class="nutrition-library-note">Growing bodies need enough food. Use your diary to notice regular meals, satisfying snacks, hydration and variety. Calorie budgets and weight-loss targets are not shown here.</p></section>';return;}if(typeof _budget==='function')_budget();};
+const _plan=window.renderNutritionPlanView;
+window.renderNutritionPlanView=function(){if(nutritionIsMinor()){const el=document.getElementById('nutrition-view-plan');if(el)el.innerHTML=`<div class="nutrition-page-heading"><p class="nutrition-eyebrow">FUEL YOUR TRAINING</p><h1>Your <em>nutrition plan.</em></h1><p>Build a routine that supports growth, school, sport and recovery.</p></div><div class="tf-nx-card"><h3>Everyday fuel checklist</h3><p class="tf-nx-note">• Eat regular meals and snacks when hungry.<br>• Include a carbohydrate food for training energy.<br>• Include protein foods across the day to support growth and repair.<br>• Add fruit or vegetables for variety.<br>• Drink water regularly, especially around exercise.<br>• Rest and eat enough after hard sessions.</p></div><div class="tf-nx-card"><h3>Simple meal ideas</h3><p class="tf-nx-note">Breakfast: oats with milk and banana.<br>Lunch: chicken, egg or bean sandwich with fruit.<br>Snack: yoghurt, smoothie or peanut-butter toast.<br>Dinner: pap or rice with beans, chicken and vegetables.</p></div><p class="nutrition-library-note">If you want a personalised plan while you're still growing, involve a parent/guardian and a registered dietitian or healthcare professional.</p>`;return;}if(typeof _plan==='function')_plan();};
+const _diary=window.renderNutritionDiary;
+window.renderNutritionDiary=function(){if(typeof _diary==='function')_diary();if(nutritionIsMinor()){const box=document.getElementById('nutrition-diary-summary');if(box)box.innerHTML=`<div><span>MEALS & SNACKS</span><strong>${nutritionDay(nutritionDateKey(nutritionSelectedDate)).length}</strong></div><div><span>WATER GLASSES</span><strong>${Number(nutritionData.water[nutritionDateKey(nutritionSelectedDate)]||0)}</strong></div>`;document.querySelectorAll('#nutrition-view-diary .ndr,#nutrition-view-diary .ndr-macros').forEach(x=>x.remove());}};
+// Re-render the new widgets after normal app refreshes and when returning to overview.
+const _all=window.renderNutritionAll;
+window.renderNutritionAll=function(){if(typeof _all==='function')_all();nxRenderOverviewPanel();};
+})();
+</script>
+
+
+<style id="tf-nutrition-pro-styles">
+.tf-np-tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0}.tf-np-tools select,.tf-np-qty{background:#111812;color:#f4f5f0;border:1px solid #354337;border-radius:9px;padding:8px;font-size:11px}.tf-np-result{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.tf-np-result .meta{min-width:0;flex:1}.tf-np-result strong{display:block;font-size:11px}.tf-np-result small{display:block;color:#aeb8aa;font-size:9px;line-height:1.5;margin-top:3px}.tf-np-add{background:#c8ff00;color:#111;border:0;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:900}.tf-np-qty{width:58px;text-align:center}.tf-np-status{font-size:10px;color:#aeb8aa;padding:8px 0}.tf-np-chip{display:inline-block;background:#263328;color:#c8e5bd;border:1px solid #3c503e;border-radius:99px;padding:4px 7px;font-size:9px;margin:3px 3px 3px 0}
+</style>
+<script id="tf-nutrition-pro-logic">
+(function(){
+'use strict';
+let tfRemoteFoods=[];let tfSearchSeq=0;let tfSearchTimer=null;
+const tfEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tfEnsureTools(){const input=document.getElementById('nutrition-food-search');const results=document.getElementById('nutrition-food-results');if(!input||!results)return;const panel=input.closest('.nutrition-add-panel');if(panel&&!document.getElementById('tf-np-tools')){const tools=document.createElement('div');tools.id='tf-np-tools';tools.className='tf-np-tools';tools.innerHTML='<select id="tf-np-category" aria-label="Filter food category" onchange="renderNutritionFoodResults()"><option value="all">All food groups</option><option value="fruit">Fruit & drinks</option><option value="veg">Vegetables</option><option value="protein">Protein & dairy</option><option value="carbs">Grains & starches</option><option value="meals">Meals & snacks</option></select><span class="tf-np-status" id="tf-np-count">Expanded food library</span>';input.closest('.nutrition-search-wrap')?.insertAdjacentElement('afterend',tools);}
+if(panel&&!document.getElementById('tf-np-database-note')){const note=document.createElement('p');note.id='tf-np-database-note';note.className='nutrition-disclaimer';note.textContent='Search includes the built-in food library and can look up packaged foods from Open Food Facts when you are online. Values may vary by brand and serving size; verify labels for accuracy.';document.getElementById('tf-np-tools')?.insertAdjacentElement('afterend',note);}}
+function tfCategory(f){const n=(f.name||'').toLowerCase();if(/juice|smoothie|banana|apple|orange|berry|blueberr|strawberr|mango|grape|pineapple|watermelon|kiwi|peach|pear|papaya|guava|plum/.test(n))return'fruit';if(/spinach|carrot|tomato|cabbage|butternut|bean|broccoli|peas|corn|mushroom|potato|onion|lettuce|vegetable|pepper|beetroot|morogo/.test(n))return'veg';if(/chicken|beef|egg|tuna|fish|hake|salmon|sardine|prawn|yoghurt|yogurt|milk|biltong|cheese|tofu|lentil|chickpea|whey|pork|boerewors/.test(n))return'protein';if(/rice|pap|oat|bread|pasta|quinoa|couscous|roti|wrap|bagel|weet|samp|sushi/.test(n))return'carbs';return'meals';}
+function tfRenderRows(){const host=document.getElementById('nutrition-food-results');if(!host)return;const q=(document.getElementById('nutrition-food-search')?.value||'').toLowerCase().trim();const cat=document.getElementById('tf-np-category')?.value||'all';let list=[...nutritionFoods,...tfRemoteFoods];const seen=new Set();list=list.filter(f=>{if(seen.has(f.id))return false;seen.add(f.id);return (!q||(f.name+' '+f.serving+' '+(f.brand||'')).toLowerCase().includes(q))&&(cat==='all'||tfCategory(f)===cat);});list=list.slice(0,30);const count=document.getElementById('tf-np-count');if(count)count.textContent=list.length+' results';host.innerHTML=list.length?list.map(f=>`<div class="tf-np-result"><span style="font-size:20px">${f.emoji||'🍽️'}</span><div class="meta"><strong>${tfEsc(f.name)}${f.brand?' · '+tfEsc(f.brand):''}</strong><small>${tfEsc(f.serving||'100g')} · ${nutritionIsMinor()?'Food entry':`~${Math.round(f.kcal||0)} kcal · P ${Math.round(f.p||0)}g · C ${Math.round(f.c||0)}g · F ${Math.round(f.f||0)}g`}${f.external?' · Open Food Facts':''}</small></div><input class="tf-np-qty" type="number" min="0.25" max="20" step="0.25" value="1" aria-label="Number of servings" id="tf-np-q-${tfEsc(f.id)}"><button class="tf-np-add" onclick="addNutritionFood('${tfEsc(f.id)}',document.getElementById('tf-np-q-${tfEsc(f.id)}').value)">＋ Add</button></div>`).join(''):'<p class="nutrition-empty">No matching foods. Try another search, choose All food groups, or create a custom food.</p>';}
+async function tfSearchOpenFoodFacts(q){const seq=++tfSearchSeq;if(q.length<3)return;const status=document.getElementById('tf-np-count');if(status)status.textContent='Searching product database…';try{const url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,brands,quantity,serving_size,nutriments';const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Product search unavailable');const data=await response.json();if(seq!==tfSearchSeq)return;tfRemoteFoods=(data.products||[]).filter(p=>p.code&&p.product_name&&p.nutriments&&Number.isFinite(Number(p.nutriments['energy-kcal_100g']??p.nutriments['energy-kcal_value']??NaN))).map(p=>{const n=p.nutriments||{};const kcal=Number(n['energy-kcal_100g']??n['energy-kcal_value']??0);const f={id:'off-'+String(p.code).replace(/[^a-zA-Z0-9_-]/g,''),name:p.product_name,brand:p.brands||'',emoji:'📦',serving:'100g (database reference)',kcal:Math.max(0,kcal),p:Math.max(0,Number(n.proteins_100g)||0),c:Math.max(0,Number(n.carbohydrates_100g)||0),f:Math.max(0,Number(n.fat_100g)||0),meal:nutritionSelectedMeal,external:true,code:p.code,source:'Open Food Facts'};return f;});tfRenderRows();if(status)status.textContent=tfRemoteFoods.length?'Also found '+tfRemoteFoods.length+' packaged products':'No packaged matches';}catch(e){if(seq===tfSearchSeq&&status)status.textContent='Offline product search unavailable';}}
+const _oldRender=window.renderNutritionFoodResults;
+window.renderNutritionFoodResults=function(){tfEnsureTools();tfRenderRows();const q=(document.getElementById('nutrition-food-search')?.value||'').trim();clearTimeout(tfSearchTimer);if(q.length>=3){tfSearchTimer=setTimeout(()=>tfSearchOpenFoodFacts(q),450);}else{tfRemoteFoods=[];}};
+const _oldAdd=window.addNutritionFood;
+window.addNutritionFood=function(id,quantity){let f=nutritionFoods.find(x=>x.id===id)||tfRemoteFoods.find(x=>x.id===id);if(!f&&String(id).startsWith('off-')){nutritionToast('Search for that packaged food again while online.');return;}if(!f){if(typeof _oldAdd==='function')return _oldAdd(id);return;}const multiplier=Math.max(.25,Math.min(20,Number(quantity)||1));const item={...f,id:f.id+'-'+Date.now(),baseFoodId:f.id,serving:(f.serving||'1 serving')+' × '+multiplier,quantity:multiplier,kcal:(+f.kcal||0)*multiplier,p:(+f.p||0)*multiplier,c:(+f.c||0)*multiplier,f:(+f.f||0)*multiplier,meal:nutritionSelectedMeal,loggedAt:Date.now()};nutritionDay().push(item);saveNutritionData();renderNutritionAll();toggleNutritionAddPanel(false);const inp=document.getElementById('nutrition-food-search');if(inp)inp.value='';tfRemoteFoods=[];nutritionToast(f.name+' added to '+nutritionSelectedMeal.toLowerCase()+'.');};
+// Add a one-tap recent-food strip to make repeat logging faster.
+function tfRecent(){const panel=document.getElementById('nutrition-add-panel');if(!panel||document.getElementById('tf-np-recent'))return;const box=document.createElement('div');box.id='tf-np-recent';box.className='nutrition-library-note';box.innerHTML='<strong>Recently logged</strong><div id="tf-np-recent-items" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"></div>';document.getElementById('tf-np-tools')?.insertAdjacentElement('afterend',box);}
+function tfRenderRecent(){tfRecent();const host=document.getElementById('tf-np-recent-items');if(!host)return;const seen=new Set(),items=[];Object.keys(nutritionData.days||{}).sort().reverse().some(k=>{for(const x of (nutritionData.days[k]||[]).slice().reverse()){const id=x.baseFoodId||x.id;if(!seen.has(id)){seen.add(id);items.push(x);}if(items.length>=6)return true;}return false;});host.innerHTML=items.length?items.map(x=>`<button type="button" class="tf-np-chip" onclick="nutritionQuickRecent('${tfEsc(x.baseFoodId||x.id)}')">${x.emoji||'🍽️'} ${tfEsc(x.name)}</button>`).join(''):'<small>No recent foods yet — logged items will appear here.</small>';}
+window.nutritionQuickRecent=function(id){const f=nutritionFoods.find(x=>x.id===id)||tfRemoteFoods.find(x=>x.id===id);if(!f){nutritionToast('This recent item is not in the built-in list. Search it again.');return;}nutritionDay().push({...f,id:f.id+'-'+Date.now(),baseFoodId:f.id,meal:nutritionSelectedMeal,loggedAt:Date.now()});saveNutritionData();renderNutritionAll();toggleNutritionAddPanel(false);nutritionToast(f.name+' added.');};
+const _open=window.toggleNutritionAddPanel;window.toggleNutritionAddPanel=function(force){if(typeof _open==='function')_open(force);tfEnsureTools();tfRenderRecent();};
+// Add food-library count so the larger database is visible to the user.
+const _lib=window.renderNutritionLibrary;window.renderNutritionLibrary=function(){if(typeof _lib==='function')_lib();const heading=document.querySelector('#nutrition-view-foods .nutrition-page-heading');if(heading&&!document.getElementById('tf-np-library-count')){const p=document.createElement('p');p.id='tf-np-library-count';p.className='nutrition-library-note';p.textContent=nutritionFoods.length+' built-in foods and drinks, plus online packaged-food search.';heading.appendChild(p);}else if(document.getElementById('tf-np-library-count'))document.getElementById('tf-np-library-count').textContent=nutritionFoods.length+' built-in foods and drinks, plus online packaged-food search.';};
+})();
+</script>
+
+
+<!-- Tech Fitness: voice logging, meal copying, planner and photo-assisted capture -->
+<style id="tf-nutrition-tools-style">
+.tf-extra-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.tf-extra-actions button,.tf-planner button,.tf-voice button{border:1px solid #39483b;background:#1c281e;color:#eaf1e6;border-radius:12px;padding:11px 10px;font-size:12px;font-weight:800}.tf-extra-actions button.primary,.tf-planner button.primary,.tf-voice button.primary{background:#c8ff00;color:#10140d;border-color:#c8ff00}.tf-feature-panel{background:#141d16;border:1px solid #354337;border-radius:16px;padding:14px;margin:12px 0;color:#eef4eb}.tf-feature-panel h3{font-size:16px;font-weight:900;margin:0 0 6px}.tf-feature-panel p,.tf-feature-panel small{color:#b7c2b4;font-size:11px;line-height:1.5}.tf-feature-panel input,.tf-feature-panel select,.tf-feature-panel textarea{width:100%;background:#0e150f;color:#f4f7f1;border:1px solid #3a4b3d;border-radius:10px;padding:10px;margin:5px 0}.tf-plan-day{border:1px solid #354337;border-radius:13px;padding:12px;margin:8px 0}.tf-plan-day h4{font-size:13px;font-weight:900;margin:0 0 7px}.tf-plan-entry{font-size:11px;color:#d6e0d2;padding:5px 0;border-bottom:1px solid #2b382d}.tf-photo-preview{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin:10px auto}.tf-voice-status{font-size:12px;color:#c8ff00;min-height:18px}
+</style>
+<script id="tf-nutrition-tools-v2">
+(function(){'use strict';
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dayKey(d){const x=new Date(d);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')}
+function ensurePlan(){nutritionData.mealPlan=nutritionData.mealPlan&&typeof nutritionData.mealPlan==='object'?nutritionData.mealPlan:{}}
+function inject(){const actions=document.querySelector('#nutrition-view-diary .nd-actions');if(actions&&!$('tf-extra-actions')){const box=document.createElement('div');box.id='tf-extra-actions';box.className='tf-extra-actions';box.innerHTML='<button type="button" onclick="tfOpenPhotoMeal()">📷 Meal photo</button><button type="button" onclick="tfStartVoice()">🎙 Voice log</button><button type="button" onclick="tfCopyPreviousDay()">↶ Copy previous day</button><button type="button" class="primary" onclick="tfOpenPlanner()">▦ Meal planner</button>';actions.insertAdjacentElement('afterend',box)}
+if(!$('tf-feature-root')){const root=document.createElement('div');root.id='tf-feature-root';root.innerHTML='<section id="tf-photo-panel" class="tf-feature-panel" hidden><h3>📷 Meal photo assistant</h3><p>Take or choose a clear photo. This version can preview your meal, but automatic AI food recognition needs a secure vision service connected to your app. It will not pretend to identify foods.</p><input id="tf-meal-photo" type="file" accept="image/*" capture="environment"><img id="tf-meal-photo-preview" class="tf-photo-preview" hidden alt="Meal photo preview"><textarea id="tf-photo-notes" rows="2" placeholder="Describe what is on the plate and approximate portions…"></textarea><button class="primary" type="button" onclick="tfUsePhotoNotes()">Use my description to search foods</button><button type="button" onclick="tfCloseFeaturePanels()">Close</button></section><section id="tf-voice-panel" class="tf-feature-panel tf-voice" hidden><h3>🎙 Voice food logging</h3><p>Say something like “add two eggs and one banana to breakfast”. Review the matched foods before they are added.</p><div id="tf-voice-status" class="tf-voice-status">Ready when you are.</div><button class="primary" type="button" onclick="tfListenNow()">Start listening</button><div id="tf-voice-matches"></div><button type="button" onclick="tfCloseFeaturePanels()">Close</button></section><section id="tf-planner-panel" class="tf-feature-panel tf-planner" hidden><h3>▦ Weekly meal planner</h3><p>Plan meals ahead, save them on this device, and add a planned meal to your diary when you eat it.</p><label>Plan date<input id="tf-plan-date" type="date"></label><label>Meal<select id="tf-plan-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><label>Food<select id="tf-plan-food"></select></label><label>Servings<input id="tf-plan-qty" type="number" min="0.25" max="20" step="0.25" value="1"></label><button class="primary" type="button" onclick="tfSavePlannedFood()">Save to plan</button><div id="tf-plan-list"></div><button type="button" onclick="tfCloseFeaturePanels()">Close planner</button></section>';const main=document.querySelector('#nutrition-view-diary');main?.appendChild(root)}
+}
+window.tfCloseFeaturePanels=function(){['tf-photo-panel','tf-voice-panel','tf-planner-panel'].forEach(id=>{if($(id))$(id).hidden=true})};
+window.tfOpenPhotoMeal=function(){inject();tfCloseFeaturePanels();$('tf-photo-panel').hidden=false;$('tf-meal-photo')?.click()};
+window.tfOpenPlanner=function(){inject();tfCloseFeaturePanels();$('tf-planner-panel').hidden=false;ensurePlan();const date=$('tf-plan-date');if(date&&!date.value)date.value=dayKey(nutritionSelectedDate||new Date());const food=$('tf-plan-food');if(food&&!food.options.length)food.innerHTML=nutritionFoods.map(f=>`<option value="${esc(f.id)}">${esc(f.emoji||'🍽️')} ${esc(f.name)} · ${esc(f.serving)}</option>`).join('');tfRenderPlan();};
+window.tfSavePlannedFood=function(){ensurePlan();const date=$('tf-plan-date').value||dayKey(new Date()),meal=$('tf-plan-meal').value,id=$('tf-plan-food').value,f=nutritionFoods.find(x=>x.id===id),qty=Math.max(.25,Math.min(20,Number($('tf-plan-qty').value)||1));if(!f)return;nutritionData.mealPlan[date]=Array.isArray(nutritionData.mealPlan[date])?nutritionData.mealPlan[date]:[];nutritionData.mealPlan[date].push({...f,meal,quantity:qty,serving:(f.serving||'serving')+' × '+qty});saveNutritionData();tfRenderPlan();nutritionToast('Added to your meal plan.');};
+function tfRenderPlan(){ensurePlan();const host=$('tf-plan-list');if(!host)return;const dates=Object.keys(nutritionData.mealPlan).sort();host.innerHTML=dates.length?dates.map(date=>`<div class="tf-plan-day"><h4>${esc(new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))}</h4>${nutritionData.mealPlan[date].map((x,i)=>`<div class="tf-plan-entry">${esc(x.meal)} · ${esc(x.emoji||'🍽️')} ${esc(x.name)} (${esc(x.serving||'1 serving')}) <button type="button" onclick="tfLogPlanned('${date}',${i})">Add to diary</button> <button type="button" onclick="tfDeletePlanned('${date}',${i})">×</button></div>`).join('')}</div>`).join(''):'<p>No meals planned yet. Add your first meal above.</p>';}
+window.tfLogPlanned=function(date,i){const x=nutritionData.mealPlan?.[date]?.[i];if(!x)return;const target=nutritionDateKey(nutritionSelectedDate||new Date());nutritionData.days[target]=Array.isArray(nutritionData.days[target])?nutritionData.days[target]:[];nutritionData.days[target].push({...x,id:(x.id||'planned')+'-'+Date.now(),loggedAt:Date.now()});saveNutritionData();renderNutritionAll();nutritionToast(x.name+' added to your diary.');};window.tfDeletePlanned=function(date,i){nutritionData.mealPlan[date].splice(i,1);if(!nutritionData.mealPlan[date].length)delete nutritionData.mealPlan[date];saveNutritionData();tfRenderPlan();};
+window.tfCopyPreviousDay=function(){const current=new Date(nutritionSelectedDate||new Date()),previous=new Date(current);previous.setDate(previous.getDate()-1);const from=nutritionData.days[dayKey(previous)]||[];if(!from.length){nutritionToast('No foods were logged on the previous day.');return}const to=nutritionData.days[dayKey(current)]=Array.isArray(nutritionData.days[dayKey(current)])?nutritionData.days[dayKey(current)]:[];from.forEach(x=>to.push({...x,id:(x.id||'copied')+'-copy-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),loggedAt:Date.now()}));saveNutritionData();renderNutritionAll();nutritionToast('Copied '+from.length+' food entries from the previous day.');};
+window.tfStartVoice=function(){inject();tfCloseFeaturePanels();$('tf-voice-panel').hidden=false;};window.tfListenNow=function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('tf-voice-status').textContent='Voice recognition is not supported in this browser. Try Chrome, allow microphone access, and use HTTPS.';return}const rec=new SR();rec.lang='en-ZA';rec.interimResults=false;rec.maxAlternatives=1;$('tf-voice-status').textContent='Listening…';rec.onresult=e=>{const said=e.results[0][0].transcript;$('tf-voice-status').textContent='Heard: “'+said+'”';tfMatchVoice(said)};rec.onerror=e=>$('tf-voice-status').textContent='Microphone error: '+e.error+'. Check browser permissions.';rec.onend=()=>{};rec.start();};
+function tfMatchVoice(text){const lower=text.toLowerCase(),matches=[];nutritionFoods.forEach(f=>{const name=f.name.toLowerCase();if(lower.includes(name))matches.push(f)});const host=$('tf-voice-matches');if(!matches.length){host.innerHTML='<p>No exact food names matched. Try saying the food name exactly as it appears in the library, or search it manually.</p>';return}host.innerHTML='<p>Review these matches before logging:</p>'+matches.slice(0,8).map(f=>`<div class="tf-plan-entry">${esc(f.emoji)} ${esc(f.name)} <button type="button" onclick="tfAddVoiceFood('${esc(f.id)}')">Add to ${esc(nutritionSelectedMeal)}</button></div>`).join('');}
+window.tfAddVoiceFood=function(id){const f=nutritionFoods.find(x=>x.id===id);if(!f)return;nutritionDay().push({...f,id:f.id+'-voice-'+Date.now(),meal:nutritionSelectedMeal,loggedAt:Date.now(),source:'voice log'});saveNutritionData();renderNutritionAll();nutritionToast(f.name+' added from voice log.');};
+window.tfUsePhotoNotes=function(){const notes=$('tf-photo-notes').value.trim();if(!notes){nutritionToast('Describe the food in the photo first.');return}const input=$('nutrition-food-search');input.value=notes.split(/[,.]/)[0];showNutritionView('diary');toggleNutritionAddPanel(true);renderNutritionFoodResults();nutritionToast('Search results prepared from your description. Confirm the correct foods and portions.');};
+const photo=$('tf-meal-photo');if(photo)photo.addEventListener('change',()=>{const f=photo.files&&photo.files[0];if(!f)return;const url=URL.createObjectURL(f);$('tf-meal-photo-preview').src=url;$('tf-meal-photo-preview').hidden=false});
+const originalShow=window.showNutritionView;window.showNutritionView=function(name){if(typeof originalShow==='function')originalShow(name);if(name==='diary')setTimeout(inject,0)};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
 })();
 </script>
 
