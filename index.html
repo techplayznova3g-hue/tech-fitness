@@ -2223,26 +2223,45 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 
         // ==================== 6. NAVIGATION & UI HELPERS ====================
         function switchTab(tabName) {
-            if (tabName === 'nutrition') { openNutritionApp(); return; }
-            ['workouts', 'timer', 'progress', 'nutrition', 'explore'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
+            const allowedTabs = ['workouts', 'timer', 'progress', 'explore'];
+            if (tabName === 'nutrition') { if (typeof openNutritionApp === 'function') openNutritionApp(); return; }
+            if (!allowedTabs.includes(tabName)) { console.warn('Unknown Tech Fitness tab:', tabName); return; }
+
+            // Hide every main screen first. Guard optional navigation elements so one
+            // missing icon can never prevent the requested screen from opening.
+            ['workouts', 'timer', 'progress', 'explore'].forEach(t => {
+                const panel = document.getElementById(`tab-${t}`);
+                if (panel) panel.classList.add('hidden');
                 const btn = document.getElementById(`nav-${t}`);
-                btn.classList.remove('text-cyan-400');
-                btn.classList.add('text-slate-400');
-                btn.querySelector('.nav-icon-bg').classList.remove('bg-cyan-500/15');
-                btn.querySelector('.nav-icon-bg').classList.add('bg-transparent');
+                if (btn) {
+                    btn.classList.remove('text-cyan-400');
+                    btn.classList.add('text-slate-400');
+                    const icon = btn.querySelector('.nav-icon-bg');
+                    if (icon) { icon.classList.remove('bg-cyan-500/15'); icon.classList.add('bg-transparent'); }
+                    btn.setAttribute('aria-current', 'false');
+                }
             });
 
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const panel = document.getElementById(`tab-${tabName}`);
+            if (!panel) { console.error('Missing tab panel:', tabName); return; }
+            panel.classList.remove('hidden');
             const activeBtn = document.getElementById(`nav-${tabName}`);
-            activeBtn.classList.remove('text-slate-400');
-            activeBtn.classList.add('text-cyan-400');
-            activeBtn.querySelector('.nav-icon-bg').classList.remove('bg-transparent');
-            activeBtn.querySelector('.nav-icon-bg').classList.add('bg-cyan-500/15');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-cyan-400');
+                const icon = activeBtn.querySelector('.nav-icon-bg');
+                if (icon) { icon.classList.remove('bg-transparent'); icon.classList.add('bg-cyan-500/15'); }
+                activeBtn.setAttribute('aria-current', 'page');
+            }
 
-            if (tabName === 'progress') renderProgress();
-            if (tabName === 'nutrition') renderNutritionPlan();
-            if (tabName === 'explore') initExploreTab();
+            try {
+                if (tabName === 'progress' && typeof renderProgress === 'function') renderProgress();
+                if (tabName === 'explore' && typeof initExploreTab === 'function') initExploreTab();
+                if (tabName === 'timer' && typeof updateTimerDisplay === 'function') updateTimerDisplay();
+            } catch (error) {
+                console.error(`Could not fully initialize ${tabName} screen:`, error);
+                if (typeof showToast === 'function') showToast('This screen opened, but some details could not load.');
+            }
         }
 // ==================== WORKOUT LIST, MODALS & COMPLETION (restored) ====================
         function renderWorkouts() {
@@ -2388,48 +2407,54 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
         }
 
         function startTimer() {
-            if (timerRemaining <= 0) {
-                timerRemaining = timerPreset;
-            }
+            if (isTimerRunning) return;
+            if (timerRemaining <= 0) timerRemaining = timerPreset;
             isTimerRunning = true;
             timerEndAt = Date.now() + timerRemaining * 1000;
-            document.getElementById('timer-toggle-text').textContent = 'Pause';
-            document.getElementById('timer-play-icon').innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-            document.getElementById('timer-status-badge').textContent = 'ACTIVE';
-            document.getElementById('timer-status-badge').className = 'text-[11px] font-bold uppercase tracking-widest text-emerald-400 animate-pulse mb-1';
-
+            const toggleText = document.getElementById('timer-toggle-text');
+            const playIcon = document.getElementById('timer-play-icon');
+            const status = document.getElementById('timer-status-badge');
+            if (toggleText) toggleText.textContent = 'Pause';
+            if (playIcon) playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+            if (status) { status.textContent = 'ACTIVE'; status.className = 'text-[11px] font-bold uppercase tracking-widest text-emerald-400 animate-pulse mb-1'; }
+            clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
                 updateTimerDisplay();
-
                 if (timerRemaining <= 0) {
-                    pauseTimer();
-                    document.getElementById('timer-status-badge').textContent = 'COMPLETE';
+                    clearInterval(timerInterval); timerInterval = null; isTimerRunning = false;
+                    if (toggleText) toggleText.textContent = 'Start';
+                    if (playIcon) playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                    if (status) { status.textContent = 'COMPLETE'; status.className = 'text-[11px] font-bold uppercase tracking-widest text-emerald-400 mb-1'; }
                     playCompletionBeep();
-                    showToast('⏱️ Interval Complete!');
+                    if (typeof showToast === 'function') showToast('⏱️ Interval Complete!');
                 }
-            }, 1000);
+            }, 200);
         }
 
         function pauseTimer() {
             isTimerRunning = false;
-            clearInterval(timerInterval);
-            document.getElementById('timer-toggle-text').textContent = 'Start';
-            document.getElementById('timer-play-icon').innerHTML = '<path d="M8 5v14l11-7z"/>';
-            if (timerRemaining > 0) {
-                document.getElementById('timer-status-badge').textContent = 'PAUSED';
-                document.getElementById('timer-status-badge').className = 'text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-1';
-            }
+            clearInterval(timerInterval); timerInterval = null;
+            const toggleText = document.getElementById('timer-toggle-text');
+            const playIcon = document.getElementById('timer-play-icon');
+            const status = document.getElementById('timer-status-badge');
+            if (toggleText) toggleText.textContent = 'Start';
+            if (playIcon) playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            if (status && timerRemaining > 0) { status.textContent = 'PAUSED'; status.className = 'text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-1'; }
         }
 
         function resetTimer() {
             pauseTimer();
             timerRemaining = timerPreset;
-            document.getElementById('timer-status-badge').textContent = 'READY';
-            document.getElementById('timer-status-badge').className = 'text-[11px] font-bold uppercase tracking-widest text-cyan-400 mb-1';
+            const status = document.getElementById('timer-status-badge');
+            if (status) { status.textContent = 'READY'; status.className = 'text-[11px] font-bold uppercase tracking-widest text-cyan-400 mb-1'; }
             updateTimerDisplay();
         }
 
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { updateTimerDisplay(); } catch (e) { console.warn('Timer display initialization skipped:', e); }
+        });
         // Crisp Web Audio API triple-chime (works cleanly alongside HTML5 Audio music)
         function playCompletionBeep() {
             try {
@@ -4142,7 +4167,9 @@ loadNutritionData();
   const TIMER_KEY = 'tech_fitness_timer_seconds';
   window.formatTimerLabel = function (s) { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return s < 60 ? s + 's' : m + 'm' + (r ? ' ' + r + 's' : ''); };
   window.setCustomTimer = function () {
-    const m = Math.floor(Number($('timer-custom-min').value) || 0), s = Math.floor(Number($('timer-custom-sec').value) || 0);
+    const minEl = $('timer-custom-min'), secEl = $('timer-custom-sec');
+    if (!minEl || !secEl) { showToast('Custom timer inputs are unavailable.'); return; }
+    const m = Math.floor(Number(minEl.value) || 0), s = Math.floor(Number(secEl.value) || 0);
     const total = m * 60 + s;
     if (m < 0 || s < 0 || s > 59 || total < 1 || total > 7200) { showToast('Enter a time from 0:01 to 120:00 (seconds up to 59).'); return; }
     setTimerPreset(total);
