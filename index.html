@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.02.1">
-    <meta name="app-update-note" content="New: a calories-left ring in your food diary, plus set logging with XP and ranks, Monday to Friday plans and form checks.">
+    <meta name="app-version" content="2026.12.04.1">
+    <meta name="app-update-note" content="New: refreshed premium dark interface with electric-lime accents, cleaner cards and refined navigation.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -113,6 +113,60 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
   .tfs-word span,.tfs-tag{opacity:1;transform:none}.tfs-bar{opacity:1}.tfs-bar i{transform:scaleX(1)}
 }
 </style>
+
+<!-- Tech Fitness premium visual refresh: dark graphite, electric lime, refined cards -->
+<style id="tf-premium-visual-refresh">
+:root{--tf-bg:#090b09;--tf-panel:#141814;--tf-panel-2:#1a201a;--tf-border:#293329;--tf-text:#f4f7ef;--tf-muted:#9aa596;--tf-lime:#c8ff00;--tf-lime-soft:rgba(200,255,0,.11)}
+html{background:var(--tf-bg)!important;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(200,255,0,.075),transparent 42%),var(--tf-bg)!important;color:var(--tf-text)!important}
+header.sticky{background:rgba(9,11,9,.88)!important;border-bottom:1px solid rgba(200,255,0,.12)!important;backdrop-filter:blur(18px)!important;padding-top:14px!important;padding-bottom:14px!important}
+header .max-w-md{max-width:560px!important}
+header .w-9.h-9{border-radius:14px!important;background:var(--tf-lime)!important;box-shadow:0 0 24px rgba(200,255,0,.18)!important}
+header h1{letter-spacing:.13em!important;font-size:14px!important}
+main{max-width:560px!important;padding-left:18px!important;padding-right:18px!important;padding-top:22px!important}
+main>section{animation:tfFadeUp .35s ease both}
+@keyframes tfFadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+main .rounded-2xl,main .rounded-3xl{border-radius:23px!important}
+main .bg-slate-900,main .bg-slate-900\/90,main .bg-slate-900\/80{background:linear-gradient(145deg,#171e17,#111611)!important}
+main .border,main [class*=border-slate]{border-color:var(--tf-border)!important}
+main .shadow-xl,main .shadow-lg{box-shadow:0 12px 34px rgba(0,0,0,.2)!important}
+main h2{letter-spacing:-.035em!important}
+main h3,main h4{letter-spacing:-.02em!important}
+main p{line-height:1.55}
+main .text-xs.uppercase{letter-spacing:.14em!important;font-weight:800!important}
+main button{border-radius:14px;min-height:40px;font-weight:700;transition:transform .16s ease,border-color .16s ease,filter .16s ease}
+main button:active{transform:scale(.975)}
+main button[class*=bg-emerald],main button[class*=bg-cyan],main button[class*=bg-gradient]{background:var(--tf-lime)!important;color:#10140b!important;border:1px solid var(--tf-lime)!important}
+main button[class*=bg-slate-800],main button[class*=bg-slate-700]{background:#202820!important;border:1px solid #354235!important;color:var(--tf-text)!important}
+main input:not([type=range]),main textarea,main select{background:#101610!important;border:1px solid #344034!important;border-radius:13px!important;color:var(--tf-text)!important;min-height:43px}
+main input:focus,main textarea:focus,main select:focus{border-color:var(--tf-lime)!important;box-shadow:0 0 0 3px rgba(200,255,0,.1)!important;outline:0!important}
+main .bg-cyan-500\/10,main .bg-cyan-500\/15,main .bg-emerald-500\/10,main .bg-emerald-500\/15{background:var(--tf-lime-soft)!important}
+main .text-cyan-400,main .text-cyan-300,main .text-emerald-400,main .text-emerald-300{color:var(--tf-lime)!important}
+main .border-cyan-500\/30,main .border-emerald-500\/20{border-color:rgba(200,255,0,.25)!important}
+/* Make the first workout summary feel like a premium home dashboard hero. */
+#tab-workouts>div:first-child{background:radial-gradient(circle at 100% 0%,rgba(200,255,0,.12),transparent 38%),linear-gradient(145deg,#1b241a,#111611)!important;border:1px solid #354331!important;box-shadow:0 18px 42px rgba(0,0,0,.26)!important;min-height:170px}
+#tab-workouts>div:first-child h2{font-size:clamp(24px,6vw,31px)!important;line-height:1.12!important}
+#tab-workouts>div:first-child .absolute{opacity:.55}
+/* Consistent elevated cards and quieter separators */
+main section>div[class*=rounded-2xl],main section>div[class*=rounded-3xl]{box-shadow:0 8px 26px rgba(0,0,0,.16)!important}
+main .divide-y>*{border-color:#283128!important}
+/* Floating pill navigation with clear active state */
+nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px + env(safe-area-inset-bottom,0px))!important;background:rgba(20,25,20,.94)!important;border:1px solid #354135!important;box-shadow:0 12px 36px rgba(0,0,0,.48)!important;backdrop-filter:blur(20px)!important}
+.nav-icon-bg{width:44px!important;height:44px!important;transition:background .18s ease,transform .18s ease!important}
+.nav-btn[class~="text-cyan-400"] .nav-icon-bg{box-shadow:0 0 22px rgba(200,255,0,.2)!important}
+#mini-music-player{bottom:92px!important}
+/* Nutrition screens retain their own tab bar, but match the same design language. */
+#nutrition-app,#nutrition-shell,.nutrition-app{color:var(--tf-text)}
+#nutrition-view-diary .nd-actions button,#nutrition-view-foods button,#nutrition-view-insights button,#nutrition-view-plan button{border-radius:13px!important}
+#nutrition-view-diary .nutrition-card,#nutrition-view-foods .nutrition-card,#nutrition-view-insights .nutrition-card{background:#151c15!important;border-color:#2d392d!important;border-radius:20px!important}
+/* Charts, maps, overlays and modal surfaces */
+.leaflet-container{border:1px solid #354135!important;border-radius:22px!important}
+#music-drawer-modal>div,#add-exercise-modal>div{background:#151c15!important;border:1px solid #354135!important;border-radius:24px!important}
+::selection{background:var(--tf-lime);color:#10140b}
+@media(min-width:700px){main{max-width:640px!important;padding-left:24px!important;padding-right:24px!important}header .max-w-md{max-width:640px!important}}
+@media(prefers-reduced-motion:reduce){main>section{animation:none!important}}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 font-sans antialiased">
     <!-- Animated splash (plays while the app loads) -->
