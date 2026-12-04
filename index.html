@@ -764,8 +764,8 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                       <button type="button" class="community-action" onclick="tfMapZoom(-1)" aria-label="Zoom out">− Zoom out</button>
                       <button type="button" class="community-action" onclick="tfMapFitRoute()">Fit planned route</button>
                       <button type="button" class="community-action" onclick="tfMapZoomToStreet()">Street-level zoom</button>
-                      <button type="button" class="community-action" onclick="tfMapMaxZoom()">Extreme zoom (28×)</button>
-                      <span class="text-xs text-slate-400">Pinch with two fingers, double-click, or use the mouse wheel. Zoom goes up to level 28; 28× magnification is available; actual image sharpness depends on the satellite/street tile coverage.</span>
+                      <button type="button" class="community-action" onclick="tfMapMaxZoom()">MAX ZOOM (30)</button>
+                      <span class="text-xs text-slate-400">Pinch with two fingers, double-click, or use the mouse wheel. Maximum Leaflet zoom is level 30; image sharpness still depends on the tile provider's native resolution; actual image sharpness depends on the satellite/street tile coverage.</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2"><button onclick="undoRoutePoint()" class="rounded-xl border border-slate-700 py-3 text-sm font-semibold">Undo last point</button><button onclick="clearPlannedRoute()" class="rounded-xl border border-slate-700 py-3 text-sm font-semibold">Clear route</button></div>
                     <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">Planned distance</p><p id="planned-distance" class="text-xl font-bold">0.00 km</p></div><div class="rounded-xl bg-slate-800 p-3"><p class="text-xs text-slate-400">GPS accuracy</p><p id="gps-accuracy" class="text-xl font-bold">Waiting</p></div></div>
@@ -2205,8 +2205,8 @@ create policy "Users delete own comments" on public.community_comments for delet
         let exploreMap = null, plannedRouteLine = null, liveRouteLine = null, plannedRoutePoints = [], plannedRouteMarkers = null;
         let runWatchId = null, runStartedAt = null, runElapsedTimer = null, lastGpsPoint = null, runDistanceMetres = 0;
         let runPath = [];
-        window.tfMapZoom = function(delta) { if (exploreMap) exploreMap.setZoom(Math.max(exploreMap.getMinZoom(), Math.min(28, exploreMap.getZoom()+delta)), {animate:true}); };
-        window.tfMapMaxZoom = function() { if (exploreMap) exploreMap.setView(exploreMap.getCenter(), 28, {animate:true}); };
+        window.tfMapZoom = function(delta) { if (exploreMap) exploreMap.setZoom(Math.max(exploreMap.getMinZoom(), Math.min(30, exploreMap.getZoom()+delta)), {animate:true}); };
+        window.tfMapMaxZoom = function() { if (exploreMap) exploreMap.setView(exploreMap.getCenter(), 30, {animate:true}); };
         window.tfMapZoomToStreet = function() { if (exploreMap) exploreMap.setView(exploreMap.getCenter(), 23, {animate:true}); };
         window.tfMapFitRoute = function() { if (!exploreMap) return; if (plannedRoutePoints.length >= 2) exploreMap.fitBounds(L.latLngBounds(plannedRoutePoints), {padding:[36,36], maxZoom:24}); else if (plannedRoutePoints.length === 1) exploreMap.setView(plannedRoutePoints[0], 24); else exploreMap.setZoom(18); };
 
@@ -2214,16 +2214,16 @@ create policy "Users delete own comments" on public.community_comments for delet
             document.querySelectorAll('.equipment-choice').forEach(box => { box.checked = (appState.equipmentInventory || []).includes(box.value); });
             const custom = document.getElementById('equipment-custom'); if (custom) custom.value = appState.equipmentCustom || '';
             if (window.L && !exploreMap) {
-                exploreMap = L.map('run-map', {scrollWheelZoom:true, doubleClickZoom:true, touchZoom:true, keyboard:true, boxZoom:true, maxZoom:28, zoomSnap:0.25, zoomDelta:0.25, wheelPxPerZoomLevel:55}).setView([-29.8587, 31.0218], 13);
+                exploreMap = L.map('run-map', {scrollWheelZoom:true, doubleClickZoom:true, touchZoom:true, keyboard:true, boxZoom:true, maxZoom:30, zoomSnap:0.25, zoomDelta:0.25, wheelPxPerZoomLevel:55}).setView([-29.8587, 31.0218], 13);
                 // Two basemaps: aerial imagery for visible ground features, and street map.
                 const CARTO_BASEMAP_KEY = 'cb1_5dwm_1_4841de01ab2735b02832e461';
                 const streetMap = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`, {
-                    maxNativeZoom: 20, maxZoom: 28, keepBuffer: 10,
+                    maxNativeZoom: 20, maxZoom: 30, keepBuffer: 12,
                     updateWhenZooming: false, subdomains: 'abcd',
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution/">CARTO</a>'
                 });
                 const satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    maxNativeZoom: 19, maxZoom: 28, keepBuffer: 10,
+                    maxNativeZoom: 19, maxZoom: 30, keepBuffer: 12,
                     updateWhenZooming: false,
                     attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
                 });
@@ -2855,13 +2855,31 @@ function nutritionIsMinor(){const age=Number((typeof appState!=='undefined' && a
 function openNutritionApp(){
   const app=document.getElementById('nutrition-app');
   if(!app){console.error('Nutrition workspace element was not found.');return;}
-  loadNutritionData();
+  // Reveal the Nutrition workspace FIRST. Data loading must never prevent the screen opening.
   app.classList.add('open');
-  app.style.display='block';
+  app.style.setProperty('display','block','important');
+  app.style.setProperty('visibility','visible','important');
+  app.style.setProperty('opacity','1','important');
+  app.style.setProperty('z-index','2147483000','important');
   app.setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
-  try { nutritionSelectedDate=new Date(); renderNutritionAll(); showNutritionView('diary'); }
-  catch(error) { console.error('Nutrition workspace initialization failed:',error); nutritionToast('Nutrition opened, but one panel needs another try. Your saved food log has not been deleted.'); }
+  try {
+    if(typeof loadNutritionData==='function') loadNutritionData();
+  } catch(error) {
+    console.error('Nutrition data could not be loaded; opening with the available local state:',error);
+    nutritionToast('Nutrition opened. Some saved data could not be loaded, but the workspace is still available.');
+  }
+  try {
+    if(typeof nutritionSelectedDate==='undefined'||!nutritionSelectedDate) nutritionSelectedDate=new Date();
+    if(typeof renderNutritionAll==='function') renderNutritionAll();
+    if(typeof showNutritionView==='function') showNutritionView('diary');
+  } catch(error) {
+    console.error('Nutrition workspace initialization failed:',error);
+    const diary=document.getElementById('nutrition-view-diary');
+    if(diary) diary.classList.remove('hidden');
+    nutritionToast('Nutrition is open, but one panel could not load. You can still use the other sections.');
+  }
+  return true;
 }
 
 function closeNutritionApp(){const app=document.getElementById('nutrition-app');if(!app)return;if(typeof closeNutritionScan==='function')closeNutritionScan();app.classList.remove('open');app.style.cssText='';app.setAttribute('aria-hidden','true');document.body.style.overflow='';}
@@ -6308,7 +6326,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #main-app-shell nav{background:rgba(8,10,12,.97);border-color:rgba(255,255,255,.09);padding-bottom:env(safe-area-inset-bottom)}
 #main-app-shell nav>div{max-width:900px}
 #main-app-shell .bg-slate-900\/90,#main-app-shell .bg-slate-900{border-color:rgba(255,255,255,.075)}
-#nutrition-app{z-index:100!important}
+#nutrition-app{z-index:2147483000!important;position:fixed!important;inset:0!important;max-height:100dvh!important;overflow:auto!important}
 @keyframes dashboardEnter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:760px){#main-app-shell main>section{padding:0 12px 40px}.dashboard-page-heading{padding:28px 0 30px}#main-app-shell nav{left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 32px));bottom:14px;border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:0 15px 55px rgba(0,0,0,.5);overflow:hidden}}
 </style>
