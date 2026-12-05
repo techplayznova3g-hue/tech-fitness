@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.04.3">
-    <meta name="app-update-note" content="New: reference-inspired mobile dashboard, workout tiles, food diary and analytics styling.">
+    <meta name="app-version" content="2026.12.05.1">
+    <meta name="app-update-note" content="Restored: Nutrition workspace launcher and dedicated diary, foods, insights and meal planner screens.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -431,6 +431,93 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
+
+<style id="tf-mobile-nav-scroll-fix">
+/* Keep every dashboard destination reachable on narrow screens. */
+#main-app-shell > nav.fixed{
+  left:0!important; right:0!important; width:100%!important; max-width:none!important;
+  overflow:hidden!important; padding-left:0!important; padding-right:0!important;
+}
+#main-app-shell > nav.fixed > div{
+  display:flex!important; flex-wrap:nowrap!important; justify-content:flex-start!important;
+  width:100%!important; max-width:100%!important; height:76px!important;
+  overflow-x:auto!important; overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
+  scrollbar-width:none; scroll-snap-type:x proximity;
+}
+#main-app-shell > nav.fixed > div::-webkit-scrollbar{display:none!important}
+#main-app-shell > nav.fixed .nav-btn{
+  flex:0 0 76px!important; width:76px!important; min-width:76px!important;
+  max-width:76px!important; margin:3px 1px!important; padding-left:2px!important; padding-right:2px!important;
+  scroll-snap-align:center; white-space:nowrap;
+}
+#main-app-shell > nav.fixed .nav-btn span{font-size:10px!important}
+@media(min-width:760px){
+  #main-app-shell > nav.fixed{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(900px,calc(100% - 32px))!important;max-width:900px!important;border-radius:22px!important}
+  #main-app-shell > nav.fixed > div{justify-content:center!important}
+}
+</style>
+<script id="tf-nav-scroll-into-view-fix">
+(function(){
+  function revealNavButton(button){
+    const scroller=button&&button.parentElement;
+    if(!scroller)return;
+    const left=button.offsetLeft-(scroller.clientWidth-button.offsetWidth)/2;
+    scroller.scrollTo({left:Math.max(0,left),behavior:'smooth'});
+  }
+  document.addEventListener('click',function(event){
+    const button=event.target&&event.target.closest&&event.target.closest('#main-app-shell nav .nav-btn');
+    if(button)revealNavButton(button);
+  },true);
+  window.addEventListener('resize',function(){
+    const active=document.querySelector('#main-app-shell nav .nav-btn[aria-current="page"]');
+    if(active)revealNavButton(active);
+  });
+})();
+</script>
+
+
+<style id="tf-nav-all-six-visible-final">
+/* Final navigation layout: show all six destinations at once, no horizontal scrolling. */
+#main-app-shell > nav.fixed{
+  position:fixed!important; display:block!important; visibility:visible!important; opacity:1!important;
+  z-index:99999!important; left:8px!important; right:8px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important; max-width:none!important; transform:none!important;
+  height:76px!important; overflow:visible!important;
+  border:1px solid #3b3b40!important; border-radius:20px!important;
+  background:rgba(25,25,28,.98)!important;
+  padding:0!important; box-sizing:border-box!important;
+}
+#main-app-shell > nav.fixed > div{
+  display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-flow:column!important; width:100%!important; max-width:none!important;
+  height:100%!important; min-height:0!important; padding:4px 3px!important;
+  margin:0!important; gap:0!important; overflow:visible!important;
+}
+#main-app-shell > nav.fixed > div > .nav-btn{
+  display:flex!important; flex:initial!important; width:auto!important; min-width:0!important; max-width:none!important;
+  height:100%!important; margin:0!important; padding:4px 1px!important;
+  align-items:center!important; justify-content:center!important; gap:3px!important;
+  overflow:visible!important; white-space:normal!important;
+}
+#main-app-shell > nav.fixed .nav-icon-bg{
+  width:30px!important; height:29px!important; min-width:0!important; margin:0!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+}
+#main-app-shell > nav.fixed .nav-btn>span{
+  display:block!important; visibility:visible!important; opacity:1!important;
+  font-size:clamp(7px,2.1vw,10px)!important; line-height:1.1!important;
+  letter-spacing:-.02em!important; text-align:center!important;
+  overflow:visible!important; white-space:nowrap!important;
+}
+#main-app-shell > nav.fixed #nav-nutrition{
+  display:flex!important; visibility:visible!important; opacity:1!important;
+}
+@media(min-width:760px){
+  #main-app-shell > nav.fixed{left:50%!important;right:auto!important;width:min(680px,calc(100% - 32px))!important;transform:translateX(-50%)!important}
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 font-sans antialiased">
     <!-- Animated splash (plays while the app loads) -->
@@ -3068,38 +3155,43 @@ loadNutritionData();
   bind();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});
 })();
+// Explicitly expose the Nutrition workspace controls for the main app's launcher
+// and inline buttons. This avoids relying on implicit global-function behaviour.
+window.openNutritionApp = openNutritionApp;
+window.closeNutritionApp = closeNutritionApp;
+window.showNutritionView = showNutritionView;
+window.renderNutritionAll = renderNutritionAll;
+
 </script>
 <script id="nutrition-launcher-bridge">
-// Keep the Nutrition workspace callable from the page's navigation in every browser.
 (function () {
+  'use strict';
   function launchNutrition(event) {
-    const button = event && event.target && event.target.closest
-      ? event.target.closest('[data-open-nutrition="true"], #nav-nutrition')
-      : null;
+    const button = event.target && event.target.closest
+      ? event.target.closest('#nav-nutrition,[data-open-nutrition="true"]') : null;
     if (!button) return;
     event.preventDefault();
-    event.stopPropagation();
-    if (typeof window.openNutritionApp === 'function') {
-      window.openNutritionApp();
+    event.stopImmediatePropagation();
+    const app = document.getElementById('nutrition-app');
+    if (!app) {
+      console.error('Nutrition workspace markup is missing.');
       return;
     }
-    const panel = document.getElementById('nutrition-app');
-    if (panel) {
-      panel.classList.add('open');
-      panel.style.cssText += ';display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483000;position:fixed;inset:0;overflow:auto';
-      panel.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+    if (typeof window.openNutritionApp === 'function') {
+      window.openNutritionApp();
     } else {
-      console.error('Nutrition workspace markup is missing.');
-      alert('The Nutrition screen could not be found in this HTML file. Please use the newly downloaded file.');
+      // Safe visual fallback if another script failed before exporting the launcher.
+      app.classList.add('open');
+      app.style.setProperty('display', 'block', 'important');
+      app.style.setProperty('visibility', 'visible', 'important');
+      app.style.setProperty('opacity', '1', 'important');
+      app.style.setProperty('z-index', '2147483000', 'important');
+      app.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('nutrition-view-diary')?.classList.remove('hidden');
     }
   }
-  // Capture before the app's other navigation handlers can swallow the click.
   document.addEventListener('click', launchNutrition, true);
-  if (typeof openNutritionApp === 'function') window.openNutritionApp = openNutritionApp;
-  window.addEventListener('error', function (event) {
-    console.error('Tech Fitness page error:', event.message, event.filename, event.lineno);
-  });
 })();
 </script>
 
