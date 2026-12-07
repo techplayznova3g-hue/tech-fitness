@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.07.2">
-    <meta name="app-update-note" content="Update checker fixed: more reliable version detection and a force-refresh that clears old cached copies.">
+    <meta name="app-version" content="2026.12.07.3">
+    <meta name="app-update-note" content="Watch connect now explains exactly why the device list does not open (browser, Bluetooth off, in-app browser).">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -3764,8 +3764,13 @@ window.renderNutritionAll = renderNutritionAll;
     } else setWatchMsg('Connection lost. Tap “Connect watch” to reconnect.');
   }
   window.connectWatch = async function (showAll) {
-    if (!navigator.bluetooth) { setWatchMsg('This browser cannot connect to watches over Bluetooth. Use Chrome or Edge (Android or computer), or import an activity file below.'); return; }
-    if (!window.isSecureContext) { setWatchMsg('Bluetooth needs a secure page (HTTPS or localhost).'); return; }
+    const say = m => { setWatchMsg(m); try { showToast(m); } catch (_) {} };
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) { say('iPhones cannot connect to watches from a web page (Safari and every iPhone browser block it). Use an Android phone with Chrome, or type your numbers into the daily health log.'); return; }
+    if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(ua)) { say('You opened this inside another app (WhatsApp, Instagram or an in-app browser). Open the link in Chrome itself, then try again.'); return; }
+    if (!navigator.bluetooth) { say('This browser cannot connect to watches over Bluetooth. Open the app in Chrome or Edge on Android or a computer.'); return; }
+    if (!window.isSecureContext) { say('Bluetooth needs a secure page (a link starting with https://). Open the app from your GitHub Pages link, not from a downloaded file.'); return; }
+    try { if (navigator.bluetooth.getAvailability && (await navigator.bluetooth.getAvailability()) === false) { say('Bluetooth looks switched off or unavailable. Turn on Bluetooth (and Location on Android), then try again.'); return; } } catch (_) {}
     try {
       setWatchMsg('Choose your watch from the list…');
       const opts = showAll
