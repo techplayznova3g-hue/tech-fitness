@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.07.1">
-    <meta name="app-update-note" content="Deployment refresh: fixed PWA launch URL, manifest, favicon and reliable cache-busting updates.">
+    <meta name="app-version" content="2026.12.07.2">
+    <meta name="app-update-note" content="Update checker fixed: more reliable version detection and a force-refresh that clears old cached copies.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -4867,13 +4867,20 @@ window.renderNutritionAll = renderNutritionAll;
 
   // Only the top of the page is needed (the version lives in <head>), so ask for just that.
   async function fetchRemote() {
-    const r = await fetch(BASE + '?_=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-6143' } });
-    if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
-    const t = await r.text();
-    const v = (t.match(/<meta\s+name="app-version"\s+content="([^"]+)"/i) || [])[1];
+    const grab = async (useRange) => {
+      const opts = { cache: 'no-store' };
+      if (useRange) opts.headers = { Range: 'bytes=0-8191' };
+      const r = await fetch(BASE + '?_=' + Date.now(), opts);
+      if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
+      return r.text();
+    };
+    const meta = (t, n) => { const m = t.match(new RegExp('<meta[^>]*name=["\']' + n + '["\'][^>]*content=["\']([^"\']*)["\']', 'i')); return m ? m[1] : ''; };
+    let t = '';
+    try { t = await grab(true); } catch (e) { t = ''; }
+    let v = meta(t, 'app-version');
+    if (!v) { t = await grab(false); v = meta(t, 'app-version'); }   // server ignored/blocked Range: fetch the full page
     if (!v) throw new Error('no version found');
-    const n = (t.match(/<meta\s+name="app-update-note"\s+content="([^"]*)"/i) || [])[1] || '';
-    return { v: v.trim(), n: decode(n).trim() };
+    return { v: v.trim(), n: decode(meta(t, 'app-update-note')).trim() };
   }
 
   function showBanner(r) {
@@ -4895,7 +4902,9 @@ window.renderNutritionAll = renderNutritionAll;
     const btn = document.querySelector('#tf-update .tfu-go'); if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
     // A unique query string bypasses browser and GitHub Pages HTML caches.
     // Preserve the current path, but deliberately discard stale query/hash state.
-    try { await fetch(BASE + '?tf_cache_bust=' + Date.now(), { cache: 'no-store' }); } catch (e) { /* offline: navigate anyway */ }
+    try { if (navigator.serviceWorker) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } } catch (e) { /* ignore */ }
+    try { if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch (e) { /* ignore */ }
+    try { await fetch(BASE + '?tf_cache_bust=' + Date.now(), { cache: 'reload' }); } catch (e) { /* offline: navigate anyway */ }
     location.replace(BASE + '?tf_refresh=' + Date.now());
   }
 
@@ -4913,7 +4922,7 @@ window.renderNutritionAll = renderNutritionAll;
         setLabel('update available');
       } else {
         pending = null; setLabel('');
-        if (manual) toast('You’re on the latest version (' + LOCAL + ').');
+        if (manual) { toast('You’re on the latest version (' + LOCAL + ').'); setTimeout(() => { if (confirm('Version ' + LOCAL + ' is the newest the server reports.\n\nStill seeing old content? Tap OK to force a fresh reload.')) applyUpdate(); }, 700); }
       }
     } catch (e) {
       setLabel('');
