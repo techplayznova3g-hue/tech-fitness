@@ -3960,6 +3960,83 @@ window.renderNutritionAll = renderNutritionAll;
 })();
 </script>
 
+
+<script id="techfitness-health-connect-bridge">
+(function () {
+  const originalRenderWatchUI = window.renderWatchUI;
+  function addHealthConnectButton() {
+    const card = document.querySelector('#smartwatch-card .pw-card');
+    if (!card || card.querySelector('#tf-health-connect-btn')) return;
+    const title = Array.from(card.querySelectorAll('.pw-title')).find(x => /Daily health log/i.test(x.textContent || ''));
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin:12px 0;padding:12px;border:1px solid rgba(200,255,0,.28);border-radius:14px;background:rgba(200,255,0,.045)';
+    wrap.innerHTML = '<p class="pw-title" style="font-size:15px;margin:0 0 5px">HONOR Watch / Android sync</p>' +
+      '<p class="pw-sub" style="margin:0 0 10px">Sync steps, sleep and resting heart rate from Android Health Connect. This button appears in the Android app.</p>' +
+      '<button type="button" id="tf-health-connect-btn" class="pw-btn" onclick="syncTechFitnessHealthConnect()">Sync from Android Health Connect</button>' +
+      '<p id="tf-health-connect-msg" class="pw-sub" aria-live="polite" style="margin-top:7px"></p>';
+    if (title && title.parentElement) title.parentElement.insertAdjacentElement('beforebegin', wrap);
+    else card.appendChild(wrap);
+  }
+  if (typeof originalRenderWatchUI === 'function') {
+    window.renderWatchUI = function () {
+      const result = originalRenderWatchUI.apply(this, arguments);
+      addHealthConnectButton();
+      return result;
+    };
+    if (document.readyState !== 'loading') addHealthConnectButton();
+    else document.addEventListener('DOMContentLoaded', addHealthConnectButton, {once:true});
+  }
+  window.syncTechFitnessHealthConnect = function () {
+    const msg = document.getElementById('tf-health-connect-msg');
+    const btn = document.getElementById('tf-health-connect-btn');
+    if (!window.TechFitnessHealthConnect || typeof window.TechFitnessHealthConnect.sync !== 'function') {
+      if (msg) msg.textContent = 'Open Tech Fitness inside the Android companion app to use Health Connect.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (msg) msg.textContent = 'Requesting Health Connect access…';
+    window.TechFitnessHealthConnect.sync();
+  };
+  window.onTechFitnessHealthSync = function (raw) {
+    const msg = document.getElementById('tf-health-connect-msg');
+    const btn = document.getElementById('tf-health-connect-btn');
+    try {
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!data || data.error) throw new Error((data && data.error) || 'No health data returned.');
+      if (typeof appState === 'undefined') throw new Error('Tech Fitness data is not ready yet.');
+      appState.watchHealth = appState.watchHealth || {};
+      const key = data.date || new Date().toISOString().slice(0,10);
+      const prior = appState.watchHealth[key] || {};
+      appState.watchHealth[key] = {
+        steps: Number.isFinite(data.steps) ? data.steps : prior.steps ?? null,
+        sleep: Number.isFinite(data.sleepHours) ? data.sleepHours : prior.sleep ?? null,
+        rhr: Number.isFinite(data.restingHeartRate) ? data.restingHeartRate : prior.rhr ?? null
+      };
+      if (typeof saveState === 'function') saveState();
+      if (typeof window.renderWatchUI === 'function') window.renderWatchUI();
+      const fields = [];
+      if (Number.isFinite(data.steps)) fields.push(data.steps.toLocaleString() + ' steps');
+      if (Number.isFinite(data.sleepHours)) fields.push(data.sleepHours.toFixed(1) + ' h sleep');
+      if (Number.isFinite(data.restingHeartRate)) fields.push(data.restingHeartRate + ' bpm resting HR');
+      const freshMsg = document.getElementById('tf-health-connect-msg');
+      if (freshMsg) freshMsg.textContent = fields.length ? 'Synced: ' + fields.join(' · ') : 'Connected, but Health Connect has no step, sleep or resting-heart-rate records for today.';
+    } catch (e) {
+      const freshMsg = document.getElementById('tf-health-connect-msg');
+      if (freshMsg) freshMsg.textContent = 'Sync failed: ' + (e.message || 'Unknown error');
+    } finally {
+      const freshBtn = document.getElementById('tf-health-connect-btn');
+      if (freshBtn) freshBtn.disabled = false;
+    }
+  };
+  window.onTechFitnessHealthSyncError = function (message) {
+    const msg = document.getElementById('tf-health-connect-msg');
+    const btn = document.getElementById('tf-health-connect-btn');
+    if (msg) msg.textContent = message || 'Health Connect sync failed.';
+    if (btn) btn.disabled = false;
+  };
+})();
+</script>
+
 <!-- ==================== NUTRITION: PHASE PLANNER + CREATINE GUIDE ==================== -->
 <style id="nutrition-phase-styles">
 .ph-bar{height:8px;border-radius:99px;background:#232422;overflow:hidden;margin:10px 0 6px}
