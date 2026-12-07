@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.05.1">
-    <meta name="app-update-note" content="Restored: Nutrition workspace launcher and dedicated diary, foods, insights and meal planner screens.">
+    <meta name="app-version" content="2026.12.07.1">
+    <meta name="app-update-note" content="Deployment refresh: fixed PWA launch URL, manifest, favicon and reliable cache-busting updates.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230b0c0b%27/%3E%3Cpath d=%27M13 35h10l6-17 9 29 6-12h8%27 fill=%27none%27 stroke=%27%23c8ff00%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
     <title>Tech Fitness</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1304,31 +1305,33 @@ create policy "Users delete own comments" on public.community_comments for delet
         }
 
         (function setupPWAManifest() {
+            // Resolve the app folder from the current GitHub Pages URL. Manifest URLs
+            // must be absolute here because this manifest is served from a Blob URL.
+            const appBase = new URL('.', window.location.href).href;
+            const iconSvg = "data:image/svg+xml," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0c0b"/><path d="M72 278h92l48-128 78 218 52-90h98" fill="none" stroke="#c8ff00" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            );
             const manifest = {
+                id: appBase,
                 name: "Tech Fitness",
                 short_name: "Tech Fitness",
-                description: "Personalized fitness tracker, HIIT timer, and local workout music player.",
-                start_url: ".",
+                description: "Personalized fitness tracker, workouts and health tools.",
+                start_url: appBase,
+                scope: appBase,
                 display: "standalone",
-                background_color: "#020617",
-                theme_color: "#020617",
+                background_color: "#0b0c0b",
+                theme_color: "#0b0c0b",
                 icons: [
-                    {
-                        src: "https://placehold.co/192x192/020617/22d3ee?text=TF",
-                        sizes: "192x192",
-                        type: "image/png"
-                    },
-                    {
-                        src: "https://placehold.co/512x512/020617/10b981?text=Tech+Fitness",
-                        sizes: "512x512",
-                        type: "image/png"
-                    }
+                    { src: iconSvg, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
                 ]
             };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
             const manifestLink = document.getElementById('pwa-manifest');
             if (manifestLink) {
-                manifestLink.setAttribute('href', URL.createObjectURL(blob));
+                if (manifestLink.dataset.objectUrl) URL.revokeObjectURL(manifestLink.dataset.objectUrl);
+                const objectUrl = URL.createObjectURL(blob);
+                manifestLink.dataset.objectUrl = objectUrl;
+                manifestLink.setAttribute('href', objectUrl);
             } else {
                 console.warn('PWA manifest link element not found; skipping dynamic manifest setup.');
             }
@@ -4890,8 +4893,10 @@ window.renderNutritionAll = renderNutritionAll;
   async function applyUpdate() {
     if (typeof isTimerRunning !== 'undefined' && isTimerRunning && !confirm('A timer is still running. Update anyway?')) return;
     const btn = document.querySelector('#tf-update .tfu-go'); if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
-    try { await fetch(BASE, { cache: 'reload' }); } catch (e) { /* offline: reload anyway */ }
-    location.reload();
+    // A unique query string bypasses browser and GitHub Pages HTML caches.
+    // Preserve the current path, but deliberately discard stale query/hash state.
+    try { await fetch(BASE + '?tf_cache_bust=' + Date.now(), { cache: 'no-store' }); } catch (e) { /* offline: navigate anyway */ }
+    location.replace(BASE + '?tf_refresh=' + Date.now());
   }
 
   window.checkForUpdate = async function (manual) {
