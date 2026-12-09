@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.07.3">
-    <meta name="app-update-note" content="Watch connect now explains exactly why the device list does not open (browser, Bluetooth off, in-app browser).">
+    <meta name="app-version" content="2026.12.07.4">
+    <meta name="app-update-note" content="Scanner fixed: reads QR codes and more barcode types, falls back automatically, and explains camera problems clearly.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -2765,7 +2765,7 @@ create policy "Users delete own comments" on public.community_comments for delet
     <div class="ns-top"><strong>Scan a product</strong><button onclick="closeNutritionScan()" aria-label="Close scanner">✕</button></div>
     <div class="ns-cam"><video id="nutrition-scan-video" playsinline muted></video><i></i></div>
     <p id="nutrition-scan-status" class="ns-status">Starting camera…</p>
-    <div class="ns-row"><input id="nutrition-scan-code" inputmode="numeric" placeholder="Type the barcode number"><button class="nutrition-primary-btn" onclick="lookupNutritionBarcode(document.getElementById('nutrition-scan-code').value)">Look up</button></div>
+    <div class="ns-row"><input id="nutrition-scan-code" inputmode="numeric" placeholder="Or type the barcode number"><button class="nutrition-primary-btn" onclick="lookupNutritionBarcode(document.getElementById('nutrition-scan-code').value)">Look up</button></div>
     <p id="ns-hint" class="ns-hint">💡 <b>Not recognised?</b> Type the barcode, tap Look up, then tell me what it is. I’ll remember it - next time you scan it, I’ll know straight away.</p>
     <div id="ns-mine"></div>
     <div class="ns-row"><input id="nutrition-scan-q" type="search" placeholder="Or search a product, e.g. Provita"><button class="nutrition-primary-btn" onclick="searchNutritionProducts()">Search</button></div>
@@ -3032,24 +3032,83 @@ function openNutritionScan(){nScanEl('nutrition-scan').classList.remove('hidden'
 function closeNutritionScan(){stopNutritionCamera();const e=nScanEl('nutrition-scan');if(e)e.classList.add('hidden')}
 function stopNutritionCamera(){clearInterval(nScanTimer);nScanTimer=null;if(nScanStream){nScanStream.getTracks().forEach(t=>t.stop());nScanStream=null}if(nZX){try{nZX.reset()}catch(e){}nZX=null}}
 function nutritionLoadZXing(){return new Promise((res,rej)=>{if(window.ZXing)return res();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+async function nutritionOpenStream(){
+  try{return await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='ConstraintNotSatisfiedError'))return await navigator.mediaDevices.getUserMedia({video:true,audio:false});throw e}
+}
+let nScanLastBad='',nScanLastBadAt=0;
+function nutritionScanCodeFrom(text){
+  const s=String(text||'').trim();
+  if(/^\d{8,14}$/.test(s))return s;
+  const m=s.match(/(?:^|\D)(\d{12,14})(?!\d)/);   // a product number hidden inside a QR link/text
+  return m?m[1]:'';
+}
+function onNutritionScanned(text){
+  const code=nutritionScanCodeFrom(text);
+  if(!code){
+    const now=Date.now(),s=String(text||'');
+    if(s!==nScanLastBad||now-nScanLastBadAt>3000){nScanLastBad=s;nScanLastBadAt=now;nScanStatus('Read a code, but it isn’t a product barcode'+(s&&s.length<50?' (“'+s+'”)':'')+'. Point the camera at the barcode on the pack.')}
+    return;
+  }
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  stopNutritionCamera();nScanEl('nutrition-scan-code').value=code;lookupNutritionBarcode(code)
+}
+async function nutritionStartZXing(){
+  nScanStatus('Loading the scanner…');await nutritionLoadZXing();
+  if(!window.ZXing)throw new Error('zxing-missing');
+  nZX=new ZXing.BrowserMultiFormatReader();
+  nScanStatus('Point the camera at a barcode or QR code.');
+  const cb=r=>{if(r)onNutritionScanned(r.getText())};
+  if(typeof nZX.decodeFromConstraints==='function')nZX.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},'nutrition-scan-video',cb);
+  else nZX.decodeFromVideoDevice(null,'nutrition-scan-video',cb);
+}
 async function startNutritionCamera(){
   const v=nScanEl('nutrition-scan-video');
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){nScanStatus('The camera needs HTTPS or localhost. Type the barcode number below instead.');return}
+  stopNutritionCamera();
+  if(!window.isSecureContext){nScanStatus('The camera needs a secure link (https://). Open the app from your GitHub Pages link, or type the barcode number below.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){nScanStatus('This browser can’t open the camera here (in-app browsers like WhatsApp or Instagram often can’t). Open the link in Chrome or Safari, or type the barcode number below.');return}
+  nScanStatus('Starting camera…');
   try{
+    let det=null;
     if('BarcodeDetector' in window){
-      nScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-      v.srcObject=nScanStream;await v.play();
-      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-      nScanStatus('Point the camera at a barcode.');
-      nScanTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)onNutritionScanned(r[0].rawValue)}catch(e){}},400);
-    }else{
-      nScanStatus('Loading the scanner…');await nutritionLoadZXing();
-      nZX=new ZXing.BrowserMultiFormatReader();nScanStatus('Point the camera at a barcode.');
-      nZX.decodeFromVideoDevice(null,'nutrition-scan-video',r=>{if(r)onNutritionScanned(r.getText())});
+      try{
+        const want=['qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar','data_matrix'];
+        let have=want;
+        if(BarcodeDetector.getSupportedFormats){const sup=await BarcodeDetector.getSupportedFormats();have=want.filter(f=>sup.includes(f))}
+        if(have.length)det=new BarcodeDetector({formats:have});
+      }catch(e){det=null}
     }
-  }catch(e){console.warn('Scanner start failed',e);nScanStatus('Could not start the camera. Allow camera access, or type the barcode number below.')}
+    if(det){
+      nScanStream=await nutritionOpenStream();
+      v.srcObject=nScanStream;await v.play();
+      nScanStatus('Point the camera at a barcode or QR code.');
+      let busy=false,fails=0;
+      nScanTimer=setInterval(async()=>{
+        if(busy||v.readyState<2)return;busy=true;
+        try{const r=await det.detect(v);fails=0;if(r.length)onNutritionScanned(r[0].rawValue)}
+        catch(e){
+          if(++fails>=5){   // the phone's built-in detector is not working: switch to the backup scanner
+            clearInterval(nScanTimer);nScanTimer=null;
+            if(nScanStream){nScanStream.getTracks().forEach(t=>t.stop());nScanStream=null}
+            try{await nutritionStartZXing()}catch(err){nScanStatus('Couldn’t start the scanner. Type the barcode number below instead.')}
+          }
+        }
+        busy=false;
+      },250);
+    }else{
+      await nutritionStartZXing();
+    }
+  }catch(e){
+    console.warn('Scanner start failed',e);
+    stopNutritionCamera();
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='SecurityError')nScanStatus('Camera access is blocked. Allow Camera for this site (tap the lock icon by the address bar → Permissions), then reopen the scanner. Or type the barcode below.');
+    else if(n==='NotFoundError'||n==='DevicesNotFoundError')nScanStatus('No camera was found on this device. Type the barcode number below.');
+    else if(n==='NotReadableError'||n==='TrackStartError')nScanStatus('The camera is being used by another app. Close it, then reopen the scanner.');
+    else if(e&&(e.message==='zxing-missing'||e.type==='error'))nScanStatus('Couldn’t load the backup scanner (check your internet). Type the barcode number below.');
+    else nScanStatus('Could not start the camera'+(n?' ('+n+')':'')+'. Type the barcode number below.');
+  }
 }
-function onNutritionScanned(code){stopNutritionCamera();nScanEl('nutrition-scan-code').value=code;lookupNutritionBarcode(code)}
 function nutritionDetectUnit(pr){
   pr=pr||{};const u=[pr.serving_quantity_unit,pr.product_quantity_unit].map(x=>String(x||'').toLowerCase().trim());
   if(u.some(x=>['ml','cl','dl','l'].includes(x)))return 'ml';
