@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.13.1">
-    <meta name="app-update-note" content="Add exercises by searching, set your sets and reps, and turn a video of your own exercise into an animation.">
+    <meta name="app-version" content="2026.12.13.4">
+    <meta name="app-update-note" content="Works offline after your first visit, plus workout and drink water reminders in the Timer tab.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0b0c0b">
+    <meta name="theme-color" content="#111312">
     <link rel="manifest" id="pwa-manifest" href="">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230b0c0b%27/%3E%3Cpath d=%27M13 35h10l6-17 9 29 6-12h8%27 fill=%27none%27 stroke=%27%23c8ff00%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
     <title>Tech Fitness</title>
@@ -33,7 +33,7 @@
     </style>
 
     <style id="human-ui-refresh">
-:root{--page:#0b0c0b;--surface:#171817;--soft:#232422;--ink:#f4f5f0;--muted:#8b8f88;--line:#2a2c29;--lime:#c8ff00;--lime-ink:#0b0c0b}
+:root{--page:#111312;--surface:#181b19;--soft:#212522;--ink:#f4f5f0;--muted:#8b8f88;--line:#2a2f2b;--lime:#6fcf8d;--lime-ink:#111312}
 html,body{background:var(--page)!important}
 body{color:var(--ink)!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;letter-spacing:-.01em}
 .font-mono,#timer-display,#daily-progress-percent{font-family:Orbitron,Inter,sans-serif!important;letter-spacing:.02em}
@@ -44,9 +44,9 @@ body{color:var(--ink)!important;font-family:Inter,ui-sans-serif,system-ui,sans-s
 [class~="text-white"],[class~="text-slate-100"],[class~="text-slate-200"],[class~="text-slate-300"]{color:var(--ink)!important}
 [class~="text-slate-400"],[class~="text-slate-500"]{color:var(--muted)!important}
 [class~="border-slate-800"],[class~="border-slate-700"]{border-color:var(--line)!important}
-[class~="bg-cyan-500/15"],[class~="bg-cyan-500/20"],[class~="bg-cyan-500/10"],[class~="bg-emerald-500/10"],[class~="bg-emerald-500/15"]{background-color:rgba(200,255,0,.12)!important}
+[class~="bg-cyan-500/15"],[class~="bg-cyan-500/20"],[class~="bg-cyan-500/10"],[class~="bg-emerald-500/10"],[class~="bg-emerald-500/15"]{background-color:rgba(111,207,141,.12)!important}
 [class~="text-cyan-400"],[class~="text-cyan-300"],[class~="text-emerald-400"],[class~="text-emerald-300"],[class~="text-emerald-600"]{color:var(--lime)!important}
-[class~="border-cyan-400"],[class~="border-cyan-500/30"],[class~="border-emerald-500/20"]{border-color:rgba(200,255,0,.3)!important}
+[class~="border-cyan-400"],[class~="border-cyan-500/30"],[class~="border-emerald-500/20"]{border-color:rgba(111,207,141,.3)!important}
 [class~="bg-gradient-to-r"],[class~="bg-gradient-to-br"]{background-image:none!important;background-color:var(--lime)!important;border-radius:999px}
 h1[class~="bg-clip-text"]{background:none!important;-webkit-text-fill-color:var(--ink)}
 [class~="text-slate-950"]{color:var(--lime-ink)!important}
@@ -64,8 +64,8 @@ input:not([type=range]),textarea,select{background:var(--soft)!important;color:v
 input::placeholder{color:#6d726b!important}
 button{transition:transform .18s ease,background-color .18s ease}
 button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(200,255,0,.4);outline-offset:2px}
-nav.fixed[class~="bg-slate-950/95"]{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:480px;margin:0 auto;border-radius:999px;background:#151615!important;border:1px solid var(--line)!important;backdrop-filter:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(111,207,141,.4);outline-offset:2px}
+nav.fixed[class~="bg-slate-950/95"]{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:480px;margin:0 auto;border-radius:999px;background:#161917!important;border:1px solid var(--line)!important;backdrop-filter:none}
 nav.fixed>div{height:66px;padding:0 6px;align-items:center}
 .nav-btn>span{display:none}
 .nav-btn{padding:0!important}
@@ -73,7 +73,7 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
 .nav-btn[class~="text-cyan-400"]{color:var(--lime-ink)!important}
 .nav-btn[class~="text-cyan-400"] .nav-icon-bg{background:var(--lime)!important}
 #mini-music-player{bottom:90px!important}
-#mini-music-player>div>div{background:#151615!important;border-color:var(--line)!important}
+#mini-music-player>div>div{background:#161917!important;border-color:var(--line)!important}
 #music-drawer-modal>div,#add-exercise-modal>div{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .progress-ring__circle,.timer-ring__circle{stroke:var(--lime)!important}
 .leaflet-container{border-radius:26px}
@@ -82,18 +82,18 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
 </style>
 
 <style id="splash-styles">
-#tf-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#1a2200 0%,#0b0c0b 58%);overflow:hidden;transition:opacity .5s ease,visibility .5s ease}
+#tf-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#1a2200 0%,#111312 58%);overflow:hidden;transition:opacity .5s ease,visibility .5s ease}
 #tf-splash.out{opacity:0;visibility:hidden;pointer-events:none}
 .tfs-stage{position:relative;display:grid;justify-items:center;gap:22px;padding:24px}
 .tfs-rings{position:absolute;top:calc(24px + 48px);left:50%;width:0;height:0}
-.tfs-rings i{position:absolute;left:-48px;top:-48px;width:96px;height:96px;border-radius:50%;border:2px solid #c8ff00;opacity:0;animation:tfsRing 2s ease-out .55s infinite}
+.tfs-rings i{position:absolute;left:-48px;top:-48px;width:96px;height:96px;border-radius:50%;border:2px solid #6fcf8d;opacity:0;animation:tfsRing 2s ease-out .55s infinite}
 .tfs-rings i:nth-child(2){animation-delay:.95s}.tfs-rings i:nth-child(3){animation-delay:1.35s}
 @keyframes tfsRing{0%{transform:scale(.7);opacity:.55}100%{transform:scale(3.4);opacity:0}}
-.tfs-logo{position:relative;width:96px;height:96px;border-radius:28px;background:linear-gradient(145deg,#d9ff3d,#a8e000);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 0 rgba(200,255,0,.5),0 18px 50px rgba(200,255,0,.25);animation:tfsPop .7s cubic-bezier(.2,1.5,.4,1) both,tfsGlow 1.8s ease-in-out .9s infinite}
+.tfs-logo{position:relative;width:96px;height:96px;border-radius:28px;background:linear-gradient(145deg,#d9ff3d,#a8e000);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 0 rgba(111,207,141,.5),0 18px 50px rgba(111,207,141,.25);animation:tfsPop .7s cubic-bezier(.2,1.5,.4,1) both,tfsGlow 1.8s ease-in-out .9s infinite}
 @keyframes tfsPop{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes tfsGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,255,0,.45),0 18px 50px rgba(200,255,0,.22)}50%{box-shadow:0 0 0 14px rgba(200,255,0,0),0 18px 64px rgba(200,255,0,.42)}}
+@keyframes tfsGlow{0%,100%{box-shadow:0 0 0 0 rgba(111,207,141,.45),0 18px 50px rgba(111,207,141,.22)}50%{box-shadow:0 0 0 14px rgba(111,207,141,0),0 18px 64px rgba(111,207,141,.42)}}
 .tfs-logo svg{width:56px;height:56px;overflow:visible}
-.tfs-bolt{fill:#0b0c0b;fill-opacity:0;stroke:#0b0c0b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tfsDraw .8s ease .35s forwards,tfsFill .35s ease 1s forwards}
+.tfs-bolt{fill:#111312;fill-opacity:0;stroke:#111312;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tfsDraw .8s ease .35s forwards,tfsFill .35s ease 1s forwards}
 @keyframes tfsDraw{to{stroke-dashoffset:0}}
 @keyframes tfsFill{to{fill-opacity:1}}
 .tfs-shine{position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:tfsShine .9s ease 1.05s forwards}
@@ -102,10 +102,10 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
 .tfs-word span{display:inline-block;opacity:0;transform:translateY(14px);animation:tfsLetter .5s ease forwards;animation-delay:calc(1.05s + var(--i) * .045s)}
 .tfs-word span.sp{width:.5em}
 @keyframes tfsLetter{to{opacity:1;transform:none}}
-.tfs-tag{margin:-8px 0 0;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#c8ff00;opacity:0;animation:tfsFade .6s ease 1.7s forwards}
+.tfs-tag{margin:-8px 0 0;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#6fcf8d;opacity:0;animation:tfsFade .6s ease 1.7s forwards}
 @keyframes tfsFade{to{opacity:.9}}
-.tfs-bar{width:140px;height:3px;border-radius:99px;background:#232422;overflow:hidden;opacity:0;animation:tfsFade .3s ease 1.2s forwards}
-.tfs-bar i{display:block;height:100%;width:100%;background:#c8ff00;border-radius:99px;transform:scaleX(0);transform-origin:left;animation:tfsBar 1.2s cubic-bezier(.4,0,.2,1) 1.2s forwards}
+.tfs-bar{width:140px;height:3px;border-radius:99px;background:#212522;overflow:hidden;opacity:0;animation:tfsFade .3s ease 1.2s forwards}
+.tfs-bar i{display:block;height:100%;width:100%;background:#6fcf8d;border-radius:99px;transform:scaleX(0);transform-origin:left;animation:tfsBar 1.2s cubic-bezier(.4,0,.2,1) 1.2s forwards}
 @keyframes tfsBar{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){
   .tfs-rings{display:none}
@@ -117,12 +117,12 @@ nav.fixed>div{height:66px;padding:0 6px;align-items:center}
 
 <!-- Tech Fitness premium visual refresh: dark graphite, electric lime, refined cards -->
 <style id="tf-premium-visual-refresh">
-:root{--tf-bg:#090b09;--tf-panel:#141814;--tf-panel-2:#1a201a;--tf-border:#293329;--tf-text:#f4f7ef;--tf-muted:#9aa596;--tf-lime:#c8ff00;--tf-lime-soft:rgba(200,255,0,.11)}
+:root{--tf-bg:#090b09;--tf-panel:#141814;--tf-panel-2:#1a201a;--tf-border:#293329;--tf-text:#f4f7ef;--tf-muted:#9aa596;--tf-lime:#6fcf8d;--tf-lime-soft:rgba(111,207,141,.11)}
 html{background:var(--tf-bg)!important;scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% -18%,rgba(200,255,0,.075),transparent 42%),var(--tf-bg)!important;color:var(--tf-text)!important}
-header.sticky{background:rgba(9,11,9,.88)!important;border-bottom:1px solid rgba(200,255,0,.12)!important;backdrop-filter:blur(18px)!important;padding-top:14px!important;padding-bottom:14px!important}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(111,207,141,.075),transparent 42%),var(--tf-bg)!important;color:var(--tf-text)!important}
+header.sticky{background:rgba(9,11,9,.88)!important;border-bottom:1px solid rgba(111,207,141,.12)!important;backdrop-filter:blur(18px)!important;padding-top:14px!important;padding-bottom:14px!important}
 header .max-w-md{max-width:560px!important}
-header .w-9.h-9{border-radius:14px!important;background:var(--tf-lime)!important;box-shadow:0 0 24px rgba(200,255,0,.18)!important}
+header .w-9.h-9{border-radius:14px!important;background:var(--tf-lime)!important;box-shadow:0 0 24px rgba(111,207,141,.18)!important}
 header h1{letter-spacing:.13em!important;font-size:14px!important}
 main{max-width:560px!important;padding-left:18px!important;padding-right:18px!important;padding-top:22px!important}
 main>section{animation:tfFadeUp .35s ease both}
@@ -140,12 +140,12 @@ main button:active{transform:scale(.975)}
 main button[class*=bg-emerald],main button[class*=bg-cyan],main button[class*=bg-gradient]{background:var(--tf-lime)!important;color:#10140b!important;border:1px solid var(--tf-lime)!important}
 main button[class*=bg-slate-800],main button[class*=bg-slate-700]{background:#202820!important;border:1px solid #354235!important;color:var(--tf-text)!important}
 main input:not([type=range]),main textarea,main select{background:#101610!important;border:1px solid #344034!important;border-radius:13px!important;color:var(--tf-text)!important;min-height:43px}
-main input:focus,main textarea:focus,main select:focus{border-color:var(--tf-lime)!important;box-shadow:0 0 0 3px rgba(200,255,0,.1)!important;outline:0!important}
+main input:focus,main textarea:focus,main select:focus{border-color:var(--tf-lime)!important;box-shadow:0 0 0 3px rgba(111,207,141,.1)!important;outline:0!important}
 main .bg-cyan-500\/10,main .bg-cyan-500\/15,main .bg-emerald-500\/10,main .bg-emerald-500\/15{background:var(--tf-lime-soft)!important}
 main .text-cyan-400,main .text-cyan-300,main .text-emerald-400,main .text-emerald-300{color:var(--tf-lime)!important}
-main .border-cyan-500\/30,main .border-emerald-500\/20{border-color:rgba(200,255,0,.25)!important}
+main .border-cyan-500\/30,main .border-emerald-500\/20{border-color:rgba(111,207,141,.25)!important}
 /* Make the first workout summary feel like a premium home dashboard hero. */
-#tab-workouts>div:first-child{background:radial-gradient(circle at 100% 0%,rgba(200,255,0,.12),transparent 38%),linear-gradient(145deg,#1b241a,#111611)!important;border:1px solid #354331!important;box-shadow:0 18px 42px rgba(0,0,0,.26)!important;min-height:170px}
+#tab-workouts>div:first-child{background:radial-gradient(circle at 100% 0%,rgba(111,207,141,.12),transparent 38%),linear-gradient(145deg,#1b241a,#111611)!important;border:1px solid #354331!important;box-shadow:0 18px 42px rgba(0,0,0,.26)!important;min-height:170px}
 #tab-workouts>div:first-child h2{font-size:clamp(24px,6vw,31px)!important;line-height:1.12!important}
 #tab-workouts>div:first-child .absolute{opacity:.55}
 /* Consistent elevated cards and quieter separators */
@@ -154,7 +154,7 @@ main .divide-y>*{border-color:#283128!important}
 /* Floating pill navigation with clear active state */
 nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px + env(safe-area-inset-bottom,0px))!important;background:rgba(20,25,20,.94)!important;border:1px solid #354135!important;box-shadow:0 12px 36px rgba(0,0,0,.48)!important;backdrop-filter:blur(20px)!important}
 .nav-icon-bg{width:44px!important;height:44px!important;transition:background .18s ease,transform .18s ease!important}
-.nav-btn[class~="text-cyan-400"] .nav-icon-bg{box-shadow:0 0 22px rgba(200,255,0,.2)!important}
+.nav-btn[class~="text-cyan-400"] .nav-icon-bg{box-shadow:0 0 22px rgba(111,207,141,.2)!important}
 #mini-music-player{bottom:92px!important}
 /* Nutrition screens retain their own tab bar, but match the same design language. */
 #nutrition-app,#nutrition-shell,.nutrition-app{color:var(--tf-text)}
@@ -176,16 +176,16 @@ nav.fixed[class~="bg-slate-950/95"]{max-width:500px!important;bottom:calc(13px +
    ========================================================= */
 :root{
  --tf-bg:#080a08;--tf-card:#121612;--tf-card2:#191f19;--tf-line:#293329;
- --tf-white:#f4f7f1;--tf-muted:#929d91;--tf-accent:#c7ff00;--tf-accent2:#a6db00;
+ --tf-white:#f4f7f1;--tf-muted:#929d91;--tf-accent:#6fcf8d;--tf-accent2:#a6db00;
  --tf-radius:22px;
 }
 html,body{background:var(--tf-bg)!important;color:var(--tf-white)!important}
-body{background-image:radial-gradient(ellipse at 50% -15%,rgba(199,255,0,.09),transparent 38%)!important;font-family:Inter,system-ui,sans-serif!important}
+body{background-image:radial-gradient(ellipse at 50% -15%,rgba(111,207,141,.09),transparent 38%)!important;font-family:Inter,system-ui,sans-serif!important}
 #main-app-shell{background:transparent!important}
 header.sticky{height:68px;padding:0 22px!important;background:rgba(8,10,8,.92)!important;border-bottom:1px solid rgba(255,255,255,.055)!important;backdrop-filter:blur(22px)!important}
 header.sticky>div{max-width:760px!important;height:100%}
 header h1{font-size:13px!important;letter-spacing:.19em!important;font-weight:900!important}
-header .w-9.h-9{width:38px!important;height:38px!important;border-radius:13px!important;background:var(--tf-accent)!important;box-shadow:0 0 25px rgba(199,255,0,.18)!important}
+header .w-9.h-9{width:38px!important;height:38px!important;border-radius:13px!important;background:var(--tf-accent)!important;box-shadow:0 0 25px rgba(111,207,141,.18)!important}
 main{max-width:760px!important;padding:25px 22px 160px!important}
 main>section{gap:22px!important}
 main h2{font-size:clamp(25px,5vw,34px)!important;line-height:1.08!important;letter-spacing:-.055em!important;font-weight:850!important}
@@ -198,19 +198,19 @@ main p{line-height:1.55}
 main .text-xs.uppercase,main .tracking-wider{letter-spacing:.15em!important}
 main button{font-weight:750!important;transition:transform .18s ease,background .18s ease,border-color .18s ease!important}
 main button:active{transform:scale(.965)!important}
-main button[class*=bg-emerald],main button[class*=bg-cyan],main button[class*=bg-gradient]{background:var(--tf-accent)!important;color:#11150b!important;border:1px solid var(--tf-accent)!important;box-shadow:0 8px 25px rgba(199,255,0,.11)!important}
+main button[class*=bg-emerald],main button[class*=bg-cyan],main button[class*=bg-gradient]{background:var(--tf-accent)!important;color:#11150b!important;border:1px solid var(--tf-accent)!important;box-shadow:0 8px 25px rgba(111,207,141,.11)!important}
 main button[class*=bg-slate-800],main button[class*=bg-slate-700]{background:#202820!important;border:1px solid #344034!important;color:var(--tf-white)!important}
 main input:not([type=range]),main textarea,main select{background:#0d120d!important;border:1px solid #303b30!important;color:var(--tf-white)!important;border-radius:14px!important}
 main input[type=range]{accent-color:var(--tf-accent)!important}
 
 /* Workout home — oversized session hero and visual progress */
 #tab-workouts{display:flex;flex-direction:column;gap:20px!important}
-#tab-workouts>div:first-child{min-height:190px;padding:25px!important;border:1px solid rgba(199,255,0,.2)!important;background:linear-gradient(125deg,#1d2818 0%,#121812 54%,#0d110d 100%)!important;box-shadow:0 22px 55px rgba(0,0,0,.3)!important}
-#tab-workouts>div:first-child:after{content:"";position:absolute;width:230px;height:230px;right:-70px;top:-92px;border:1px solid rgba(199,255,0,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(199,255,0,.025),0 0 0 48px rgba(199,255,0,.018);pointer-events:none}
-#plan-badge{background:rgba(199,255,0,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(199,255,0,.23)!important;border-radius:99px!important;padding:7px 11px!important;text-transform:uppercase;letter-spacing:.11em;font-size:9px!important}
+#tab-workouts>div:first-child{min-height:190px;padding:25px!important;border:1px solid rgba(111,207,141,.2)!important;background:linear-gradient(125deg,#1d2818 0%,#121812 54%,#0d110d 100%)!important;box-shadow:0 22px 55px rgba(0,0,0,.3)!important}
+#tab-workouts>div:first-child:after{content:"";position:absolute;width:230px;height:230px;right:-70px;top:-92px;border:1px solid rgba(111,207,141,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(111,207,141,.025),0 0 0 48px rgba(111,207,141,.018);pointer-events:none}
+#plan-badge{background:rgba(111,207,141,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(111,207,141,.23)!important;border-radius:99px!important;padding:7px 11px!important;text-transform:uppercase;letter-spacing:.11em;font-size:9px!important}
 #greeting-title{font-size:30px!important;line-height:1.05!important;margin-top:8px!important;max-width:270px}
 #workout-summary-text{font-size:12px!important;color:#a8b2a5!important}
-#daily-progress-ring{stroke:var(--tf-accent)!important;filter:drop-shadow(0 0 7px rgba(199,255,0,.25))}
+#daily-progress-ring{stroke:var(--tf-accent)!important;filter:drop-shadow(0 0 7px rgba(111,207,141,.25))}
 #daily-progress-percent{font-size:15px!important;color:var(--tf-accent)!important}
 #daily-progress-bar{background:var(--tf-accent)!important;border-radius:99px!important}
 #tab-workouts>div:nth-of-type(2){border-radius:18px!important}
@@ -223,14 +223,14 @@ main input[type=range]{accent-color:var(--tf-accent)!important}
 #exercise-list>div>div p:first-child{font-size:14px!important;font-weight:800!important;letter-spacing:-.02em}
 #exercise-list>div>div p:nth-child(2){font-size:11px!important;color:#98a396!important;margin-top:3px}
 #exercise-list .ec-play{width:34px!important;height:34px!important;border-radius:11px!important;background:#242e22!important;color:var(--tf-accent)!important;border:1px solid #394735!important}
-#exercise-list .lf-log{border-radius:10px!important;background:rgba(199,255,0,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(199,255,0,.22)!important;padding:8px 10px!important;font-size:10px!important}
+#exercise-list .lf-log{border-radius:10px!important;background:rgba(111,207,141,.12)!important;color:var(--tf-accent)!important;border:1px solid rgba(111,207,141,.22)!important;padding:8px 10px!important;font-size:10px!important}
 #complete-workout-btn{min-height:58px!important;border-radius:17px!important;font-size:12px!important;letter-spacing:.12em!important}
 #bmi-card{background:#111711!important;border-color:#293329!important}
 #bmi-card>div:last-of-type{background:#1b241b!important;border-color:#344034!important}
 
 /* Profile/progress page: crisp stat tiles and visual grouping */
 #tab-progress{gap:18px!important}
-#tab-progress>div:first-child{padding:18px!important;background:linear-gradient(120deg,#1b2519,#111711)!important;border:1px solid rgba(199,255,0,.16)!important}
+#tab-progress>div:first-child{padding:18px!important;background:linear-gradient(120deg,#1b2519,#111711)!important;border:1px solid rgba(111,207,141,.16)!important}
 #profile-avatar{background:var(--tf-accent)!important;color:#11150b!important;border-radius:15px!important}
 #tab-progress [class*=grid]{gap:10px!important}
 #tab-progress [class*=rounded-2xl]{border-radius:18px!important}
@@ -238,7 +238,7 @@ main input[type=range]{accent-color:var(--tf-accent)!important}
 
 /* Explore and timer surfaces */
 #tab-timer>div,#tab-explore>div{border-radius:22px!important}
-#timer-display{color:var(--tf-accent)!important;text-shadow:0 0 24px rgba(199,255,0,.16)!important}
+#timer-display{color:var(--tf-accent)!important;text-shadow:0 0 24px rgba(111,207,141,.16)!important}
 #run-map{border:1px solid var(--tf-line)!important;border-radius:20px!important;overflow:hidden}
 
 /* Floating navigation — labelled, icon-led app dock */
@@ -248,25 +248,25 @@ nav.fixed>div{height:72px!important;max-width:none!important;padding:0 7px!impor
 .nav-btn>span{display:block!important;font-size:9px!important;font-weight:750!important;letter-spacing:.025em!important}
 .nav-icon-bg{width:35px!important;height:31px!important;border-radius:11px!important;background:transparent!important;display:grid!important;place-items:center!important;margin:0!important}
 .nav-btn.text-cyan-400{color:var(--tf-accent)!important}
-.nav-btn.text-cyan-400 .nav-icon-bg{background:rgba(199,255,0,.13)!important;color:var(--tf-accent)!important}
+.nav-btn.text-cyan-400 .nav-icon-bg{background:rgba(111,207,141,.13)!important;color:var(--tf-accent)!important}
 #mini-music-player{bottom:98px!important}
 #mini-music-player>div>div{background:rgba(20,26,20,.96)!important;border:1px solid #303a30!important;border-radius:17px!important}
 
 /* Nutrition app — same premium graphite/lime visual system */
-.nutrition-app{--n-bg:#080a08!important;--n-panel:#121812!important;--n-panel2:#1a221a!important;--n-line:#2b362b!important;--n-text:#f4f7f1!important;--n-muted:#929d91!important;--n-green:#c7ff00!important;--n-green2:#a6db00!important;background:var(--n-bg)!important;color:var(--n-text)!important}
-.nutrition-shell{background:radial-gradient(ellipse at 82% 0%,rgba(199,255,0,.09),transparent 34%),var(--n-bg)!important}
+.nutrition-app{--n-bg:#080a08!important;--n-panel:#121812!important;--n-panel2:#1a221a!important;--n-line:#2b362b!important;--n-text:#f4f7f1!important;--n-muted:#929d91!important;--n-green:#6fcf8d!important;--n-green2:#a6db00!important;background:var(--n-bg)!important;color:var(--n-text)!important}
+.nutrition-shell{background:radial-gradient(ellipse at 82% 0%,rgba(111,207,141,.09),transparent 34%),var(--n-bg)!important}
 .nutrition-topbar{max-width:1040px!important;height:76px!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:rgba(8,10,8,.9)!important}
 .nutrition-brand-mark{background:var(--tf-accent)!important;color:#11150b!important;border-radius:12px!important}
 .nutrition-back,.nutrition-profile{background:#141b14!important;border-color:#303a30!important;border-radius:13px!important}
 .nutrition-main,.nutrition-content,.nutrition-dashboard{max-width:1040px!important}
-.nutrition-welcome{padding:34px!important;border:1px solid rgba(199,255,0,.18)!important;border-radius:27px!important;background:linear-gradient(120deg,#1d2918,#111711 68%,#0c100c)!important;overflow:hidden!important}
+.nutrition-welcome{padding:34px!important;border:1px solid rgba(111,207,141,.18)!important;border-radius:27px!important;background:linear-gradient(120deg,#1d2918,#111711 68%,#0c100c)!important;overflow:hidden!important}
 .nutrition-welcome h1{font-size:clamp(34px,6vw,54px)!important;line-height:.99!important;letter-spacing:-.065em!important;font-weight:850!important}
 .nutrition-welcome h1 em{color:var(--tf-accent)!important;font-style:normal!important}
 .nutrition-eyebrow{color:var(--tf-accent)!important;letter-spacing:.16em!important;font-weight:850!important}
 .nutrition-panel,.nutrition-stat-card,.nutrition-tip-card,.nutrition-section-block,.nb,.ndr{background:linear-gradient(145deg,#171e17,#111611)!important;border:1px solid #2b362b!important;border-radius:21px!important;color:var(--tf-white)!important;box-shadow:0 14px 36px rgba(0,0,0,.16)!important}
 .nutrition-stat-card{padding:20px!important;min-height:140px!important}
 .nutrition-stat-card strong{font-size:35px!important;letter-spacing:-.06em!important;color:var(--tf-white)!important}
-.nutrition-stat-dark{background:linear-gradient(135deg,#26351d,#151d14)!important;border-color:rgba(199,255,0,.2)!important}
+.nutrition-stat-dark{background:linear-gradient(135deg,#26351d,#151d14)!important;border-color:rgba(111,207,141,.2)!important}
 .nutrition-panel-heading h2,.nutrition-section-block h2{font-size:22px!important;letter-spacing:-.045em!important}
 .nutrition-energy-wrap{border-radius:18px!important;background:#0d120d!important;border:1px solid #2c382c!important;padding:19px!important}
 .nutrition-energy-wrap strong{font-size:38px!important;letter-spacing:-.06em!important}
@@ -1049,7 +1049,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
             <section id="tab-community" class="hidden space-y-5 pb-28">
                 <div class="dashboard-page-heading"><div class="dashboard-page-icon">♧</div><div><p class="dashboard-kicker">TECH FITNESS / COMMUNITY</p><h2>COMMUNITY</h2><p>Share progress. Ask questions. Celebrate PRs.</p></div></div>
               <div class="rounded-3xl p-5 border border-lime-400/20" style="background:linear-gradient(135deg,#1b2615,#101410)">
-                <p class="text-xs uppercase tracking-[.2em] font-bold" style="color:#c7ff00">Tech Fitness community</p>
+                <p class="text-xs uppercase tracking-[.2em] font-bold" style="color:#6fcf8d">Tech Fitness community</p>
                 <h2 class="text-2xl font-black text-white mt-1">Stronger together.</h2>
                 <p class="text-sm text-slate-300 mt-2">Share progress, celebrate personal records and help each other out.</p>
                 <div class="grid grid-cols-3 gap-2 mt-4 text-center">
@@ -1073,7 +1073,7 @@ nav.fixed>div{height:66px!important;display:grid!important;grid-template-columns
                 </div>
                 <label class="block text-xs text-slate-400">Optional transformation photo <input id="community-image" type="file" accept="image/*" class="block w-full mt-2 text-xs"></label>
                 <p class="text-[11px] text-slate-500">Only share photos you are comfortable making visible to other members. Avoid posting private information.</p>
-                <button type="button" id="community-submit" onclick="submitCommunityPost()" class="w-full rounded-xl py-3 font-extrabold text-slate-950" style="background:#c7ff00">Publish post</button>
+                <button type="button" id="community-submit" onclick="submitCommunityPost()" class="w-full rounded-xl py-3 font-extrabold text-slate-950" style="background:#6fcf8d">Publish post</button>
                 <p id="community-status" role="status" class="text-xs text-slate-400"></p>
               </div>
               <div class="rounded-2xl border border-slate-800 bg-slate-900 p-3 space-y-3">
@@ -1321,7 +1321,7 @@ create policy "Users delete own comments" on public.community_comments for delet
             // must be absolute here because this manifest is served from a Blob URL.
             const appBase = new URL('.', window.location.href).href;
             const iconSvg = "data:image/svg+xml," + encodeURIComponent(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0c0b"/><path d="M72 278h92l48-128 78 218 52-90h98" fill="none" stroke="#c8ff00" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#111312"/><path d="M72 278h92l48-128 78 218 52-90h98" fill="none" stroke="#6fcf8d" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             );
             const manifest = {
                 id: appBase,
@@ -1331,8 +1331,8 @@ create policy "Users delete own comments" on public.community_comments for delet
                 start_url: appBase,
                 scope: appBase,
                 display: "standalone",
-                background_color: "#0b0c0b",
-                theme_color: "#0b0c0b",
+                background_color: "#111312",
+                theme_color: "#111312",
                 icons: [
                     { src: iconSvg, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
                 ]
@@ -2785,20 +2785,20 @@ create policy "Users delete own comments" on public.community_comments for delet
   </div>
 </div>
 <style id="nutrition-scan-styles">
-#nutrition-scan{position:fixed;inset:0;z-index:1100;background:#0b0c0b;color:#f4f5f0;overflow:auto;font-family:Inter,system-ui,sans-serif}
+#nutrition-scan{position:fixed;inset:0;z-index:1100;background:#111312;color:#f4f5f0;overflow:auto;font-family:Inter,system-ui,sans-serif}
 #nutrition-scan.hidden{display:none}
 .ns-wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
 .ns-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:16px}
-.ns-top button{width:38px;height:38px;border-radius:99px;border:1px solid #2a2c29;background:#171817;color:#f4f5f0}
+.ns-top button{width:38px;height:38px;border-radius:99px;border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0}
 .ns-cam{position:relative;border-radius:26px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .ns-cam video{width:100%;height:100%;object-fit:cover}
-.ns-cam i{position:absolute;inset:22% 12%;border:3px solid #c8ff00;border-radius:18px;pointer-events:none}
+.ns-cam i{position:absolute;inset:22% 12%;border:3px solid #6fcf8d;border-radius:18px;pointer-events:none}
 .ns-status{font-size:12px;color:#8b8f88;margin:10px 2px}
-.ns-row{display:flex;gap:8px;margin-top:10px}.ns-row input{flex:1;min-width:0;background:#232422;color:#f4f5f0;border:1px solid #2a2c29;border-radius:16px;padding:12px;font-size:14px}
-.ns-card{margin-top:16px;background:#171817;border:1px solid #2a2c29;border-radius:26px;padding:18px}
-.ns-card small{display:block;color:#8b8f88;margin:4px 0 12px}.ns-card select{width:100%;background:#232422;color:#f4f5f0;border:1px solid #2a2c29;border-radius:16px;padding:12px;margin:10px 0}
+.ns-row{display:flex;gap:8px;margin-top:10px}.ns-row input{flex:1;min-width:0;background:#212522;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:16px;padding:12px;font-size:14px}
+.ns-card{margin-top:16px;background:#181b19;border:1px solid #2a2f2b;border-radius:26px;padding:18px}
+.ns-card small{display:block;color:#8b8f88;margin:4px 0 12px}.ns-card select{width:100%;background:#212522;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:16px;padding:12px;margin:10px 0}
 .ns-card p{font:700 18px Orbitron,Inter,sans-serif;margin:10px 0}
-.ns-item{display:block;width:100%;text-align:left;background:#171817;color:#f4f5f0;border:1px solid #2a2c29;border-radius:18px;padding:12px 14px;margin-top:8px;font-size:13px}
+.ns-item{display:block;width:100%;text-align:left;background:#181b19;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:18px;padding:12px 14px;margin-top:8px;font-size:13px}
 .ns-item small{display:block;color:#8b8f88}
 </style>
 <style id="nutrition-app-styles">
@@ -2811,20 +2811,20 @@ create policy "Users delete own comments" on public.community_comments for delet
 </style>
 
 <style id="nutrition-neon">
-.nutrition-app{--n-bg:#0b0c0b;--n-panel:#171817;--n-panel2:#232422;--n-line:#2a2c29;--n-text:#f4f5f0;--n-muted:#8b8f88;--n-green:#c8ff00;--n-green2:#c8ff00}
+.nutrition-app{--n-bg:#111312;--n-panel:#181b19;--n-panel2:#212522;--n-line:#2a2f2b;--n-text:#f4f5f0;--n-muted:#8b8f88;--n-green:#6fcf8d;--n-green2:#6fcf8d}
 .nutrition-shell{background:var(--n-bg)}
 .nutrition-topbar{background:rgba(11,12,11,.94);border-bottom-color:transparent}
 .nutrition-welcome h1 em,.nutrition-page-heading h1 em{font-family:inherit;font-style:normal;color:var(--n-text)}
-.nutrition-brand-mark{font-family:Orbitron,sans-serif;color:#0b0c0b}
+.nutrition-brand-mark{font-family:Orbitron,sans-serif;color:#111312}
 .nutrition-panel,.nutrition-stat-card,.nutrition-tip-card,.nutrition-insight-grid article{border-radius:26px}
 #nutrition-energy-wrap,#nutrition-macro-grid{display:none!important}
 .nutrition-stat-card>strong,.nutrition-insight-grid strong{font-family:Orbitron,Inter,sans-serif}
-.nutrition-primary-btn,.nutrition-add-meal{background:#c8ff00;color:#0b0c0b;border-radius:999px;font-weight:800}
-.nutrition-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:6px;border:1px solid #2a2c29;border-radius:999px;background:#151615}
+.nutrition-primary-btn,.nutrition-add-meal{background:#6fcf8d;color:#111312;border-radius:999px;font-weight:800}
+.nutrition-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:6px;border:1px solid #2a2f2b;border-radius:999px;background:#161917}
 .nutrition-bottom-nav button{border-radius:999px;font-size:9px}
-.nutrition-bottom-nav button.active{background:#c8ff00;color:#0b0c0b}
-.nutrition-app select{width:100%;background:#232422;color:#f4f5f0;border:1px solid #2a2c29;border-radius:16px;padding:12px;font-size:13px}
-.nutrition-app .nutrition-panel input{background:#232422;color:#f4f5f0;border:1px solid #2a2c29;border-radius:16px;padding:12px;font-size:13px}
+.nutrition-bottom-nav button.active{background:#6fcf8d;color:#111312}
+.nutrition-app select{width:100%;background:#212522;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:16px;padding:12px;font-size:13px}
+.nutrition-app .nutrition-panel input{background:#212522;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:16px;padding:12px;font-size:13px}
 .nutrition-app .nutrition-custom-grid{margin:10px 0}
 .nb-hero{display:flex;align-items:center;gap:22px;margin-bottom:18px}
 .nb-ring{position:relative;width:136px;height:136px;flex:none}.nb-ring svg{width:100%;height:100%}
@@ -2832,7 +2832,7 @@ create policy "Users delete own comments" on public.community_comments for delet
 .nb-c strong{font:700 26px Orbitron,sans-serif}.nb-c small{font-size:11px;color:#8b8f88}
 .nb-side{display:grid;gap:14px;flex:1}.nb-side span{display:block;font-size:11px;color:#8b8f88}.nb-side b{font:700 20px Orbitron,sans-serif}
 .nb-m{display:grid;grid-template-columns:62px 1fr 78px;align-items:center;gap:10px;margin-top:10px;font-size:12px}
-.nb-m i{height:8px;border-radius:99px;background:#232422;overflow:hidden}.nb-m b{display:block;height:100%;border-radius:99px}.nb-m em{font-style:normal;color:#8b8f88;text-align:right}
+.nb-m i{height:8px;border-radius:99px;background:#212522;overflow:hidden}.nb-m b{display:block;height:100%;border-radius:99px}.nb-m em{font-style:normal;color:#8b8f88;text-align:right}
 .nb-chart{width:100%;margin:12px 0}.nb-row{display:flex;gap:10px;align-items:center}.nb-row input{flex:1;min-width:0}
 </style>
 <style id="nutrition-diary-styles">
@@ -2841,41 +2841,41 @@ create policy "Users delete own comments" on public.community_comments for delet
 .nutrition-food-filters{display:none}
 .nd-head{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px}
 .nd-head strong{font-size:18px;min-width:150px;text-align:center;cursor:pointer}
-.nd-head button{width:36px;height:36px;border-radius:99px;border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-size:20px;line-height:1}
+.nd-head button{width:36px;height:36px;border-radius:99px;border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-size:20px;line-height:1}
 .nd-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
-.nd-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:99px;border:1.5px solid #2a2c29;background:transparent;color:#f4f5f0;position:relative}
+.nd-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:99px;border:1.5px solid #2a2f2b;background:transparent;color:#f4f5f0;position:relative}
 .nd-day small{font-size:10px;color:#8b8f88}.nd-day b{font-size:14px}
-.nd-day.has{border-color:rgba(200,255,0,.55)}
-.nd-day.sel{background:#c8ff00;border-color:#c8ff00;color:#0b0c0b}.nd-day.sel small{color:#0b0c0b}
+.nd-day.has{border-color:rgba(111,207,141,.55)}
+.nd-day.sel{background:#6fcf8d;border-color:#6fcf8d;color:#111312}.nd-day.sel small{color:#111312}
 .nd-day i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:9px;background:currentColor}
 .nd-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
 .nd-sum small{display:block;font-size:10px;color:#8b8f88}.nd-sum b{display:block;font:700 14px Orbitron,Inter,sans-serif;margin-top:2px}
 .nd-sum em{display:block;font-style:normal;font-size:10px;color:#8b8f88;margin-bottom:5px}
-.nd-sum span{display:block;height:5px;border-radius:9px;background:#232422;overflow:hidden}.nd-sum u{display:block;height:100%;border-radius:9px}
-.nd-plain{background:#171817;border:1px solid #2a2c29;border-radius:20px;padding:14px;font-size:13px;color:#8b8f88;margin-bottom:18px}
-.nd-plain b{color:#f4f5f0;font-size:16px}.nd-plain button{margin-left:8px;border:0;background:none;color:#c8ff00;font-weight:700;font-size:13px}
+.nd-sum span{display:block;height:5px;border-radius:9px;background:#212522;overflow:hidden}.nd-sum u{display:block;height:100%;border-radius:9px}
+.nd-plain{background:#181b19;border:1px solid #2a2f2b;border-radius:20px;padding:14px;font-size:13px;color:#8b8f88;margin-bottom:18px}
+.nd-plain b{color:#f4f5f0;font-size:16px}.nd-plain button{margin-left:8px;border:0;background:none;color:#6fcf8d;font-weight:700;font-size:13px}
 .nd-gh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
-.nd-time{background:#232422;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:700}
+.nd-time{background:#212522;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:700}
 .nd-tot{font-size:12px;font-weight:700}.nd-tot em{font-style:normal;color:#8b8f88;margin-left:10px;font-weight:600}
-.nd-item{display:flex;align-items:center;gap:12px;background:#171817;border:1px solid #2a2c29;border-radius:20px;padding:11px 12px;margin-bottom:8px}
-.nd-emo{width:42px;height:42px;border-radius:99px;background:#232422;display:grid;place-items:center;font-size:21px;flex:none}
+.nd-item{display:flex;align-items:center;gap:12px;background:#181b19;border:1px solid #2a2f2b;border-radius:20px;padding:11px 12px;margin-bottom:8px}
+.nd-emo{width:42px;height:42px;border-radius:99px;background:#212522;display:grid;place-items:center;font-size:21px;flex:none}
 .nd-info{flex:1;min-width:0}.nd-info strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nd-info small{display:block;font-size:11px;color:#8b8f88;margin-top:2px}
-.nd-x{width:30px;height:30px;border-radius:99px;border:0;background:#232422;color:#8b8f88;font-size:18px}
-.nd-water{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 14px;border-radius:20px;background:#171817;border:1px solid #2a2c29;font-size:13px}
-.nd-water button{width:32px;height:32px;border-radius:99px;border:0;background:#232422;color:#c8ff00;font-size:18px}
+.nd-x{width:30px;height:30px;border-radius:99px;border:0;background:#212522;color:#8b8f88;font-size:18px}
+.nd-water{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 14px;border-radius:20px;background:#181b19;border:1px solid #2a2f2b;font-size:13px}
+.nd-water button{width:32px;height:32px;border-radius:99px;border:0;background:#212522;color:#6fcf8d;font-size:18px}
 .nd-actions{display:flex;gap:10px;margin-top:16px}.nd-actions .nutrition-primary-btn{flex:1;padding:14px}
-.nd-scan{padding:0 20px;border-radius:99px;border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-weight:700}
+.nd-scan{padding:0 20px;border-radius:99px;border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-weight:700}
 #nutrition-add-panel{margin-top:16px;scroll-margin-top:84px}
 </style>
 <style id="nutrition-plans-styles">
 .nd-mac{text-align:right;flex:none}.nd-mac b{display:block;font-size:13px}.nd-mac span{font-size:10px;color:#8b8f88;white-space:nowrap}
 .nd-water button{margin-left:6px}.nd-plain p{margin:8px 0 0;font-size:12px}
-.pl-card{background:#171817;border:1px solid #2a2c29;border-radius:26px;padding:18px;margin-top:14px}
+.pl-card{background:#181b19;border:1px solid #2a2f2b;border-radius:26px;padding:18px;margin-top:14px}
 .pl-card h3{font-size:16px;font-weight:800;margin:0 0 4px}.pl-card>small{color:#8b8f88;font-size:12px}
-.pl-tot{font:700 12px Inter,sans-serif;margin:12px 0 0;color:#c8ff00}
+.pl-tot{font:700 12px Inter,sans-serif;margin:12px 0 0;color:#6fcf8d}
 .pl-meal{margin-top:14px}.pl-meal-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
-.pl-add{border:0;border-radius:99px;background:#232422;color:#c8ff00;padding:6px 12px;font-size:11px;font-weight:700}
+.pl-add{border:0;border-radius:99px;background:#212522;color:#6fcf8d;padding:6px 12px;font-size:11px;font-weight:700}
 .pl-meal ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}.pl-meal li{padding:3px 0;color:#d6d9cf}.pl-meal li small{color:#8b8f88}
 </style>
 <script id="nutrition-app-logic">
@@ -3028,9 +3028,9 @@ function saveNutritionGoal(){const v=id=>document.getElementById(id).value;const
 function logNutritionWeight(){const w=+document.getElementById('nw-input').value;if(!(w>30&&w<300)){nutritionToast('Enter your weight in kg.');return}nutritionData.weights=nutritionData.weights||{};nutritionData.weights[nutritionDateKey(new Date())]=w;saveNutritionData();nutritionToast('Weight logged.');renderNutritionAll()}
 function nutritionExpenditure(){const tr=nutritionTrend(),start=new Date();start.setDate(start.getDate()-14);const sk=nutritionDateKey(start);const win=tr.filter(x=>x.k>=sk);if(win.length<4)return{need:'Log your weight on at least 4 days in two weeks.'};const span=(new Date(win[win.length-1].k)-new Date(win[0].k))/864e5;if(span<7)return{need:'Your weigh-ins need to span at least a week.'};const days=Object.keys(nutritionData.days).filter(k=>k>=sk&&nutritionData.days[k].length);if(days.length<7)return{need:'Log food on at least 7 of the last 14 days.'};const avg=days.reduce((a,k)=>a+nutritionTotals(nutritionData.days[k]).kcal,0)/days.length;const est=avg-(win[win.length-1].t-win[0].t)*7700/span;return{est:Math.round(Math.min(4500,Math.max(1200,est))/10)*10,avg:Math.round(avg)}}
 function applyNutritionExpenditure(){const e=nutritionExpenditure();if(!e.est||!nutritionData.goal)return;nutritionData.goal=nutritionBuild({...nutritionData.goal,tdee:e.est});saveNutritionData();nutritionToast('Budget updated from your trend.');renderNutritionAll()}
-function renderNutritionBudget(){const el=document.getElementById('nutrition-budget');if(!el)return;const g=nutritionData.goal;if(!g){el.innerHTML='<section class="nutrition-panel nb"><p class="nutrition-eyebrow">DAILY BUDGET</p><h2>Set your daily targets</h2><p class="nutrition-library-note">Get a calorie and macro budget that adapts to your weight trend.</p><button class="nutrition-primary-btn" onclick="showNutritionView(\'plan\')">Set targets</button></section>';return}const t=nutritionTotals(nutritionDay(nutritionDateKey(new Date())));const left=Math.round(g.kcal-t.kcal),C=339.3,pct=Math.min(1,t.kcal/g.kcal);const bar=(n,v,m,c)=>`<div class="nb-m"><span>${n}</span><i><b style="width:${Math.min(100,v/m*100)}%;background:${c}"></b></i><em>${Math.round(v)}/${m}g</em></div>`;el.innerHTML=`<section class="nutrition-panel nb"><div class="nb-hero"><div class="nb-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#232422" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="${left<0?'#ff5a4f':'#c8ff00'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 60 60)"/></svg><div class="nb-c"><strong>${Math.abs(left).toLocaleString()}</strong><small>kcal ${left<0?'over':'left'}</small></div></div><div class="nb-side"><div><span>Budget</span><b>${g.kcal.toLocaleString()}</b></div><div><span>Eaten</span><b>${Math.round(t.kcal).toLocaleString()}</b></div></div></div>${bar('Protein',t.p,g.p,'#c8ff00')}${bar('Carbs',t.c,g.c,'#ffd23f')}${bar('Fat',t.f,g.f,'#ff5a4f')}</section>`}
+function renderNutritionBudget(){const el=document.getElementById('nutrition-budget');if(!el)return;const g=nutritionData.goal;if(!g){el.innerHTML='<section class="nutrition-panel nb"><p class="nutrition-eyebrow">DAILY BUDGET</p><h2>Set your daily targets</h2><p class="nutrition-library-note">Get a calorie and macro budget that adapts to your weight trend.</p><button class="nutrition-primary-btn" onclick="showNutritionView(\'plan\')">Set targets</button></section>';return}const t=nutritionTotals(nutritionDay(nutritionDateKey(new Date())));const left=Math.round(g.kcal-t.kcal),C=339.3,pct=Math.min(1,t.kcal/g.kcal);const bar=(n,v,m,c)=>`<div class="nb-m"><span>${n}</span><i><b style="width:${Math.min(100,v/m*100)}%;background:${c}"></b></i><em>${Math.round(v)}/${m}g</em></div>`;el.innerHTML=`<section class="nutrition-panel nb"><div class="nb-hero"><div class="nb-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#212522" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="${left<0?'#ff5a4f':'#6fcf8d'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 60 60)"/></svg><div class="nb-c"><strong>${Math.abs(left).toLocaleString()}</strong><small>kcal ${left<0?'over':'left'}</small></div></div><div class="nb-side"><div><span>Budget</span><b>${g.kcal.toLocaleString()}</b></div><div><span>Eaten</span><b>${Math.round(t.kcal).toLocaleString()}</b></div></div></div>${bar('Protein',t.p,g.p,'#6fcf8d')}${bar('Carbs',t.c,g.c,'#ffd23f')}${bar('Fat',t.f,g.f,'#ff5a4f')}</section>`}
 function renderNutritionPlanView(){const el=document.getElementById('nutrition-view-plan');if(!el)return;const head='<div class="nutrition-page-heading"><p class="nutrition-eyebrow">TARGETS AND WEIGHT</p><h1>Your plan.</h1></div>';const g=nutritionData.goal||{},tr=nutritionTrend(),e=nutritionExpenditure();const sel=(id,o,c)=>`<select id="${id}">${o.map(([v,l])=>`<option value="${v}"${String(c)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`;
-const pts=tr.slice(-30);let chart='<p class="nutrition-empty">Log your weight on a few days to see your trend.</p>';if(pts.length>1){const mn=Math.min(...pts.map(x=>Math.min(x.w,x.t)))-.5,mx=Math.max(...pts.map(x=>Math.max(x.w,x.t)))+.5,X=i=>8+i*304/(pts.length-1),Y=v=>102-(v-mn)/(mx-mn)*92;chart=`<svg viewBox="0 0 320 110" class="nb-chart">${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.w)}" r="2.5" fill="#8b8f88"/>`).join('')}<polyline fill="none" stroke="#c8ff00" stroke-width="3" stroke-linejoin="round" points="${pts.map((x,i)=>X(i)+','+Y(x.t)).join(' ')}"/></svg>`}
+const pts=tr.slice(-30);let chart='<p class="nutrition-empty">Log your weight on a few days to see your trend.</p>';if(pts.length>1){const mn=Math.min(...pts.map(x=>Math.min(x.w,x.t)))-.5,mx=Math.max(...pts.map(x=>Math.max(x.w,x.t)))+.5,X=i=>8+i*304/(pts.length-1),Y=v=>102-(v-mn)/(mx-mn)*92;chart=`<svg viewBox="0 0 320 110" class="nb-chart">${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.w)}" r="2.5" fill="#8b8f88"/>`).join('')}<polyline fill="none" stroke="#6fcf8d" stroke-width="3" stroke-linejoin="round" points="${pts.map((x,i)=>X(i)+','+Y(x.t)).join(' ')}"/></svg>`}
 const last=tr[tr.length-1];
 el.innerHTML=head+`<div class="nutrition-panel"><p class="nutrition-eyebrow">WEIGHT TREND</p><h2>${last?last.t.toFixed(1)+' kg':'No weigh-ins yet'}</h2>${chart}<div class="nb-row"><input id="nw-input" type="number" step="0.1" placeholder="Today's weight (kg)" value=""><button class="nutrition-primary-btn" onclick="logNutritionWeight()">Log weight</button></div><p class="nutrition-library-note">Dots are daily weigh-ins; the line smooths out water and meal noise.</p></div>
 <div class="nutrition-panel"><p class="nutrition-eyebrow">ADAPTIVE EXPENDITURE</p>${e.est?`<h2>~${e.est.toLocaleString()} kcal/day</h2><p class="nutrition-library-note">Worked out from your average intake (${e.avg.toLocaleString()} kcal) and how your trend weight moved over the last two weeks.</p>${g.kcal?'<button class="nutrition-primary-btn" onclick="applyNutritionExpenditure()">Update my budget</button>':''}`:`<h2>Still learning</h2><p class="nutrition-library-note">${e.need}</p>`}</div>
@@ -3185,7 +3185,7 @@ function renderNutritionDiary(){
   document.getElementById('nd-week').innerHTML=wk;
   const water=Number(nutritionData.water[key]||0);let sum;
   if(minor){const unk=nutritionAgeUnknown();sum=`<div class="nd-plain"><b>${items.length}</b> foods logged<p>${unk?'Add your age to see calories and macros.':'Calories and macros are hidden on accounts under 18.'}</p>${unk?'<div class="ns-row"><input id="nd-age" type="number" min="13" max="100" placeholder="Your age"><button class="nutrition-primary-btn" onclick="saveNutritionAge()">Save</button></div>':''}</div>`}
-  else if(g){const row=(l,v,m,c)=>`<div><small>${l}</small><b>${Math.round(v)}</b><em>of ${m}</em><span><u style="width:${Math.min(100,v/m*100)}%;background:${c}"></u></span></div>`;sum=`<div class="nd-sum">${row('Cal',t.kcal,g.kcal,'#c8ff00')}${row('Protein',t.p,g.p,'#ff7a59')}${row('Fat',t.f,g.f,'#ffd23f')}${row('Carbs',t.c,g.c,'#4ade80')}</div>`}
+  else if(g){const row=(l,v,m,c)=>`<div><small>${l}</small><b>${Math.round(v)}</b><em>of ${m}</em><span><u style="width:${Math.min(100,v/m*100)}%;background:${c}"></u></span></div>`;sum=`<div class="nd-sum">${row('Cal',t.kcal,g.kcal,'#6fcf8d')}${row('Protein',t.p,g.p,'#ff7a59')}${row('Fat',t.f,g.f,'#ffd23f')}${row('Carbs',t.c,g.c,'#4ade80')}</div>`}
   else sum=`<div class="nd-plain"><b>${Math.round(t.kcal).toLocaleString()}</b> kcal · P ${Math.round(t.p)} · F ${Math.round(t.f)} · C ${Math.round(t.c)}<button onclick="showNutritionView('plan')">Set targets</button></div>`;
   document.getElementById('nutrition-diary-summary').innerHTML=sum;
   const groups={};items.forEach((x,i)=>{const tl=nutritionTimeLabel(x);(groups[tl.h]=groups[tl.h]||{label:tl.label,rows:[]}).rows.push({...x,_i:i})});
@@ -3283,7 +3283,7 @@ window.renderNutritionAll = renderNutritionAll;
 .pw-day{position:relative;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:9px 0 7px;font-size:12px;font-weight:800;text-align:center;line-height:1.25;min-height:46px}
 .pw-day small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px}
 .pw-day.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}.pw-day.on small{color:var(--lime-ink)}
-.pw-day.today:not(.on){box-shadow:0 0 0 2px rgba(200,255,0,.45)}
+.pw-day.today:not(.on){box-shadow:0 0 0 2px rgba(111,207,141,.45)}
 .pw-day.rest:not(.on){opacity:.8}
 .pw-day.done::after{content:"✓";position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid var(--surface)}
 .pw-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
@@ -3333,7 +3333,7 @@ window.renderNutritionAll = renderNutritionAll;
 .pw-act-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
 .pw-act-head span{color:var(--muted);font-size:12px;white-space:nowrap}
 .pw-hist{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:16px;padding:9px 12px;font-size:12px;color:var(--ink)}
-.pw-hist.sel{border-color:rgba(200,255,0,.5)}
+.pw-hist.sel{border-color:rgba(111,207,141,.5)}
 .pw-hist small{display:block;color:var(--muted);font-size:11px}
 .pw-hist button{border:0;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
 .pw-hist button.del{color:#ff8a8a}
@@ -3761,14 +3761,14 @@ window.renderNutritionAll = renderNutritionAll;
   const isRide = sport => /bik|cycl|ride/i.test(sport || '');
   function maxHr() { const a = Number(profile().age); return a >= 13 && a <= 100 ? 220 - a : 190; }
   const ZONES = [
-    ['Resting', '#6d726b'], ['Warm-up', '#9bbf2a'], ['Easy', '#c8ff00'], ['Aerobic', '#ffd23f'], ['Hard', '#ff8a3d'], ['Max effort', '#ff4d4d']
+    ['Resting', '#6d726b'], ['Warm-up', '#9bbf2a'], ['Easy', '#6fcf8d'], ['Aerobic', '#ffd23f'], ['Hard', '#ff8a3d'], ['Max effort', '#ff4d4d']
   ];
   function zoneFor(bpm) { const r = bpm / maxHr(); const i = r < .5 ? 0 : r < .6 ? 1 : r < .7 ? 2 : r < .8 ? 3 : r < .9 ? 4 : 5; return { name: ZONES[i][0], color: ZONES[i][1], pct: Math.round(r * 100) }; }
   function spark(values, extra) {
     if (!values || values.length < 2) return '';
     const lo = Math.min(...values), hi = Math.max(...values), span = Math.max(1, hi - lo);
     const pts = values.map((v, i) => (i / (values.length - 1) * 300).toFixed(1) + ',' + (56 - (v - lo) / span * 52).toFixed(1)).join(' ');
-    return `<svg class="pw-spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Heart rate over time${extra || ''}"><polyline fill="none" stroke="#c8ff00" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
+    return `<svg class="pw-spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Heart rate over time${extra || ''}"><polyline fill="none" stroke="#6fcf8d" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
   }
   function setWatchMsg(t) { watchMsg = t || ''; const el = $('watch-msg'); if (el) el.textContent = watchMsg; }
   function setImportMsg(t) { importMsg = t || ''; const el = $('watch-import-msg'); if (el) el.textContent = importMsg; }
@@ -3923,8 +3923,8 @@ window.renderNutritionAll = renderNutritionAll;
     if (!window.L || typeof exploreMap === 'undefined' || !exploreMap || !a.track || a.track.length < 2) return false;
     if (trackLayer) trackLayer.remove();
     trackLayer = L.layerGroup().addTo(exploreMap);
-    const line = L.polyline(a.track, { color: '#c8ff00', weight: 5, opacity: .95 }).addTo(trackLayer);
-    const dot = (pt, c, t) => L.circleMarker(pt, { radius: 7, color: '#0b0c0b', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(t).addTo(trackLayer);
+    const line = L.polyline(a.track, { color: '#6fcf8d', weight: 5, opacity: .95 }).addTo(trackLayer);
+    const dot = (pt, c, t) => L.circleMarker(pt, { radius: 7, color: '#111312', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(t).addTo(trackLayer);
     dot(a.track[0], '#22c55e', 'Start'); dot(a.track[a.track.length - 1], '#ef4444', 'Finish');
     exploreMap.invalidateSize(); exploreMap.fitBounds(line.getBounds(), { padding: [30, 30] });
     if (scroll) { const m = $('run-map'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -4048,7 +4048,7 @@ window.renderNutritionAll = renderNutritionAll;
     if (!card || card.querySelector('#tf-health-connect-btn')) return;
     const title = Array.from(card.querySelectorAll('.pw-title')).find(x => /Daily health log/i.test(x.textContent || ''));
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'margin:12px 0;padding:12px;border:1px solid rgba(200,255,0,.28);border-radius:14px;background:rgba(200,255,0,.045)';
+    wrap.style.cssText = 'margin:12px 0;padding:12px;border:1px solid rgba(111,207,141,.28);border-radius:14px;background:rgba(111,207,141,.045)';
     wrap.innerHTML = '<p class="pw-title" style="font-size:15px;margin:0 0 5px">HONOR Watch / Android sync</p>' +
       '<p class="pw-sub" style="margin:0 0 10px">Sync steps, sleep and resting heart rate from Android Health Connect. This button appears in the Android app.</p>' +
       '<button type="button" id="tf-health-connect-btn" class="pw-btn" onclick="syncTechFitnessHealthConnect()">Sync from Android Health Connect</button>' +
@@ -4118,26 +4118,26 @@ window.renderNutritionAll = renderNutritionAll;
 
 <!-- ==================== NUTRITION: PHASE PLANNER + CREATINE GUIDE ==================== -->
 <style id="nutrition-phase-styles">
-.ph-bar{height:8px;border-radius:99px;background:#232422;overflow:hidden;margin:10px 0 6px}
-.ph-bar i{display:block;height:100%;background:#c8ff00;border-radius:99px}
+.ph-bar{height:8px;border-radius:99px;background:#212522;overflow:hidden;margin:10px 0 6px}
+.ph-bar i{display:block;height:100%;background:#6fcf8d;border-radius:99px}
 .ph-sub{font-size:12px;line-height:1.5;color:#8b8f88;margin:6px 0 0}
 .ph-list{display:grid;gap:7px;padding:0;margin:12px 0;list-style:none}
 .ph-list li{position:relative;padding-left:16px;font-size:12.5px;line-height:1.5;color:#c9cdc4}
-.ph-list li::before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;border-radius:50%;background:#c8ff00}
+.ph-list li::before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;border-radius:50%;background:#6fcf8d}
 .ph-note{font-size:12px;line-height:1.5;color:#ffd27a;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.25);border-radius:16px;padding:10px 12px;margin:10px 0}
-.ph-ok{font-size:12.5px;line-height:1.5;color:#e6f7a8;background:rgba(200,255,0,.1);border:1px solid rgba(200,255,0,.25);border-radius:16px;padding:10px 12px;margin:10px 0}
+.ph-ok{font-size:12.5px;line-height:1.5;color:#e6f7a8;background:rgba(111,207,141,.1);border:1px solid rgba(111,207,141,.25);border-radius:16px;padding:10px 12px;margin:10px 0}
 .ph-row{display:flex;gap:8px;margin-top:10px}
 .ph-row>*{flex:1}
-.ph-ghost{border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-weight:700;border-radius:999px;padding:12px 14px;font-size:13px}
+.ph-ghost{border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-weight:700;border-radius:999px;padding:12px 14px;font-size:13px}
 .ph-opts{display:grid;gap:10px;margin-top:12px}
-.ph-opt{background:#232422;border-radius:20px;padding:14px}
+.ph-opt{background:#212522;border-radius:20px;padding:14px}
 .ph-opt h3{font-size:14px;font-weight:800;margin:0 0 4px;color:#f4f5f0}
 .ph-opt p{font-size:12px;line-height:1.5;color:#8b8f88;margin:0 0 10px}
-.ph-dose{background:#232422;border-radius:20px;padding:14px;margin-top:12px}
-.ph-dose b{display:block;font-size:20px;color:#c8ff00;margin-bottom:2px}
+.ph-dose{background:#212522;border-radius:20px;padding:14px;margin-top:12px}
+.ph-dose b{display:block;font-size:20px;color:#6fcf8d;margin-bottom:2px}
 .ph-dots{display:flex;gap:6px;margin-top:10px}
-.ph-dots span{width:28px;height:28px;border-radius:50%;background:#232422;display:grid;place-items:center;font-size:10px;font-weight:700;color:#8b8f88}
-.ph-dots span.on{background:#c8ff00;color:#0b0c0b}
+.ph-dots span{width:28px;height:28px;border-radius:50%;background:#212522;display:grid;place-items:center;font-size:10px;font-weight:700;color:#8b8f88}
+.ph-dots span.on{background:#6fcf8d;color:#111312}
 .ph-input{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .ph-input input{width:100%}
 .nutrition-panel,.nutrition-panel *{box-sizing:border-box}
@@ -4359,13 +4359,13 @@ window.renderNutritionAll = renderNutritionAll;
 <!-- ==================== CUSTOM CALORIE TARGET + CUSTOM TIMER ==================== -->
 <style id="targets-timer-styles">
 .ct-stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:12px 0 4px}
-.ct-stepper button{height:48px;border-radius:16px;border:1px solid #2a2c29;background:#232422;color:#c8ff00;font-size:22px;font-weight:700}
-.nutrition-app .nutrition-panel .ct-stepper input{width:100%;min-width:0;height:48px;text-align:center;font-size:24px;font-weight:800;color:#c8ff00;padding:0 8px}
-.ct-est{margin:12px 0;background:#232422;border-radius:18px;padding:12px 14px}
+.ct-stepper button{height:48px;border-radius:16px;border:1px solid #2a2f2b;background:#212522;color:#6fcf8d;font-size:22px;font-weight:700}
+.nutrition-app .nutrition-panel .ct-stepper input{width:100%;min-width:0;height:48px;text-align:center;font-size:24px;font-weight:800;color:#6fcf8d;padding:0 8px}
+.ct-est{margin:12px 0;background:#212522;border-radius:18px;padding:12px 14px}
 .ct-est summary{font-weight:700;font-size:13px;cursor:pointer;color:#f4f5f0}
 .ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ct-chips button{border:1px solid #2a2c29;background:#171817;color:#f4f5f0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}
-.ct-chips button:active{background:#c8ff00;color:#0b0c0b}
+.ct-chips button{border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}
+.ct-chips button:active{background:#6fcf8d;color:#111312}
 #ct-panel,#ct-panel *{box-sizing:border-box}
 </style>
 
@@ -4531,36 +4531,36 @@ window.renderNutritionAll = renderNutritionAll;
 
 <!-- ==================== CUSTOM DISH BUILDER (choose ingredients, app adds up the nutrition) ==================== -->
 <style id="dish-builder-styles">
-.cf-seg{display:flex;background:#232422;border-radius:999px;padding:3px;gap:2px;margin:4px 0 12px}
+.cf-seg{display:flex;background:#212522;border-radius:999px;padding:3px;gap:2px;margin:4px 0 12px}
 .cf-seg button{flex:1;border:0;background:transparent;color:#8b8f88;font-weight:700;font-size:12px;padding:9px 6px;border-radius:999px}
-.cf-seg button.on{background:#c8ff00;color:#0b0c0b}
+.cf-seg button.on{background:#6fcf8d;color:#111312}
 #cf-builder,#cf-builder *{box-sizing:border-box}
 #cf-builder{display:grid;gap:12px}
 .cf-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b8f88;margin:0 0 6px}
 .cf-res{display:grid;gap:6px;max-height:260px;overflow:auto}
-.cf-res-row,.cf-line{display:flex;align-items:center;gap:10px;background:#232422;border-radius:16px;padding:9px 12px}
+.cf-res-row,.cf-line{display:flex;align-items:center;gap:10px;background:#212522;border-radius:16px;padding:9px 12px}
 .cf-res-row>div,.cf-line>div.cf-info{flex:1;min-width:0}
 .cf-res-row strong,.cf-line strong{display:block;font-size:13px;color:#f4f5f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-res-row small,.cf-line small{display:block;font-size:11px;color:#8b8f88}
-.cf-res-row button.add{border:0;background:#2a392c;color:#c8ff00;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
+.cf-res-row button.add{border:0;background:#2a392c;color:#6fcf8d;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
 .cf-qty{display:flex;align-items:center;gap:4px}
-.cf-qty button{width:28px;height:28px;border-radius:50%;border:0;background:#171817;color:#c8ff00;font-size:16px;font-weight:700}
+.cf-qty button{width:28px;height:28px;border-radius:50%;border:0;background:#181b19;color:#6fcf8d;font-size:16px;font-weight:700}
 .nutrition-app .nutrition-panel .cf-qty input{width:54px;padding:6px 4px;text-align:center;font-size:13px;border-radius:10px}
 .cf-line .x{border:0;background:transparent;color:#8b8f88;font-size:18px;padding:0 2px}
 .cf-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cf-two input{width:100%;min-width:0}
 .cf-two label{font-size:11px;color:#8b8f88;font-weight:700;display:block;margin-bottom:4px}
-.cf-total{background:#232422;border-radius:20px;padding:14px}
-.cf-total b{display:block;font-size:22px;color:#c8ff00}
+.cf-total{background:#212522;border-radius:20px;padding:14px}
+.cf-total b{display:block;font-size:22px;color:#6fcf8d}
 .cf-total .row{display:flex;gap:14px;margin-top:6px;font-size:12px;color:#c9cdc4;flex-wrap:wrap}
 .cf-total .sub{font-size:11px;color:#8b8f88;margin-top:8px;line-height:1.5}
 .cf-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cf-actions .nutrition-primary-btn{padding:13px}
-.cf-saved{display:flex;align-items:center;gap:8px;border:1px solid #2a2c29;border-radius:16px;padding:9px 12px}
+.cf-saved{display:flex;align-items:center;gap:8px;border:1px solid #2a2f2b;border-radius:16px;padding:9px 12px}
 .cf-saved>div{flex:1;min-width:0}
 .cf-saved strong{display:block;font-size:13px;color:#f4f5f0}
 .cf-saved small{font-size:11px;color:#8b8f88}
-.cf-saved button{border:0;background:#232422;color:#f4f5f0;font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px}
+.cf-saved button{border:0;background:#212522;color:#f4f5f0;font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px}
 .cf-saved button.del{color:#ff8a8a}
 .cf-empty{font-size:12px;color:#8b8f88;text-align:center;padding:8px}
 </style>
@@ -4779,19 +4779,19 @@ window.renderNutritionAll = renderNutritionAll;
 <style id="barcode-teach-styles">
 .ns-row .nutrition-primary-btn{width:auto;flex:0 0 auto;padding:0 18px;min-height:46px}
 .ns-row input{flex:1 1 auto;width:auto;min-width:0}
-.ns-hint{font-size:12px;line-height:1.5;color:#c9cdc4;background:rgba(200,255,0,.07);border:1px solid rgba(200,255,0,.2);border-radius:16px;padding:10px 12px;margin:10px 0 0}
-.ns-hint b{color:#c8ff00}
-.ns-ok{font-size:12px;line-height:1.5;color:#e6f7a8;background:rgba(200,255,0,.1);border:1px solid rgba(200,255,0,.25);border-radius:14px;padding:8px 12px;margin:10px 0}
+.ns-hint{font-size:12px;line-height:1.5;color:#c9cdc4;background:rgba(111,207,141,.07);border:1px solid rgba(111,207,141,.2);border-radius:16px;padding:10px 12px;margin:10px 0 0}
+.ns-hint b{color:#6fcf8d}
+.ns-ok{font-size:12px;line-height:1.5;color:#e6f7a8;background:rgba(111,207,141,.1);border:1px solid rgba(111,207,141,.25);border-radius:14px;padding:8px 12px;margin:10px 0}
 .ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.ns-card input.ns-f{width:100%;background:#232422;color:#f4f5f0;border:1px solid #2a2c29;border-radius:16px;padding:12px;font-size:14px;margin-top:8px}
+.ns-card input.ns-f{width:100%;background:#212522;color:#f4f5f0;border:1px solid #2a2f2b;border-radius:16px;padding:12px;font-size:14px;margin-top:8px}
 .ns-card label.ns-l{display:block;font-size:11px;font-weight:700;color:#8b8f88;margin:12px 0 0;letter-spacing:.04em;text-transform:uppercase}
 .ns-card .ns-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.ns-unit{display:flex;background:#232422;border-radius:999px;padding:3px;gap:2px;margin-top:8px}
+.ns-unit{display:flex;background:#212522;border-radius:999px;padding:3px;gap:2px;margin-top:8px}
 .ns-unit button{flex:1;border:0;background:transparent;color:#8b8f88;font-weight:700;font-size:12px;padding:8px 6px;border-radius:999px}
-.ns-unit button.on{background:#c8ff00;color:#0b0c0b}
-.ns-ghost{border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-weight:700;border-radius:999px;padding:12px;font-size:13px}
+.ns-unit button.on{background:#6fcf8d;color:#111312}
+.ns-ghost{border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-weight:700;border-radius:999px;padding:12px;font-size:13px}
 .ns-mine summary{cursor:pointer;font-size:12px;font-weight:700;color:#c9cdc4;margin-top:10px}
-.ns-mine-row{display:flex;align-items:center;gap:8px;background:#171817;border:1px solid #2a2c29;border-radius:14px;padding:8px 12px;margin-top:6px;font-size:13px}
+.ns-mine-row{display:flex;align-items:center;gap:8px;background:#181b19;border:1px solid #2a2f2b;border-radius:14px;padding:8px 12px;margin-top:6px;font-size:13px}
 .ns-mine-row div{flex:1;min-width:0}.ns-mine-row small{display:block;color:#8b8f88;font-size:11px}
 .ns-mine-row button{border:0;background:transparent;color:#ff8a8a;font-size:16px}
 </style>
@@ -4907,11 +4907,11 @@ window.renderNutritionAll = renderNutritionAll;
 
 <!-- ==================== UPDATE CHECKER ==================== -->
 <style id="update-styles">
-#tf-update{position:fixed;top:max(env(safe-area-inset-top,0px),10px);left:10px;right:10px;max-width:520px;margin:0 auto;z-index:99990;display:flex;align-items:center;gap:10px;background:#171817;color:#f4f5f0;border:1px solid rgba(200,255,0,.5);border-radius:20px;padding:12px 12px 12px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 4px rgba(200,255,0,.08);font-family:Inter,system-ui,sans-serif;animation:tfuIn .45s cubic-bezier(.2,1.2,.4,1) both}
+#tf-update{position:fixed;top:max(env(safe-area-inset-top,0px),10px);left:10px;right:10px;max-width:520px;margin:0 auto;z-index:99990;display:flex;align-items:center;gap:10px;background:#181b19;color:#f4f5f0;border:1px solid rgba(111,207,141,.5);border-radius:20px;padding:12px 12px 12px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 4px rgba(111,207,141,.08);font-family:Inter,system-ui,sans-serif;animation:tfuIn .45s cubic-bezier(.2,1.2,.4,1) both}
 #tf-update .tfu-text{flex:1;min-width:0}
-#tf-update strong{display:block;font-size:13px;font-weight:800;color:#c8ff00}
+#tf-update strong{display:block;font-size:13px;font-weight:800;color:#6fcf8d}
 #tf-update span{display:block;font-size:12px;line-height:1.4;color:#c9cdc4;margin-top:2px}
-#tf-update .tfu-go{border:0;background:#c8ff00;color:#0b0c0b;font-weight:800;font-size:13px;border-radius:999px;padding:10px 14px;white-space:nowrap}
+#tf-update .tfu-go{border:0;background:#6fcf8d;color:#111312;font-weight:800;font-size:13px;border-radius:999px;padding:10px 14px;white-space:nowrap}
 #tf-update .tfu-go[disabled]{opacity:.6}
 #tf-update .tfu-x{border:0;background:transparent;color:#8b8f88;font-size:20px;line-height:1;padding:4px 6px}
 #tf-update.out{animation:tfuOut .25s ease forwards}
@@ -5024,70 +5024,70 @@ window.renderNutritionAll = renderNutritionAll;
 <!-- ==================== EXERCISE GUIDE + FORM COACH ==================== -->
 <style id="coach-styles">
 body.ec-lock{overflow:hidden}
-.ec-overlay{position:fixed;inset:0;z-index:9500;background:#0b0c0b;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Inter,system-ui,sans-serif;color:#f4f5f0;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.ec-overlay{position:fixed;inset:0;z-index:9500;background:#111312;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Inter,system-ui,sans-serif;color:#f4f5f0;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 #ec-coach{z-index:9600}
 .ec-overlay,.ec-overlay *{box-sizing:border-box}
 .ec-sheet{max-width:560px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:14px}
 .ec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.ec-eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#c8ff00;margin:0}
+.ec-eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6fcf8d;margin:0}
 .ec-title{font-size:22px;font-weight:800;margin:2px 0 0;line-height:1.2}
-.ec-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #2a2c29;background:#171817;color:#f4f5f0;font-size:24px;line-height:1}
+.ec-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-size:24px;line-height:1}
 .ec-h3{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8b8f88;margin:6px 0 0}
-.ec-figcard{background:#171817;border:1px solid #2a2c29;border-radius:26px;padding:12px;display:grid;gap:8px}
+.ec-figcard{background:#181b19;border:1px solid #2a2f2b;border-radius:26px;padding:12px;display:grid;gap:8px}
 .ec-fig svg{width:100%;height:auto;max-height:300px;display:block}
 .ec-figcard.small .ec-fig svg{max-height:190px}
 .ec-figbar{display:flex;gap:8px;justify-content:center}
 .ec-cap{font-size:12px;color:#8b8f88;text-align:center;margin:0}
-.ec-chip{border:1px solid #2a2c29;background:#232422;color:#f4f5f0;font-weight:700;font-size:13px;border-radius:999px;padding:10px 16px;min-height:44px}
-.ec-overlay .ec-chip.on{background:#c8ff00!important;color:#0b0c0b!important;border-color:#c8ff00!important}
+.ec-chip{border:1px solid #2a2f2b;background:#212522;color:#f4f5f0;font-weight:700;font-size:13px;border-radius:999px;padding:10px 16px;min-height:44px}
+.ec-overlay .ec-chip.on{background:#6fcf8d!important;color:#111312!important;border-color:#6fcf8d!important}
 .ec-steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.5;color:#e2e5dc}
-.ec-steps li::marker{color:#c8ff00;font-weight:800}
+.ec-steps li::marker{color:#6fcf8d;font-weight:800}
 .ec-mist{display:grid;gap:8px}
-.ec-mist div{background:#171817;border:1px solid #2a2c29;border-radius:18px;padding:12px 14px;display:grid;gap:3px;font-size:13px;line-height:1.5;color:#c9cdc4}
+.ec-mist div{background:#181b19;border:1px solid #2a2f2b;border-radius:18px;padding:12px 14px;display:grid;gap:3px;font-size:13px;line-height:1.5;color:#c9cdc4}
 .ec-mist b{color:#ffd27a;font-size:13px}
 .ec-note{font-size:13px;line-height:1.5;color:#ffd27a;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.25);border-radius:16px;padding:10px 14px;margin:0}
 .ec-sub{font-size:12px;line-height:1.5;color:#8b8f88;margin:0}
 .ec-foot{font-size:11px;line-height:1.5;color:#6d726b;margin:6px 0 0}
-.ec-btn{display:block;width:100%;min-height:48px;border-radius:999px;background:#c8ff00;color:#0b0c0b;font-weight:800;font-size:14px;padding:13px 16px;text-align:center;border:0;cursor:pointer;text-decoration:none}
-.ec-btn.ghost{background:transparent;color:#f4f5f0;border:1px solid #2a2c29}
+.ec-btn{display:block;width:100%;min-height:48px;border-radius:999px;background:#6fcf8d;color:#111312;font-weight:800;font-size:14px;padding:13px 16px;text-align:center;border:0;cursor:pointer;text-decoration:none}
+.ec-btn.ghost{background:transparent;color:#f4f5f0;border:1px solid #2a2f2b}
 .ec-btn.rec{background:#ff4d4d;color:#fff}
 .ec-btn[disabled]{opacity:.5}
 .ec-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ec-tips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .ec-tips li{font-size:13px;line-height:1.5;color:#c9cdc4;padding-left:18px;position:relative}
-.ec-tips li::before{content:"";position:absolute;left:3px;top:7px;width:7px;height:7px;border-radius:50%;background:#c8ff00}
-.ec-engine{font-size:12px;margin:0;color:#8b8f88}.ec-engine.ok{color:#c8ff00}.ec-engine.bad{color:#ffd27a}
+.ec-tips li::before{content:"";position:absolute;left:3px;top:7px;width:7px;height:7px;border-radius:50%;background:#6fcf8d}
+.ec-engine{font-size:12px;margin:0;color:#8b8f88}.ec-engine.ok{color:#6fcf8d}.ec-engine.bad{color:#ffd27a}
 .ec-err{font-size:13px;color:#ff8a8a;margin:0;min-height:0}
 .ec-stage{position:relative;width:100%;background:#000;border-radius:22px;overflow:hidden;aspect-ratio:3/4;max-height:68vh;margin:0 auto}
 .ec-stage video,.ec-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ec-stage.mirror video,.ec-stage.mirror canvas{transform:scaleX(-1)}
 .ec-stage canvas{pointer-events:none}
 .ec-sheet.review .ec-stage{aspect-ratio:3/4}
-.ec-count{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:900;color:#c8ff00;text-shadow:0 4px 30px rgba(0,0,0,.7);pointer-events:none}
+.ec-count{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:900;color:#6fcf8d;text-shadow:0 4px 30px rgba(0,0,0,.7);pointer-events:none}
 .ec-count.on{display:grid}
 .ec-statusrow{display:flex;gap:8px;flex-wrap:wrap}
-.ec-pill{font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;background:#232422;color:#c9cdc4}
-.ec-pill.ok{background:rgba(200,255,0,.16);color:#c8ff00}.ec-pill.wait{background:rgba(255,176,32,.14);color:#ffd27a}.ec-pill.bad{background:rgba(255,77,77,.14);color:#ff8a8a}
-.ec-bar{height:8px;border-radius:99px;background:#232422;overflow:hidden}.ec-bar i{display:block;height:100%;width:0;background:#c8ff00;transition:width .2s}
-.ec-score{display:flex;align-items:center;gap:16px;background:#171817;border:1px solid #2a2c29;border-radius:24px;padding:14px}
+.ec-pill{font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;background:#212522;color:#c9cdc4}
+.ec-pill.ok{background:rgba(111,207,141,.16);color:#6fcf8d}.ec-pill.wait{background:rgba(255,176,32,.14);color:#ffd27a}.ec-pill.bad{background:rgba(255,77,77,.14);color:#ff8a8a}
+.ec-bar{height:8px;border-radius:99px;background:#212522;overflow:hidden}.ec-bar i{display:block;height:100%;width:0;background:#6fcf8d;transition:width .2s}
+.ec-score{display:flex;align-items:center;gap:16px;background:#181b19;border:1px solid #2a2f2b;border-radius:24px;padding:14px}
 .ec-score h3{margin:0;font-size:17px}.ec-score p{margin:4px 0 0;font-size:13px;color:#8b8f88}
-.ec-ring{position:relative;width:86px;height:86px;flex:none;border-radius:50%;background:conic-gradient(#c8ff00 calc(var(--p) * 1%),#2a2c29 0);display:grid;place-items:center;align-content:center}
-.ec-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#171817}
-.ec-ring b,.ec-ring span{position:relative;line-height:1}.ec-ring b{font-size:26px;color:#c8ff00}.ec-ring span{font-size:10px;color:#8b8f88}
+.ec-ring{position:relative;width:86px;height:86px;flex:none;border-radius:50%;background:conic-gradient(#6fcf8d calc(var(--p) * 1%),#2a2f2b 0);display:grid;place-items:center;align-content:center}
+.ec-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#181b19}
+.ec-ring b,.ec-ring span{position:relative;line-height:1}.ec-ring b{font-size:26px;color:#6fcf8d}.ec-ring span{font-size:10px;color:#8b8f88}
 .ec-reps{display:flex;gap:8px;flex-wrap:wrap}
-.ec-rep{width:44px;height:44px;border-radius:50%;border:2px solid #2a2c29;background:#171817;color:#f4f5f0;font-weight:800}
-.ec-rep.good{border-color:#c8ff00}.ec-rep.warn{border-color:#ffb020}.ec-rep.bad{border-color:#ff4d4d}.ec-rep.sel{background:#232422;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.ec-rep{width:44px;height:44px;border-radius:50%;border:2px solid #2a2f2b;background:#181b19;color:#f4f5f0;font-weight:800}
+.ec-rep.good{border-color:#6fcf8d}.ec-rep.warn{border-color:#ffb020}.ec-rep.bad{border-color:#ff4d4d}.ec-rep.sel{background:#212522;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
 .ec-cards{display:grid;gap:8px}
-.ec-card{display:flex;gap:12px;border-radius:18px;padding:12px 14px;border:1px solid #2a2c29;background:#171817}
+.ec-card{display:flex;gap:12px;border-radius:18px;padding:12px 14px;border:1px solid #2a2f2b;background:#181b19}
 .ec-card .ic,.ec-card .ec-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
-.ec-card.good .ec-ic{background:#c8ff00;color:#0b0c0b}.ec-card.warn .ec-ic{background:#ffb020;color:#0b0c0b}.ec-card.bad .ec-ic{background:#ff4d4d;color:#fff}
+.ec-card.good .ec-ic{background:#6fcf8d;color:#111312}.ec-card.warn .ec-ic{background:#ffb020;color:#111312}.ec-card.bad .ec-ic{background:#ff4d4d;color:#fff}
 .ec-card.bad{border-color:rgba(255,77,77,.4)}.ec-card.warn{border-color:rgba(255,176,32,.35)}
-.ec-card b{font-size:14px;display:block}.ec-card small{display:block;font-size:12px;color:#8b8f88;margin-top:2px}.ec-card p{margin:6px 0 0;font-size:13px;line-height:1.5;color:#c9cdc4}.ec-card u{text-decoration:none;color:#c8ff00;font-weight:700}
-.ec-checks{display:grid;gap:8px}.ec-checks label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#c9cdc4;background:#171817;border:1px solid #2a2c29;border-radius:16px;padding:10px 12px}
-.ec-checks input{margin-top:3px;accent-color:#c8ff00;width:18px;height:18px;flex:none}
-.ec-play,.ec-mini{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(200,255,0,.45);background:rgba(200,255,0,.1);color:#c8ff00;font-size:12px;line-height:1;padding:0}
+.ec-card b{font-size:14px;display:block}.ec-card small{display:block;font-size:12px;color:#8b8f88;margin-top:2px}.ec-card p{margin:6px 0 0;font-size:13px;line-height:1.5;color:#c9cdc4}.ec-card u{text-decoration:none;color:#6fcf8d;font-weight:700}
+.ec-checks{display:grid;gap:8px}.ec-checks label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#c9cdc4;background:#181b19;border:1px solid #2a2f2b;border-radius:16px;padding:10px 12px}
+.ec-checks input{margin-top:3px;accent-color:#6fcf8d;width:18px;height:18px;flex:none}
+.ec-play,.ec-mini{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(111,207,141,.45);background:rgba(111,207,141,.1);color:#6fcf8d;font-size:12px;line-height:1;padding:0}
 .ec-mini{margin-left:8px}
-.ec-overlay button:focus-visible,.ec-overlay a:focus-visible,.ec-play:focus-visible,.ec-mini:focus-visible{outline:3px solid #c8ff00;outline-offset:2px}
+.ec-overlay button:focus-visible,.ec-overlay a:focus-visible,.ec-play:focus-visible,.ec-mini:focus-visible{outline:3px solid #6fcf8d;outline-offset:2px}
 .pw-ex{align-items:center}
 @media (prefers-reduced-motion:reduce){.ec-bar i{transition:none}}
 </style>
@@ -5311,14 +5311,14 @@ const ECFigure = (function () {
     if (pat.weights) { dots.push({ c: J.wr, r: 5.5, cls: 'wt' }); dots.push({ c: fo(J.fwr), r: 5.5, cls: 'wt far' }); }
     return { segs, dots, J };
   }
-  const COL = { torso: '#e9ece4', neck: '#e9ece4', limb: '#c8ff00', far: 'rgba(200,255,0,.38)', head: '#e9ece4', wt: '#0b0c0b' };
+  const COL = { torso: '#e9ece4', neck: '#e9ece4', limb: '#6fcf8d', far: 'rgba(111,207,141,.38)', head: '#e9ece4', wt: '#111312' };
   function svgInner(key, p) {
     const pat = PATTERNS[key], sh = shapes(key, p);
-    let out = `<line x1="8" y1="${GROUND}" x2="232" y2="${GROUND}" stroke="#2a2c29" stroke-width="3" stroke-linecap="round"/>`;
+    let out = `<line x1="8" y1="${GROUND}" x2="232" y2="${GROUND}" stroke="#2a2f2b" stroke-width="3" stroke-linecap="round"/>`;
     if (pat.bar) out += `<line x1="62" y1="22" x2="178" y2="22" stroke="#858b81" stroke-width="6" stroke-linecap="round"/><line x1="72" y1="22" x2="72" y2="42" stroke="#3a3d38" stroke-width="4"/><line x1="168" y1="22" x2="168" y2="42" stroke="#3a3d38" stroke-width="4"/>`;
     if (pat.bench) { const h = sh.J.hip; out += `<rect x="${h[0] - 92}" y="${h[1] + 8}" width="104" height="9" rx="3" fill="#3a3d38"/><rect x="${h[0] - 80}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/><rect x="${h[0] - 6}" y="${h[1] + 17}" width="5" height="${GROUND - h[1] - 17}" fill="#3a3d38"/>`; }
     sh.segs.forEach(s => { out += `<line x1="${s.a[0].toFixed(1)}" y1="${s.a[1].toFixed(1)}" x2="${s.b[0].toFixed(1)}" y2="${s.b[1].toFixed(1)}" stroke="${COL[s.cls]}" stroke-width="${s.cls === 'torso' ? 9 : 7}" stroke-linecap="round"/>`; });
-    sh.dots.forEach(d => { out += d.cls === 'head' ? `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.head}"/>` : `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.wt}" stroke="#c8ff00" stroke-width="2.5" opacity="${d.cls.includes('far') ? .5 : 1}"/>`; });
+    sh.dots.forEach(d => { out += d.cls === 'head' ? `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.head}"/>` : `<circle cx="${d.c[0].toFixed(1)}" cy="${d.c[1].toFixed(1)}" r="${d.r}" fill="${COL.wt}" stroke="#6fcf8d" stroke-width="2.5" opacity="${d.cls.includes('far') ? .5 : 1}"/>`; });
     return out;
   }
   const VB = {};
@@ -5656,7 +5656,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
     const one = key === 'oneArmPushup', archer = key === 'archerPushup';
     const wide = key === 'widePushup', close = key === 'diamondPushup';
     const bend = 25 + phase * 25;
-    const stroke = '#c8ff00', body = '#e9ece4';
+    const stroke = '#6fcf8d', body = '#e9ece4';
     const line = (x1,y1,x2,y2,w=8,c=stroke) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
     const dot = (x,y,r=5,c=stroke) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
     let out = `<rect x="5" y="5" width="230" height="230" rx="18" fill="#111311"/>`;
@@ -5677,7 +5677,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
         out += line(120,yShoulder,ex,yElbow,8)+line(ex,yElbow,lx,yHand,8)+line(120,yShoulder,er,yElbow,8)+line(er,yElbow,rx,yHand,8);
         out += dot(ex,yElbow)+dot(er,yElbow)+dot(lx,yHand,6,body)+dot(rx,yHand,6,body);
       }
-      out += `<text x="120" y="215" fill="#c8ff00" font-size="10" text-anchor="middle">Elbows bend back, not straight sideways</text>`;
+      out += `<text x="120" y="215" fill="#6fcf8d" font-size="10" text-anchor="middle">Elbows bend back, not straight sideways</text>`;
     } else {
       // Top-down: head at top, feet at bottom. Shows hand spacing and elbow path.
       const spread = wide ? 78 : close ? 38 : 59;
@@ -5687,14 +5687,14 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
       if(one){
         out += line(120,hy,120,ey,9)+line(120,ey,120,wy,9)+dot(120,ey)+dot(120,wy,7);
         out += `<path d="M120 103 Q167 115 170 146" fill="none" stroke="#858b81" stroke-width="7" stroke-linecap="round" stroke-dasharray="5 5"/>`;
-        out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">One working hand · free arm stays back</text>`;
+        out += `<text x="120" y="222" fill="#6fcf8d" font-size="10" text-anchor="middle">One working hand · free arm stays back</text>`;
       } else {
         const lx=120-spread, rx=120+spread, le=120-spread-(archer?12: bend*.35), re=120+spread+(archer?12:bend*.35);
         out += line(120,hy,lx,wy,8)+line(120,hy,rx,wy,8);
         out += line(120,hy,le,ey,8)+line(le,ey,lx,wy,8)+line(120,hy,re,ey,8)+line(re,ey,rx,wy,8);
         out += dot(le,ey)+dot(re,ey)+dot(lx,wy,6,body)+dot(rx,wy,6,body);
-        if(archer) out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">Shift chest toward the bent arm</text>`;
-        else out += `<text x="120" y="222" fill="#c8ff00" font-size="10" text-anchor="middle">Hands set the width · elbows fold back</text>`;
+        if(archer) out += `<text x="120" y="222" fill="#6fcf8d" font-size="10" text-anchor="middle">Shift chest toward the bent arm</text>`;
+        else out += `<text x="120" y="222" fill="#6fcf8d" font-size="10" text-anchor="middle">Hands set the width · elbows fold back</text>`;
       }
     }
     return out;
@@ -5924,7 +5924,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
     if (!canvas) return; const w = video.videoWidth || 640, h = video.videoHeight || 480;
     if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, w, h); if (!lm) return;
-    ctx.lineWidth = Math.max(3, w / 160); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(200,255,0,.9)';
+    ctx.lineWidth = Math.max(3, w / 160); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(111,207,141,.9)';
     A.CONNECTIONS.forEach(([a, b]) => { if (lm[a][2] < 0.4 || lm[b][2] < 0.4) return; ctx.beginPath(); ctx.moveTo(lm[a][0] * w, lm[a][1] * h); ctx.lineTo(lm[b][0] * w, lm[b][1] * h); ctx.stroke(); });
     ctx.fillStyle = '#fff'; [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if (lm[i][2] < 0.4) return; ctx.beginPath(); ctx.arc(lm[i][0] * w, lm[i][1] * h, Math.max(4, w / 120), 0, 6.283); ctx.fill(); });
   }
@@ -6065,8 +6065,8 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
 
 <!-- ==================== LIFTOFF-STYLE LOGGING, RANKS, QUESTS ==================== -->
 <style id="lift-styles">
-.lf-log{height:34px;min-width:44px;padding:0 10px;flex:none;border-radius:999px;border:1px solid rgba(200,255,0,.45);background:rgba(200,255,0,.1);color:#c8ff00;font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
-.lf-log.has{background:#c8ff00;color:#0b0c0b}
+.lf-log{height:34px;min-width:44px;padding:0 10px;flex:none;border-radius:999px;border:1px solid rgba(111,207,141,.45);background:rgba(111,207,141,.1);color:#6fcf8d;font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
+.lf-log.has{background:#6fcf8d;color:#111312}
 .lf-xp{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer}
 .lf-xp .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink)}
 .lf-xp .row span:last-child{color:var(--muted);font-weight:600}
@@ -6288,7 +6288,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
     const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = Math.max(1, hi - lo);
     const xy = pts.map((p, i) => [pts.length === 1 ? 150 : 14 + i * (272 / (pts.length - 1)), 88 - (p.v - lo) / span * 64]);
     const label = pts[0].bw ? 'Best reps' : 'Estimated 1RM (' + L.unit + ')', disp = v => pts[0].bw ? Math.round(v) : toDisp(v);
-    return `<svg class="lf-chart" viewBox="0 0 300 110" role="img" aria-label="${esc(label)} over time"><polyline fill="none" stroke="#c8ff00" stroke-width="2.5" stroke-linejoin="round" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c8ff00"/>`).join('')}<text x="10" y="12" fill="#8b8f88" font-size="10">${esc(label)}: ${disp(lo)} → ${disp(hi)}</text></svg>
+    return `<svg class="lf-chart" viewBox="0 0 300 110" role="img" aria-label="${esc(label)} over time"><polyline fill="none" stroke="#6fcf8d" stroke-width="2.5" stroke-linejoin="round" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#6fcf8d"/>`).join('')}<text x="10" y="12" fill="#8b8f88" font-size="10">${esc(label)}: ${disp(lo)} → ${disp(hi)}</text></svg>
       <div class="lf-hist">${pts.slice(-5).reverse().map(p => { const e = L.days[p.d].ex[key]; return `<div><span>${new Date(p.d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span><b>${esc(e.sets.map(s => (s.w > 0 ? toDisp(s.w) + '×' : '') + s.r).join(' · '))}</b></div>`; }).join('')}</div>`;
   }
   let chartKey = null;
@@ -6355,7 +6355,7 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
 
 <!-- ==================== CALORIES LEFT RING (Diary + Plan) ==================== -->
 <style id="ring-styles">
-.ndr{display:flex;align-items:center;gap:18px;background:#171817;border:1px solid #2a2c29;border-radius:28px;padding:18px}
+.ndr{display:flex;align-items:center;gap:18px;background:#181b19;border:1px solid #2a2f2b;border-radius:28px;padding:18px}
 .ndr-ring{position:relative;width:136px;height:136px;flex:none}
 .ndr-ring svg{width:100%;height:100%;display:block}
 .ndr-ring .arc{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
@@ -6366,13 +6366,13 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
 .ndr-side{flex:1;min-width:0;display:grid;gap:10px}
 .ndr-side div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#8b8f88}
 .ndr-side b{font-size:16px;color:#f4f5f0;font-weight:800}
-.ndr-side .tgt b{color:#c8ff00}
-.ndr-edit{border:1px solid #2a2c29;background:#232422;color:#f4f5f0;border-radius:999px;padding:10px 12px;font-size:12px;font-weight:700;min-height:40px;width:100%}
+.ndr-side .tgt b{color:#6fcf8d}
+.ndr-edit{border:1px solid #2a2f2b;background:#212522;color:#f4f5f0;border-radius:999px;padding:10px 12px;font-size:12px;font-weight:700;min-height:40px;width:100%}
 .ndr-empty .ndr-c strong{font-size:22px;color:#8b8f88}
-.ndr-cta{background:#c8ff00;color:#0b0c0b;border:0;border-radius:999px;padding:12px 14px;font-weight:800;font-size:13px;min-height:44px;width:100%}
-.ndr-macros{display:grid;gap:10px;background:#171817;border:1px solid #2a2c29;border-radius:22px;padding:14px 16px;margin-top:10px}
+.ndr-cta{background:#6fcf8d;color:#111312;border:0;border-radius:999px;padding:12px 14px;font-weight:800;font-size:13px;min-height:44px;width:100%}
+.ndr-macros{display:grid;gap:10px;background:#181b19;border:1px solid #2a2f2b;border-radius:22px;padding:14px 16px;margin-top:10px}
 .ndr-macros div{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;font-size:12px;color:#8b8f88}
-.ndr-macros i{display:block;height:7px;border-radius:99px;background:#232422;overflow:hidden}
+.ndr-macros i{display:block;height:7px;border-radius:99px;background:#212522;overflow:hidden}
 .ndr-macros b{display:block;height:100%;border-radius:99px}
 .ndr-macros em{font-style:normal;color:#c9cdc4;font-weight:700}
 @media (max-width:360px){.ndr{flex-direction:column;align-items:stretch}.ndr-ring{margin:0 auto}}
@@ -6386,14 +6386,14 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
   function ringHTML(dateKey) {
     const g = nutritionData.goal, t = nutritionTotals(nutritionDay(dateKey));
     if (!g || !(g.kcal > 0)) {
-      return `<section class="ndr ndr-empty" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="No daily calorie target set yet"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#232422" stroke-width="10" stroke-dasharray="4 8" stroke-linecap="round"/></svg><div class="ndr-c"><strong>—</strong><small>kcal left</small></div></div>
+      return `<section class="ndr ndr-empty" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="No daily calorie target set yet"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#212522" stroke-width="10" stroke-dasharray="4 8" stroke-linecap="round"/></svg><div class="ndr-c"><strong>—</strong><small>kcal left</small></div></div>
         <div class="ndr-side"><div style="display:block;line-height:1.5">Choose how many calories you want to eat each day and I will show how much you have left.</div><button type="button" class="ndr-cta" onclick="ndrEdit()">Set my daily calories</button></div></section>`;
     }
     const left = Math.round(g.kcal - t.kcal), over = left < 0, pct = Math.max(0, Math.min(1, t.kcal / g.kcal));
-    const color = over ? '#ff5a4f' : pct >= 0.9 ? '#ffd23f' : '#c8ff00';
+    const color = over ? '#ff5a4f' : pct >= 0.9 ? '#ffd23f' : '#6fcf8d';
     const label = over ? fmt(-left) + ' calories over your ' + fmt(g.kcal) + ' calorie target' : fmt(left) + ' of ' + fmt(g.kcal) + ' calories left';
     const bar = (n, v, m, c) => m > 0 ? `<div><span>${n}</span><i><b style="width:${Math.min(100, v / m * 100)}%;background:${c}"></b></i><em>${Math.round(v)} / ${m} g</em></div>` : '';
-    return `<section class="ndr${over ? ' over' : ''}" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="${label}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#232422" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="54" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg>
+    return `<section class="ndr${over ? ' over' : ''}" aria-label="Daily calories"><div class="ndr-ring" role="img" aria-label="${label}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#212522" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="54" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg>
         <div class="ndr-c"><strong>${fmt(Math.abs(left))}</strong><small>kcal ${over ? 'over' : 'left'}</small></div></div>
       <div class="ndr-side"><div class="tgt"><span>Daily target</span><b>${fmt(g.kcal)}</b></div><div><span>Eaten</span><b>${fmt(t.kcal)}</b></div><button type="button" class="ndr-edit" onclick="ndrEdit()">Change target</button></div></section>
       <div class="ndr-macros">${bar('Protein', t.p, g.p, '#ff7a59')}${bar('Carbs', t.c, g.c, '#4ade80')}${bar('Fat', t.f, g.f, '#ffd23f')}</div>`;
@@ -6427,9 +6427,9 @@ if (typeof window !== 'undefined') window.ECAnalysis = ECAnalysis;
 <style id="tf-nutrition-advanced-styles">
 .tf-nx-card{background:linear-gradient(145deg,#1a211a,#121512);border:1px solid #303a30;border-radius:22px;padding:16px;margin:14px 0;color:#f4f5f0}
 .tf-nx-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.tf-nx-head h3{font-size:16px;font-weight:850;margin:2px 0}.tf-nx-kicker{font-size:9px;letter-spacing:1.5px;color:#a5bd91;font-weight:850}
-.tf-nx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tf-nx-metric{background:#232a23;border-radius:14px;padding:11px 8px;text-align:center}.tf-nx-metric b{display:block;font-size:20px;color:#c8ff00}.tf-nx-metric span{display:block;font-size:10px;color:#b5bdb2;margin-top:3px}
-.tf-nx-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tf-nx-actions button,.tf-nx-fav{border:1px solid #3b463b;background:#273127;color:#e7eee2;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:750}.tf-nx-actions button.selected,.tf-nx-fav.on{background:#c8ff00;color:#111;border-color:#c8ff00}.tf-nx-fav{padding:7px 10px;min-width:36px}.tf-nx-food-actions{display:flex;align-items:center;gap:6px}.tf-nx-note{font-size:11px;color:#aeb8aa;line-height:1.5;margin-top:9px}
-.tf-nx-favorites{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.tf-nx-favorite{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#222a22;border:1px solid #344034;border-radius:14px;padding:9px 11px;color:#f4f5f0;font-size:11px}.tf-nx-favorite button{background:#c8ff00;color:#111;border:0;border-radius:999px;padding:6px 9px;font-weight:850}
+.tf-nx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tf-nx-metric{background:#232a23;border-radius:14px;padding:11px 8px;text-align:center}.tf-nx-metric b{display:block;font-size:20px;color:#6fcf8d}.tf-nx-metric span{display:block;font-size:10px;color:#b5bdb2;margin-top:3px}
+.tf-nx-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tf-nx-actions button,.tf-nx-fav{border:1px solid #3b463b;background:#273127;color:#e7eee2;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:750}.tf-nx-actions button.selected,.tf-nx-fav.on{background:#6fcf8d;color:#111;border-color:#6fcf8d}.tf-nx-fav{padding:7px 10px;min-width:36px}.tf-nx-food-actions{display:flex;align-items:center;gap:6px}.tf-nx-note{font-size:11px;color:#aeb8aa;line-height:1.5;margin-top:9px}
+.tf-nx-favorites{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.tf-nx-favorite{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#222a22;border:1px solid #344034;border-radius:14px;padding:9px 11px;color:#f4f5f0;font-size:11px}.tf-nx-favorite button{background:#6fcf8d;color:#111;border:0;border-radius:999px;padding:6px 9px;font-weight:850}
 @media(max-width:380px){.tf-nx-grid{grid-template-columns:1fr 1fr}.tf-nx-metric:last-child{grid-column:span 2}}
 </style>
 <script id="tf-nutrition-advanced-logic">
@@ -6465,7 +6465,7 @@ window.renderNutritionAll=function(){if(typeof _all==='function')_all();nxRender
 
 
 <style id="tf-nutrition-pro-styles">
-.tf-np-tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0}.tf-np-tools select,.tf-np-qty{background:#111812;color:#f4f5f0;border:1px solid #354337;border-radius:9px;padding:8px;font-size:11px}.tf-np-result{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.tf-np-result .meta{min-width:0;flex:1}.tf-np-result strong{display:block;font-size:11px}.tf-np-result small{display:block;color:#aeb8aa;font-size:9px;line-height:1.5;margin-top:3px}.tf-np-add{background:#c8ff00;color:#111;border:0;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:900}.tf-np-qty{width:58px;text-align:center}.tf-np-status{font-size:10px;color:#aeb8aa;padding:8px 0}.tf-np-chip{display:inline-block;background:#263328;color:#c8e5bd;border:1px solid #3c503e;border-radius:99px;padding:4px 7px;font-size:9px;margin:3px 3px 3px 0}
+.tf-np-tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0}.tf-np-tools select,.tf-np-qty{background:#111812;color:#f4f5f0;border:1px solid #354337;border-radius:9px;padding:8px;font-size:11px}.tf-np-result{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.tf-np-result .meta{min-width:0;flex:1}.tf-np-result strong{display:block;font-size:11px}.tf-np-result small{display:block;color:#aeb8aa;font-size:9px;line-height:1.5;margin-top:3px}.tf-np-add{background:#6fcf8d;color:#111;border:0;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:900}.tf-np-qty{width:58px;text-align:center}.tf-np-status{font-size:10px;color:#aeb8aa;padding:8px 0}.tf-np-chip{display:inline-block;background:#263328;color:#c8e5bd;border:1px solid #3c503e;border-radius:99px;padding:4px 7px;font-size:9px;margin:3px 3px 3px 0}
 </style>
 <script id="tf-nutrition-pro-logic">
 (function(){
@@ -6494,7 +6494,7 @@ const _lib=window.renderNutritionLibrary;window.renderNutritionLibrary=function(
 
 <!-- Tech Fitness: voice logging, meal copying, planner and photo-assisted capture -->
 <style id="tf-nutrition-tools-style">
-.tf-extra-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.tf-extra-actions button,.tf-planner button,.tf-voice button{border:1px solid #39483b;background:#1c281e;color:#eaf1e6;border-radius:12px;padding:11px 10px;font-size:12px;font-weight:800}.tf-extra-actions button.primary,.tf-planner button.primary,.tf-voice button.primary{background:#c8ff00;color:#10140d;border-color:#c8ff00}.tf-feature-panel{background:#141d16;border:1px solid #354337;border-radius:16px;padding:14px;margin:12px 0;color:#eef4eb}.tf-feature-panel h3{font-size:16px;font-weight:900;margin:0 0 6px}.tf-feature-panel p,.tf-feature-panel small{color:#b7c2b4;font-size:11px;line-height:1.5}.tf-feature-panel input,.tf-feature-panel select,.tf-feature-panel textarea{width:100%;background:#0e150f;color:#f4f7f1;border:1px solid #3a4b3d;border-radius:10px;padding:10px;margin:5px 0}.tf-plan-day{border:1px solid #354337;border-radius:13px;padding:12px;margin:8px 0}.tf-plan-day h4{font-size:13px;font-weight:900;margin:0 0 7px}.tf-plan-entry{font-size:11px;color:#d6e0d2;padding:5px 0;border-bottom:1px solid #2b382d}.tf-voice-status{font-size:12px;color:#c8ff00;min-height:18px}
+.tf-extra-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.tf-extra-actions button,.tf-planner button,.tf-voice button{border:1px solid #39483b;background:#1c281e;color:#eaf1e6;border-radius:12px;padding:11px 10px;font-size:12px;font-weight:800}.tf-extra-actions button.primary,.tf-planner button.primary,.tf-voice button.primary{background:#6fcf8d;color:#10140d;border-color:#6fcf8d}.tf-feature-panel{background:#141d16;border:1px solid #354337;border-radius:16px;padding:14px;margin:12px 0;color:#eef4eb}.tf-feature-panel h3{font-size:16px;font-weight:900;margin:0 0 6px}.tf-feature-panel p,.tf-feature-panel small{color:#b7c2b4;font-size:11px;line-height:1.5}.tf-feature-panel input,.tf-feature-panel select,.tf-feature-panel textarea{width:100%;background:#0e150f;color:#f4f7f1;border:1px solid #3a4b3d;border-radius:10px;padding:10px;margin:5px 0}.tf-plan-day{border:1px solid #354337;border-radius:13px;padding:12px;margin:8px 0}.tf-plan-day h4{font-size:13px;font-weight:900;margin:0 0 7px}.tf-plan-entry{font-size:11px;color:#d6e0d2;padding:5px 0;border-bottom:1px solid #2b382d}.tf-voice-status{font-size:12px;color:#6fcf8d;min-height:18px}
 </style>
 <script id="tf-nutrition-tools-v2">
 (function(){'use strict';
@@ -6520,7 +6520,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 <style>
-#tab-community .community-feed-tab,#tab-community .community-filter{white-space:nowrap;border:1px solid #334155;border-radius:12px;padding:9px 12px;font-size:11px;font-weight:800;color:#94a3b8}#tab-community .community-feed-tab.active,#tab-community .community-filter.active{border-color:#c7ff00;background:rgba(199,255,0,.12);color:#d9ff73}#tab-community .community-action{border:1px solid #334155;border-radius:10px;padding:7px 10px;font-size:11px;color:#cbd5e1}#tab-community .community-type.active{border-color:#c7ff00!important;background:rgba(199,255,0,.12)!important;color:#d9ff73!important}
+#tab-community .community-feed-tab,#tab-community .community-filter{white-space:nowrap;border:1px solid #334155;border-radius:12px;padding:9px 12px;font-size:11px;font-weight:800;color:#94a3b8}#tab-community .community-feed-tab.active,#tab-community .community-filter.active{border-color:#6fcf8d;background:rgba(111,207,141,.12);color:#d9ff73}#tab-community .community-action{border:1px solid #334155;border-radius:10px;padding:7px 10px;font-size:11px;color:#cbd5e1}#tab-community .community-type.active{border-color:#6fcf8d!important;background:rgba(111,207,141,.12)!important;color:#d9ff73!important}
 #tab-community input,#tab-community textarea{color-scheme:dark}#tab-community pre{max-height:260px;overflow:auto}
 @media(max-width:430px){#nav-community span:last-child{font-size:9px!important}nav.fixed .nav-btn{min-width:0!important}}
 </style>
@@ -6574,14 +6574,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #main-app-shell main>section{width:100%;min-height:calc(100vh - 175px);padding:0 0 28px;animation:dashboardEnter .22s ease both}
 #main-app-shell main>section.hidden{display:none!important}
 .dashboard-page-heading{display:flex;align-items:center;gap:15px;padding:20px 0 24px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08)}
-.dashboard-page-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:18px;background:rgba(199,255,0,.12);border:1px solid rgba(199,255,0,.22);color:#c7ff00;font-size:27px;font-weight:900}
+.dashboard-page-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:18px;background:rgba(111,207,141,.12);border:1px solid rgba(111,207,141,.22);color:#6fcf8d;font-size:27px;font-weight:900}
 .dashboard-page-heading h2{font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:950;letter-spacing:-.045em;color:#f8fafc;margin:3px 0 5px}
 .dashboard-page-heading p:last-child{font-size:12px;color:#94a3b8}
-.dashboard-kicker{font-size:9px;letter-spacing:.2em;font-weight:900;color:#c7ff00}
+.dashboard-kicker{font-size:9px;letter-spacing:.2em;font-weight:900;color:#6fcf8d}
 #main-app-shell main>section>div:not(.dashboard-page-heading){scroll-margin-top:90px}
 #main-app-shell .nav-btn{min-width:0;border-radius:14px;margin:5px 2px;font-size:10px}
-#main-app-shell .nav-btn[aria-current="page"]{background:rgba(199,255,0,.07);color:#d9ff73!important}
-#main-app-shell .nav-btn[aria-current="page"] .nav-icon-bg{background:rgba(199,255,0,.14)!important}
+#main-app-shell .nav-btn[aria-current="page"]{background:rgba(111,207,141,.07);color:#d9ff73!important}
+#main-app-shell .nav-btn[aria-current="page"] .nav-icon-bg{background:rgba(111,207,141,.14)!important}
 #main-app-shell nav{background:rgba(8,10,12,.97);border-color:rgba(255,255,255,.09);padding-bottom:env(safe-area-inset-bottom)}
 #main-app-shell nav>div{max-width:900px}
 #main-app-shell .bg-slate-900\/90,#main-app-shell .bg-slate-900{border-color:rgba(255,255,255,.075)}
@@ -6605,31 +6605,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <style id="tf-simple-ui">
-.font-mono,#timer-display,#daily-progress-percent{font-family:Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0!important}
-.uppercase,[class*="tracking-"],.nutrition-eyebrow,.ec-eyebrow{text-transform:none!important;letter-spacing:0!important}
-#main-app-shell [class*="shadow"],.nav-icon-bg{box-shadow:none!important}
 .xa-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
 .xa-wrap.hidden{display:none!important}
-.xa-sheet{background:var(--surface,#171817);color:var(--ink,#f4f5f0);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.xa-sheet{background:var(--surface,#181b19);color:var(--ink,#f4f5f0);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
 .xa-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.xa-top h3{font-size:19px;font-weight:700}
-.xa-x{width:36px;height:36px;border-radius:50%;background:var(--soft,#232422);font-size:20px;color:var(--muted,#8b8f88)}
-.xa-in{width:100%;padding:13px 14px;font-size:15px;border:1px solid var(--line,#2a2c29);background:var(--soft,#232422);color:var(--ink,#f4f5f0);border-radius:14px}
-.xa-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}.xa-chips button{flex:none;padding:7px 12px;border-radius:99px;background:var(--soft,#232422);color:var(--muted,#8b8f88);font-size:13px}
-.xa-chips button.on{background:var(--lime,#c8ff00);color:var(--lime-ink,#0b0c0b);font-weight:700}
-.xa-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line,#2a2c29)}
+.xa-x{width:36px;height:36px;border-radius:50%;background:var(--soft,#212522);font-size:20px;color:var(--muted,#8b8f88)}
+.xa-in{width:100%;padding:13px 14px;font-size:15px;border:1px solid var(--line,#2a2f2b);background:var(--soft,#212522);color:var(--ink,#f4f5f0);border-radius:14px}
+.xa-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}.xa-chips button{flex:none;padding:7px 12px;border-radius:99px;background:var(--soft,#212522);color:var(--muted,#8b8f88);font-size:13px}
+.xa-chips button.on{background:var(--lime,#6fcf8d);color:var(--lime-ink,#111312);font-weight:700}
+.xa-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line,#2a2f2b)}
 .xa-item b{display:block;font-size:15px;font-weight:600}.xa-item small{color:var(--muted,#8b8f88);font-size:12px}.xa-item span{margin-left:auto;color:var(--muted,#8b8f88);font-size:12px}
-.xa-make{color:var(--lime,#c8ff00);font-weight:700}
+.xa-make{color:var(--lime,#6fcf8d);font-weight:700}
 .xa-sel{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}.xa-sel>div{flex:1}.xa-sel small{color:var(--muted,#8b8f88);font-size:12px}
-.xa-link{color:var(--lime,#c8ff00);font-size:14px;padding:12px 4px}
+.xa-link{color:var(--lime,#6fcf8d);font-size:14px;padding:12px 4px}
 .xa-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
-.xa-step{display:flex;align-items:center;gap:6px}.xa-step button{width:46px;height:46px;border-radius:50%;background:var(--soft,#232422);font-size:22px}.xa-step b{min-width:52px;text-align:center;font-size:22px}
-.xa-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.xa-seg button{padding:10px;border-radius:12px;background:var(--soft,#232422);color:var(--muted,#8b8f88);font-size:13px}
-.xa-seg button.on{background:rgba(200,255,0,.14);color:var(--lime,#c8ff00);font-weight:700}
+.xa-step{display:flex;align-items:center;gap:6px}.xa-step button{width:46px;height:46px;border-radius:50%;background:var(--soft,#212522);font-size:22px}.xa-step b{min-width:52px;text-align:center;font-size:22px}
+.xa-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.xa-seg button{padding:10px;border-radius:12px;background:var(--soft,#212522);color:var(--muted,#8b8f88);font-size:13px}
+.xa-seg button.on{background:rgba(111,207,141,.14);color:var(--lime,#6fcf8d);font-weight:700}
 .xa-sum{text-align:center;font-weight:700;font-size:17px;margin:10px 0}
-.xa-video{background:var(--soft,#232422);border-radius:18px;padding:14px;margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--muted,#8b8f88)}.xa-video b{color:var(--ink,#f4f5f0)}
-.xa-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.xa-btn2{padding:12px;text-align:center;border-radius:99px;border:1px solid var(--lime,#c8ff00);color:var(--lime,#c8ff00);font-weight:700;cursor:pointer}
+.xa-video{background:var(--soft,#212522);border-radius:18px;padding:14px;margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--muted,#8b8f88)}.xa-video b{color:var(--ink,#f4f5f0)}
+.xa-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.xa-btn2{padding:12px;text-align:center;border-radius:99px;border:1px solid var(--lime,#6fcf8d);color:var(--lime,#6fcf8d);font-weight:700;cursor:pointer}
 .xa-stat{margin-top:8px;color:var(--ink,#f4f5f0)}.xa-prev{margin-top:8px;background:#111311;border-radius:14px}
-.xa-go{width:100%;padding:15px;border-radius:99px;background:var(--lime,#c8ff00);color:var(--lime-ink,#0b0c0b);font-weight:800;font-size:16px}
+.xa-go{width:100%;padding:15px;border-radius:99px;background:var(--lime,#6fcf8d);color:var(--lime-ink,#111312);font-weight:800;font-size:16px}
 </style>
 <script id="tf-custom-exercises">
 (function(){
@@ -6724,10 +6721,10 @@ function build(raw){
 function svgFor(f){
   const p=i=>[f[i*2],f[i*2+1]],ln=(a,b,c,w)=>{const A=p(a),B=p(b);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
   const sm=[(f[2]+f[4])/2,(f[3]+f[5])/2],hm=[(f[14]+f[16])/2,(f[15]+f[17])/2],h=p(0);
-  return `<line x1="8" y1="180" x2="232" y2="180" stroke="#2a2c29" stroke-width="3" stroke-linecap="round"/>`+
-    ln(2,4,'rgba(200,255,0,.38)',7)+ln(4,6,'rgba(200,255,0,.38)',7)+ln(8,10,'rgba(200,255,0,.38)',7)+ln(10,12,'rgba(200,255,0,.38)',7)+
+  return `<line x1="8" y1="180" x2="232" y2="180" stroke="#2a2f2b" stroke-width="3" stroke-linecap="round"/>`+
+    ln(2,4,'rgba(111,207,141,.38)',7)+ln(4,6,'rgba(111,207,141,.38)',7)+ln(8,10,'rgba(111,207,141,.38)',7)+ln(10,12,'rgba(111,207,141,.38)',7)+
     `<line x1="${sm[0]}" y1="${sm[1]}" x2="${hm[0]}" y2="${hm[1]}" stroke="#e9ece4" stroke-width="9" stroke-linecap="round"/>`+
-    ln(1,3,'#c8ff00',7)+ln(3,5,'#c8ff00',7)+ln(7,9,'#c8ff00',7)+ln(9,11,'#c8ff00',7)+`<circle cx="${h[0]}" cy="${h[1]}" r="12" fill="#e9ece4"/>`;
+    ln(1,3,'#6fcf8d',7)+ln(3,5,'#6fcf8d',7)+ln(7,9,'#6fcf8d',7)+ln(9,11,'#6fcf8d',7)+`<circle cx="${h[0]}" cy="${h[1]}" r="12" fill="#e9ece4"/>`;
 }
 function mount(host,anim){
   host.innerHTML='<svg viewBox="0 0 240 200" role="img" aria-label="Animation of your exercise" style="width:100%;height:auto;display:block"></svg>';
@@ -6757,23 +6754,66 @@ window.openExerciseGuide=function(ref){
   el.querySelector('[data-s]').onclick=ev=>{const on=ev.target.getAttribute('aria-pressed')!=='true';ev.target.setAttribute('aria-pressed',on);api.slow(on)};
 };
 
-// ---------- plainer wording ----------
-const KEEP=new Set('BMI HIIT GPS XP PR PRS RPE AMRAP EMOM TDEE RDL HQ QR EAN UPC AI'.split(' '));
-const MAP={'WORKOUT HQ':'Workouts','Exercise Checklist':'Today’s exercises','Add Exercise':'Add exercise','Log Workout Complete':'Finish workout','Your training, organised.':'Your plan and today’s exercises.'};
-const sc=t=>t.replace(/[A-Z][A-Z0-9'’&\/-]+/g,w=>KEEP.has(w)?w:w.toLowerCase()).replace(/^(\s*)([a-z])/,(m,a,b)=>a+b.toUpperCase());
-function tidy(){
-  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while((n=w.nextNode())){
-    const pe=n.parentElement;if(!pe||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(pe.tagName)||pe.closest('.nd-info,.nutrition-food-info'))continue;
-    const t=n.nodeValue.trim();if(!t)continue;
-    if(t==='TECH FITNESS / WORKOUTS'){pe.style.display='none';continue}
-    if(MAP[t]){n.nodeValue=n.nodeValue.replace(t,MAP[t]);continue}
-    if(!/[a-z]/.test(t)&&(t.match(/[A-Z]/g)||[]).length>=4){const r=sc(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r}
-  }
-}
-let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(tidy,250)};
-tidy();new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
-window.__tfx={build,svgFor,sc};
+window.__tfx={build,svgFor};
+})();
+</script>
+
+
+<script id="tf-reminders">
+(function(){'use strict';
+const $=id=>document.getElementById(id),KEY='tf_reminders_v1';
+const DEF=()=>({workout:{on:false,time:'18:00',days:[1,2,3,4,5],last:''},water:{on:false,every:2,from:'08:00',to:'20:00',last:0}});
+let R=DEF();try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){Object.assign(R.workout,x.workout);Object.assign(R.water,x.water)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}};
+const mins=t=>{const a=String(t).split(':');return (+a[0]||0)*60+(+a[1]||0)},nm=d=>d.getHours()*60+d.getMinutes();
+function workoutDue(d,done){const w=R.workout;if(!w.on||done||w.last===d.toDateString()||!w.days.includes(d.getDay()))return false;const n=nm(d),s=mins(w.time);return n>=s&&n<=s+180}
+function waterDue(d){const w=R.water;if(!w.on)return false;const n=nm(d);return n>=mins(w.from)&&n<=mins(w.to)&&d.getTime()-w.last>=w.every*3600000}
+async function notify(title,body,tag){try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
+  const ic=(document.querySelector('link[rel=icon]')||{}).href,o={body,tag,icon:ic,badge:ic};
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg&&reg.showNotification)await reg.showNotification(title,o);else new Notification(title,o);return true}catch(e){return false}}
+function check(){const d=new Date();
+  if(workoutDue(d,typeof appState!=='undefined'&&appState.lastLoggedDate===d.toDateString())){R.workout.last=d.toDateString();save();notify('Time to train','Your workout is ready. Open Tech Fitness to start.','tf-workout')}
+  if(waterDue(d)){R.water.last=d.getTime();save();notify('Drink some water','Have a glass of water, then log it in Nutrition.','tf-water')}}
+// ----- settings card (bottom of the Timer tab) -----
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function card(){const host=$('tab-timer');if(!host||$('tf-reminders-card'))return;
+  const c=document.createElement('section');c.id='tf-reminders-card';c.className='rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4';
+  c.innerHTML=`<h3 class="text-lg font-bold text-white">Reminders</h3><p id="tfr-note" class="text-xs text-slate-400">Reminders arrive while Tech Fitness is open or running in the background. Phones can pause closed apps, so keep it installed and open for the best results.</p>
+  <label class="flex items-center justify-between gap-3"><span class="font-semibold text-white">Workout reminder</span><input type="checkbox" id="tfr-w-on" style="width:22px;height:22px;accent-color:#6fcf8d"></label>
+  <div id="tfr-w" class="space-y-3"><div class="flex items-center gap-3"><span class="text-sm text-slate-400">At</span><input type="time" id="tfr-w-time" class="p-2 text-sm"></div>
+  <div class="flex gap-1.5 flex-wrap">${DAYS.map((n,i)=>`<button type="button" data-d="${i}" aria-label="${n}" class="tfr-day px-3 py-2 rounded-xl text-xs font-bold border border-slate-700">${n}</button>`).join('')}</div></div>
+  <label class="flex items-center justify-between gap-3"><span class="font-semibold text-white">Drink water reminder</span><input type="checkbox" id="tfr-h-on" style="width:22px;height:22px;accent-color:#6fcf8d"></label>
+  <div id="tfr-h" class="space-y-3"><div class="flex items-center gap-2 flex-wrap text-sm text-slate-400">Every <select id="tfr-h-every" class="p-2"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select> from <input type="time" id="tfr-h-from" class="p-2"> to <input type="time" id="tfr-h-to" class="p-2"></div></div>
+  <button type="button" id="tfr-test" class="w-full py-3 rounded-xl border border-slate-700 text-sm font-bold text-white">Send a test notification</button>`;
+  host.appendChild(c);paint();
+  c.addEventListener('change',async e=>{const t=e.target;
+    if(t.id==='tfr-w-on'||t.id==='tfr-h-on'){const on=t.checked,k=t.id==='tfr-w-on'?'workout':'water';
+      if(on&&!(await allow())){t.checked=false;return}
+      R[k].on=on;if(k==='water'&&on)R.water.last=Date.now();if(k==='workout')R.workout.last=''}
+    else if(t.id==='tfr-w-time')R.workout.time=t.value||'18:00';
+    else if(t.id==='tfr-h-every')R.water.every=+t.value;else if(t.id==='tfr-h-from')R.water.from=t.value||'08:00';else if(t.id==='tfr-h-to')R.water.to=t.value||'20:00';
+    save();paint()});
+  c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d!=null){const d=+b.dataset.d,a=R.workout.days;R.workout.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save();paint()}
+    if(b.id==='tfr-test'&&await allow()){const ok=await notify('Tech Fitness','Reminders are working.','tf-test');say(ok?'Test sent. If you did not see it, check your phone notification settings.':'Could not show a notification on this device.')}})}
+function say(m){const n=$('tfr-note');if(n)n.textContent=m}
+async function allow(){if(!('Notification' in window)){say('This browser does not support notifications.');return false}
+  if(Notification.permission==='default')await Notification.requestPermission();
+  if(Notification.permission!=='granted'){say('Notifications are blocked. Allow them for this site in your browser or phone settings, then try again.');return false}return true}
+function paint(){$('tfr-w-on').checked=R.workout.on;$('tfr-h-on').checked=R.water.on;$('tfr-w-time').value=R.workout.time;
+  $('tfr-h-every').value=String(R.water.every);$('tfr-h-from').value=R.water.from;$('tfr-h-to').value=R.water.to;
+  document.querySelectorAll('.tfr-day').forEach(b=>{const on=R.workout.days.includes(+b.dataset.d);b.style.background=on?'#6fcf8d':'transparent';b.style.color=on?'#0c120e':'#9aa39b';b.setAttribute('aria-pressed',on)});
+  $('tfr-w').style.opacity=R.workout.on?1:.45;$('tfr-h').style.opacity=R.water.on?1:.45}
+// ----- offline: register the helper file and show a small notice -----
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function bar(){let b=$('tf-offline');if(!b){b=document.createElement('div');b.id='tf-offline';b.setAttribute('role','status');
+  b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:90;padding:6px 12px;text-align:center;font-size:12px;font-weight:600;background:#212522;color:#eef1ec;border-bottom:1px solid #2a2f2b';
+  b.textContent='You are offline. Your workouts are saved on this phone and will keep working.';document.body.appendChild(b)}b.style.display=navigator.onLine?'none':'block'}
+window.addEventListener('online',bar);window.addEventListener('offline',bar);bar();
+card();document.addEventListener('DOMContentLoaded',card);setTimeout(card,800);
+setInterval(check,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setTimeout(check,3000);
+window.__tfr={R,workoutDue,waterDue};
 })();
 </script>
 
