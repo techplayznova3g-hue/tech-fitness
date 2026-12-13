@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.13.5">
-    <meta name="app-update-note" content="Food scanner made more reliable: backup reader source, longer wait for the food database, and more barcode types matched.">
+    <meta name="app-version" content="2026.12.13.6">
+    <meta name="app-update-note" content="Choose how often reminders are sent, from every 1 minute to every 1 hour, in Your profile.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#111312">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -6762,18 +6762,18 @@ window.__tfx={build,svgFor};
 <script id="tf-reminders">
 (function(){'use strict';
 const $=id=>document.getElementById(id),KEY='tf_reminders_v1';
-const DEF=()=>({workout:{on:false,time:'18:00',days:[1,2,3,4,5],last:''},water:{on:false,every:2,from:'08:00',to:'20:00',last:0}});
-let R=DEF();try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){Object.assign(R.workout,x.workout);Object.assign(R.water,x.water)}}catch(e){}
+const DEF=()=>({freq:60,workout:{on:false,time:'18:00',days:[1,2,3,4,5],last:0,count:0,day:''},water:{on:false,from:'08:00',to:'20:00',last:0}});
+let R=DEF();try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){Object.assign(R.workout,x.workout);Object.assign(R.water,x.water);if(x.freq)R.freq=x.freq;else if(x.water&&x.water.every)R.freq=Math.min(60,x.water.every*60);if(typeof R.workout.last!=='number')R.workout.last=0}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}};
 const mins=t=>{const a=String(t).split(':');return (+a[0]||0)*60+(+a[1]||0)},nm=d=>d.getHours()*60+d.getMinutes();
-function workoutDue(d,done){const w=R.workout;if(!w.on||done||w.last===d.toDateString()||!w.days.includes(d.getDay()))return false;const n=nm(d),s=mins(w.time);return n>=s&&n<=s+180}
-function waterDue(d){const w=R.water;if(!w.on)return false;const n=nm(d);return n>=mins(w.from)&&n<=mins(w.to)&&d.getTime()-w.last>=w.every*3600000}
+function workoutDue(d,done){const w=R.workout;if(!w.on||done||!w.days.includes(d.getDay()))return false;const n=nm(d),s=mins(w.time);if(n<s||n>s+180)return false;const cnt=w.day===d.toDateString()?w.count:0;return cnt<20&&d.getTime()-w.last>=R.freq*60000}
+function waterDue(d){const w=R.water;if(!w.on)return false;const n=nm(d);return n>=mins(w.from)&&n<=mins(w.to)&&d.getTime()-w.last>=R.freq*60000}
 async function notify(title,body,tag){try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
-  const ic=(document.querySelector('link[rel=icon]')||{}).href,o={body,tag,icon:ic,badge:ic};
+  const ic=(document.querySelector('link[rel=icon]')||{}).href,o={body,tag,icon:ic,badge:ic,renotify:true};
   const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
   if(reg&&reg.showNotification)await reg.showNotification(title,o);else new Notification(title,o);return true}catch(e){return false}}
 function check(){const d=new Date();
-  if(workoutDue(d,typeof appState!=='undefined'&&appState.lastLoggedDate===d.toDateString())){R.workout.last=d.toDateString();save();notify('Time to train','Your workout is ready. Open Tech Fitness to start.','tf-workout')}
+  if(workoutDue(d,typeof appState!=='undefined'&&appState.lastLoggedDate===d.toDateString())){if(R.workout.day!==d.toDateString()){R.workout.day=d.toDateString();R.workout.count=0}R.workout.count++;R.workout.last=d.getTime();save();notify('Time to train','Your workout is ready. Open Tech Fitness to start.','tf-workout')}
   if(waterDue(d)){R.water.last=d.getTime();save();notify('Drink some water','Have a glass of water, then log it in Nutrition.','tf-water')}}
 // ----- settings card (bottom of the Timer tab) -----
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -6784,25 +6784,41 @@ function card(){const host=$('tab-timer');if(!host||$('tf-reminders-card'))retur
   <div id="tfr-w" class="space-y-3"><div class="flex items-center gap-3"><span class="text-sm text-slate-400">At</span><input type="time" id="tfr-w-time" class="p-2 text-sm"></div>
   <div class="flex gap-1.5 flex-wrap">${DAYS.map((n,i)=>`<button type="button" data-d="${i}" aria-label="${n}" class="tfr-day px-3 py-2 rounded-xl text-xs font-bold border border-slate-700">${n}</button>`).join('')}</div></div>
   <label class="flex items-center justify-between gap-3"><span class="font-semibold text-white">Drink water reminder</span><input type="checkbox" id="tfr-h-on" style="width:22px;height:22px;accent-color:#6fcf8d"></label>
-  <div id="tfr-h" class="space-y-3"><div class="flex items-center gap-2 flex-wrap text-sm text-slate-400">Every <select id="tfr-h-every" class="p-2"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select> from <input type="time" id="tfr-h-from" class="p-2"> to <input type="time" id="tfr-h-to" class="p-2"></div></div>
+  <div id="tfr-h" class="space-y-3"><div class="flex items-center gap-2 flex-wrap text-sm text-slate-400">Every <b id="tfr-freq-txt" class="text-white"></b> (change it in Your profile) between <input type="time" id="tfr-h-from" class="p-2"> to <input type="time" id="tfr-h-to" class="p-2"></div></div>
   <button type="button" id="tfr-test" class="w-full py-3 rounded-xl border border-slate-700 text-sm font-bold text-white">Send a test notification</button>`;
   host.appendChild(c);paint();
   c.addEventListener('change',async e=>{const t=e.target;
     if(t.id==='tfr-w-on'||t.id==='tfr-h-on'){const on=t.checked,k=t.id==='tfr-w-on'?'workout':'water';
       if(on&&!(await allow())){t.checked=false;return}
-      R[k].on=on;if(k==='water'&&on)R.water.last=Date.now();if(k==='workout')R.workout.last=''}
+      R[k].on=on;if(k==='water'&&on)R.water.last=Date.now();if(k==='workout'){R.workout.last=0;R.workout.count=0}}
     else if(t.id==='tfr-w-time')R.workout.time=t.value||'18:00';
-    else if(t.id==='tfr-h-every')R.water.every=+t.value;else if(t.id==='tfr-h-from')R.water.from=t.value||'08:00';else if(t.id==='tfr-h-to')R.water.to=t.value||'20:00';
+    else if(t.id==='tfr-h-from')R.water.from=t.value||'08:00';else if(t.id==='tfr-h-to')R.water.to=t.value||'20:00';
     save();paint()});
   c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.d!=null){const d=+b.dataset.d,a=R.workout.days;R.workout.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save();paint()}
     if(b.id==='tfr-test'&&await allow()){const ok=await notify('Tech Fitness','Reminders are working.','tf-test');say(ok?'Test sent. If you did not see it, check your phone notification settings.':'Could not show a notification on this device.')}})}
+
+const fmt=m=>m>=60?'1 hour':m===1?'1 minute':m+' minutes';
+function paintFreq(){const t=$('tfr-freq-txt');if(t)t.textContent=fmt(R.freq);
+  const b=$('tfr-freq-big');if(!b)return;b.textContent=fmt(R.freq);$('tfr-freq').value=R.freq;
+  $('tfr-freq-note').textContent=(R.freq<=5?'That is very frequent. Your phone may limit or silence notifications this often. ':'')+'Phones can delay notifications while the app is in the background.';
+  document.querySelectorAll('.tfr-chip').forEach(x=>{const on=+x.dataset.m===R.freq;x.style.background=on?'#6fcf8d':'transparent';x.style.color=on?'#0c120e':'#9aa39b'})}
+function profCard(){const host=$('tab-progress');if(!host||$('tfr-profile-card'))return;
+  const c=document.createElement('section');c.id='tfr-profile-card';c.className='rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-3';
+  c.innerHTML=`<h3 class="text-lg font-bold text-white">Reminder frequency</h3><p class="text-xs text-slate-400">How often your phone is reminded while a reminder is switched on. Turn the reminders on in the Timer tab.</p>
+  <div class="flex items-baseline justify-between"><span class="text-sm text-slate-400">Every</span><b id="tfr-freq-big" class="text-2xl text-white"></b></div>
+  <input type="range" id="tfr-freq" min="1" max="60" step="1" aria-label="Minutes between reminders" style="width:100%;accent-color:#6fcf8d">
+  <div class="flex gap-1.5 flex-wrap">${[1,5,10,15,30,60].map(m=>`<button type="button" data-m="${m}" class="tfr-chip px-3 py-2 rounded-xl text-xs font-bold border border-slate-700">${m===60?'1 hour':m+' min'}</button>`).join('')}</div>
+  <p id="tfr-freq-note" class="text-xs text-slate-400"></p>`;
+  const rc=$('rank-card');rc&&rc.parentNode===host?host.insertBefore(c,rc):host.appendChild(c);
+  c.addEventListener('input',e=>{if(e.target.id==='tfr-freq'){R.freq=Math.max(1,Math.min(60,+e.target.value||60));save();paintFreq()}});
+  c.addEventListener('click',e=>{const b=e.target.closest('.tfr-chip');if(b){R.freq=+b.dataset.m;save();paintFreq()}});paintFreq()}
 function say(m){const n=$('tfr-note');if(n)n.textContent=m}
 async function allow(){if(!('Notification' in window)){say('This browser does not support notifications.');return false}
   if(Notification.permission==='default')await Notification.requestPermission();
   if(Notification.permission!=='granted'){say('Notifications are blocked. Allow them for this site in your browser or phone settings, then try again.');return false}return true}
 function paint(){$('tfr-w-on').checked=R.workout.on;$('tfr-h-on').checked=R.water.on;$('tfr-w-time').value=R.workout.time;
-  $('tfr-h-every').value=String(R.water.every);$('tfr-h-from').value=R.water.from;$('tfr-h-to').value=R.water.to;
+  paintFreq();$('tfr-h-from').value=R.water.from;$('tfr-h-to').value=R.water.to;
   document.querySelectorAll('.tfr-day').forEach(b=>{const on=R.workout.days.includes(+b.dataset.d);b.style.background=on?'#6fcf8d':'transparent';b.style.color=on?'#0c120e':'#9aa39b';b.setAttribute('aria-pressed',on)});
   $('tfr-w').style.opacity=R.workout.on?1:.45;$('tfr-h').style.opacity=R.water.on?1:.45}
 // ----- offline: register the helper file and show a small notice -----
@@ -6811,7 +6827,7 @@ function bar(){let b=$('tf-offline');if(!b){b=document.createElement('div');b.id
   b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:90;padding:6px 12px;text-align:center;font-size:12px;font-weight:600;background:#212522;color:#eef1ec;border-bottom:1px solid #2a2f2b';
   b.textContent='You are offline. Your workouts are saved on this phone and will keep working.';document.body.appendChild(b)}b.style.display=navigator.onLine?'none':'block'}
 window.addEventListener('online',bar);window.addEventListener('offline',bar);bar();
-card();document.addEventListener('DOMContentLoaded',card);setTimeout(card,800);
+card();profCard();document.addEventListener('DOMContentLoaded',()=>{card();profCard()});setTimeout(()=>{card();profCard()},800);
 setInterval(check,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setTimeout(check,3000);
 window.__tfr={R,workoutDue,waterDue};
 })();
@@ -6828,6 +6844,7 @@ window.nutritionLoadZXing=function(){return new Promise(function(res,rej){
     sc.onload=function(){window.ZXing?res():next()};sc.onerror=function(){sc.remove();next()};document.head.appendChild(sc)})()})};
 // 2) Food database lookups: time out instead of hanging, and try the other barcode spellings
 //    (a 12-digit UPC is stored as 13 digits with a leading 0) and the older API.
+if(typeof window.fetch!=='function')return;
 var _f=window.fetch.bind(window);
 function get(url){var c=new AbortController(),t=setTimeout(function(){c.abort()},9000);
   return _f(url,{signal:c.signal}).then(function(r){return r.json()}).finally(function(){clearTimeout(t)})}
