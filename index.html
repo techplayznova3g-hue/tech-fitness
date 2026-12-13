@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <!-- RELEASE INFO: bump app-version (YYYY.MM.DD.N) every time you upload a new version. The note is shown in the "update available" banner. -->
-    <meta name="app-version" content="2026.12.07.4">
-    <meta name="app-update-note" content="Scanner fixed: reads QR codes and more barcode types, falls back automatically, and explains camera problems clearly.">
+    <meta name="app-version" content="2026.12.13.1">
+    <meta name="app-update-note" content="Add exercises by searching, set your sets and reps, and turn a video of your own exercise into an animation.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b0c0b">
     <link rel="manifest" id="pwa-manifest" href="">
@@ -1250,17 +1250,29 @@ create policy "Users delete own comments" on public.community_comments for delet
         </div>
     </div>
 
-    <!-- ==================== MODAL: ADD CUSTOM EXERCISE ==================== -->
-    <div id="add-exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-5">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-white">Add exercise</h3>
-                <button type="button" onclick="toggleAddModal(false)" aria-label="Close" class="p-2 rounded-xl text-slate-400 bg-slate-800">✕</button>
-            </div>
-            <input id="new-exercise-name" type="text" maxlength="60" placeholder="Exercise name" class="w-full rounded-xl border border-slate-700 bg-slate-800 p-3 text-sm text-white">
-            <input id="new-exercise-meta" type="text" maxlength="60" placeholder="e.g. 3 sets × 12 reps" class="w-full rounded-xl border border-slate-700 bg-slate-800 p-3 text-sm text-white">
-            <button type="button" onclick="addCustomExercise()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-extrabold text-sm">Add to session</button>
+    <!-- ==================== MODAL: ADD EXERCISE ==================== -->
+    <div id="add-exercise-modal" class="xa-wrap hidden" role="dialog" aria-modal="true" aria-label="Add an exercise" onclick="if(event.target===this)toggleAddModal(false)">
+      <div class="xa-sheet">
+        <div class="xa-top"><h3>Add an exercise</h3><button type="button" class="xa-x" aria-label="Close" onclick="toggleAddModal(false)">×</button></div>
+        <div id="xa-pick">
+          <input id="new-exercise-name" class="xa-in" type="search" autocomplete="off" placeholder="Search, like push-ups or squats" oninput="xaRender()">
+          <div id="xa-groups" class="xa-chips"></div>
+          <div id="xa-results"></div>
         </div>
+        <div id="xa-config" class="hidden">
+          <div class="xa-sel"><div><small>Exercise</small><input id="xa-name" class="xa-in" maxlength="60" aria-label="Exercise name"></div><button type="button" class="xa-link" onclick="xaBack()">Change</button></div>
+          <div class="xa-row"><span>Sets</span><div class="xa-step"><button type="button" aria-label="Fewer sets" onclick="xaStep('sets',-1)">−</button><b id="xa-sets">3</b><button type="button" aria-label="More sets" onclick="xaStep('sets',1)">+</button></div></div>
+          <div class="xa-row"><span id="xa-rlabel">Reps</span><div class="xa-step"><button type="button" aria-label="Fewer" onclick="xaStep('reps',-1)">−</button><b id="xa-reps">10</b><button type="button" aria-label="More" onclick="xaStep('reps',1)">+</button></div></div>
+          <div class="xa-seg"><button type="button" id="xa-u-reps" class="on" onclick="xaUnit('reps')">Count reps</button><button type="button" id="xa-u-s" onclick="xaUnit('s')">Hold for seconds</button></div>
+          <p id="xa-sum" class="xa-sum"></p>
+          <div id="xa-video" class="xa-video hidden">
+            <p><b>Show the app how it looks</b><br>Film one or two reps from the side with your whole body in the frame. The app turns it into a stick-figure animation. Your video is not uploaded or saved, only the movement is kept.</p>
+            <div class="xa-two"><label class="xa-btn2">Record now<input type="file" accept="video/*" capture hidden onchange="xaVideo(this)"></label><label class="xa-btn2">Choose a video<input type="file" accept="video/*" hidden onchange="xaVideo(this)"></label></div>
+            <p id="xa-vstat" class="xa-stat" role="status"></p><div id="xa-prev" class="xa-prev"></div>
+          </div>
+          <button type="button" class="xa-go" onclick="xaAdd()">Add to today's session</button>
+        </div>
+      </div>
     </div>
 
     <!-- ==================== MODAL: INSTALL APP ==================== -->
@@ -6589,6 +6601,179 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  });
  // Navigation controls are independent destinations, never anchors within one long dashboard.
  document.addEventListener('click',function(e){const b=e.target.closest('#nav-workouts,#nav-timer,#nav-progress,#nav-explore,#nav-community');if(!b)return;const id=b.id.replace('nav-','');if(id==='explore'&&typeof window.switchTab==='function'){e.preventDefault();window.switchTab('explore');}else if(id==='community'&&typeof window.switchTab==='function'){e.preventDefault();window.switchTab('community');}},false);
+})();
+</script>
+
+<style id="tf-simple-ui">
+.font-mono,#timer-display,#daily-progress-percent{font-family:Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0!important}
+.uppercase,[class*="tracking-"],.nutrition-eyebrow,.ec-eyebrow{text-transform:none!important;letter-spacing:0!important}
+#main-app-shell [class*="shadow"],.nav-icon-bg{box-shadow:none!important}
+.xa-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
+.xa-wrap.hidden{display:none!important}
+.xa-sheet{background:var(--surface,#171817);color:var(--ink,#f4f5f0);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.xa-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.xa-top h3{font-size:19px;font-weight:700}
+.xa-x{width:36px;height:36px;border-radius:50%;background:var(--soft,#232422);font-size:20px;color:var(--muted,#8b8f88)}
+.xa-in{width:100%;padding:13px 14px;font-size:15px;border:1px solid var(--line,#2a2c29);background:var(--soft,#232422);color:var(--ink,#f4f5f0);border-radius:14px}
+.xa-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}.xa-chips button{flex:none;padding:7px 12px;border-radius:99px;background:var(--soft,#232422);color:var(--muted,#8b8f88);font-size:13px}
+.xa-chips button.on{background:var(--lime,#c8ff00);color:var(--lime-ink,#0b0c0b);font-weight:700}
+.xa-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line,#2a2c29)}
+.xa-item b{display:block;font-size:15px;font-weight:600}.xa-item small{color:var(--muted,#8b8f88);font-size:12px}.xa-item span{margin-left:auto;color:var(--muted,#8b8f88);font-size:12px}
+.xa-make{color:var(--lime,#c8ff00);font-weight:700}
+.xa-sel{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}.xa-sel>div{flex:1}.xa-sel small{color:var(--muted,#8b8f88);font-size:12px}
+.xa-link{color:var(--lime,#c8ff00);font-size:14px;padding:12px 4px}
+.xa-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
+.xa-step{display:flex;align-items:center;gap:6px}.xa-step button{width:46px;height:46px;border-radius:50%;background:var(--soft,#232422);font-size:22px}.xa-step b{min-width:52px;text-align:center;font-size:22px}
+.xa-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.xa-seg button{padding:10px;border-radius:12px;background:var(--soft,#232422);color:var(--muted,#8b8f88);font-size:13px}
+.xa-seg button.on{background:rgba(200,255,0,.14);color:var(--lime,#c8ff00);font-weight:700}
+.xa-sum{text-align:center;font-weight:700;font-size:17px;margin:10px 0}
+.xa-video{background:var(--soft,#232422);border-radius:18px;padding:14px;margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--muted,#8b8f88)}.xa-video b{color:var(--ink,#f4f5f0)}
+.xa-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.xa-btn2{padding:12px;text-align:center;border-radius:99px;border:1px solid var(--lime,#c8ff00);color:var(--lime,#c8ff00);font-weight:700;cursor:pointer}
+.xa-stat{margin-top:8px;color:var(--ink,#f4f5f0)}.xa-prev{margin-top:8px;background:#111311;border-radius:14px}
+.xa-go{width:100%;padding:15px;border-radius:99px;background:var(--lime,#c8ff00);color:var(--lime-ink,#0b0c0b);font-weight:800;font-size:16px}
+</style>
+<script id="tf-custom-exercises">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>escapeHTML(String(s==null?'':s));
+const KEY='tf_my_exercises_v1';
+const mine=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const saveMine=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,40)))}catch(e){showToast('Not enough storage left to keep this exercise.')}};
+const LIB=('Push-ups|Chest|3|10;Incline push-ups|Chest|3|12;Knee push-ups|Chest|3|10;Wide push-ups|Chest|3|10;Diamond push-ups|Chest|3|8;Pike push-ups|Shoulders|3|8;Bench press|Chest|3|8;Dumbbell bench press|Chest|3|10;Squats|Legs|3|12;Jump squats|Legs|3|10;Goblet squats|Legs|3|10;Lunges|Legs|3|10;Reverse lunges|Legs|3|10;Bulgarian split squats|Legs|3|8;Wall sit|Legs|3|30|s;Glute bridges|Legs|3|15;Romanian deadlifts|Legs|3|10;Deadlifts|Legs|3|5;Calf raises|Legs|3|15;Kettlebell swings|Legs|3|15;Pull-ups|Back & arms|3|6;Chin-ups|Back & arms|3|6;Inverted rows|Back & arms|3|10;Bent-over rows|Back & arms|3|10;One-arm dumbbell rows|Back & arms|3|10;Bicep curls|Back & arms|3|12;Hammer curls|Back & arms|3|12;Bench dips|Back & arms|3|10;Overhead triceps extensions|Back & arms|3|12;Superman|Back & arms|3|12;Overhead press|Shoulders|3|10;Lateral raises|Shoulders|3|12;Rear delt raises|Shoulders|3|12;Plank|Core|3|30|s;Side plank|Core|3|20|s;Crunches|Core|3|15;Sit-ups|Core|3|15;Bicycle crunches|Core|3|20;Dead bug|Core|3|10;Hollow body hold|Core|3|20|s;Mountain climbers|Cardio|3|30|s;Jumping jacks|Cardio|3|30|s;High knees|Cardio|3|30|s;Burpees|Cardio|3|10;Jump rope|Cardio|3|60|s;Thrusters|Cardio|3|10;Cat-cow|Mobility|2|10;Hamstring stretch|Mobility|2|30|s;Hip flexor stretch|Mobility|2|30|s').split(';').map(l=>{const [name,group,s,r,u]=l.split('|');return{name,group,sets:+s,reps:+r,unit:u||'reps'}});
+const GROUPS=['All','Mine','Chest','Legs','Back & arms','Shoulders','Core','Cardio','Mobility'];
+let group='All',sel=null,sets=3,reps=10,unit='reps';
+const sq=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/s$/,'');
+const show=(id,on)=>{const e=$(id);if(e)e.classList.toggle('hidden',!on)};
+
+window.toggleAddModal=function(on){
+  const m=$('add-exercise-modal');if(!m)return;m.classList.toggle('hidden',!on);
+  if(on){sel=null;group='All';$('new-exercise-name').value='';show('xa-pick',true);show('xa-config',false);xaRender();setTimeout(()=>$('new-exercise-name').focus(),60)}
+};
+window.xaRender=function(){
+  $('xa-groups').innerHTML=GROUPS.map(g=>`<button type="button" class="${g===group?'on':''}" onclick="xaGroup('${g}')">${g}</button>`).join('');
+  const q=$('new-exercise-name').value.trim(), qs=sq(q);
+  let list=[...mine().map(m=>({...m,group:'Mine'})),...LIB];
+  if(group!=='All')list=list.filter(x=>x.group===group);
+  if(qs)list=list.filter(x=>sq(x.name).includes(qs)||sq(x.group).includes(qs));
+  const exact=list.some(x=>sq(x.name)===qs);
+  let h=list.slice(0,14).map((x,i)=>`<button type="button" class="xa-item" onclick="xaPick(${LIB.indexOf(x)>=0?LIB.indexOf(x):-1},'${esc(x.name).replace(/'/g,'&#39;')}')"><div><b>${esc(x.name)}</b><small>${esc(x.group)}</small></div><span>${x.sets} × ${x.reps}${x.unit==='s'?' s':''}</span></button>`).join('');
+  if(!list.length)h='<p class="xa-stat">No exercise found with that name.</p>';
+  if(q&&!exact)h+=`<button type="button" class="xa-item xa-make" onclick="xaCustom()">＋ Make “${esc(q)}” your own exercise</button>`;
+  else if(!q)h+='<button type="button" class="xa-item xa-make" onclick="xaCustom()">＋ Make your own exercise from a video</button>';
+  $('xa-results').innerHTML=h;
+};
+window.xaGroup=g=>{group=g;xaRender()};
+window.xaPick=function(i,name){
+  const x=i>=0?LIB[i]:mine().find(m=>m.name===name);if(!x)return;
+  sel={name:x.name,anim:x.anim||null,custom:false};sets=x.sets;reps=x.reps;unit=x.unit||'reps';openConfig();
+};
+window.xaCustom=function(){sel={name:$('new-exercise-name').value.trim()||'My exercise',anim:null,custom:true};sets=3;reps=10;unit='reps';openConfig()};
+function openConfig(){show('xa-pick',false);show('xa-config',true);$('xa-name').value=sel.name;show('xa-video',sel.custom);$('xa-prev').innerHTML='';$('xa-vstat').textContent='';sync()}
+window.xaBack=()=>{show('xa-config',false);show('xa-pick',true);xaRender()};
+window.xaStep=function(k,d){if(k==='sets')sets=Math.max(1,Math.min(10,sets+d));else reps=Math.max(1,Math.min(200,reps+d*(unit==='s'?5:1)));sync()};
+window.xaUnit=function(u){unit=u;if(u==='s'&&reps<15)reps=30;if(u==='reps'&&reps>=30&&reps%5===0)reps=10;sync()};
+function sync(){$('xa-sets').textContent=sets;$('xa-reps').textContent=reps;$('xa-rlabel').textContent=unit==='s'?'Seconds':'Reps';
+  $('xa-u-reps').classList.toggle('on',unit==='reps');$('xa-u-s').classList.toggle('on',unit==='s');
+  $('xa-sum').textContent=sets+' sets × '+reps+(unit==='s'?' seconds':' reps')}
+window.xaAdd=function(){
+  const name=$('xa-name').value.trim();if(!name){showToast('Type a name for the exercise first.');return}
+  const meta=sets+' sets × '+reps+(unit==='s'?' s':' reps');
+  const ex={id:'custom-'+Date.now(),name,meta,completed:false};if(sel&&sel.anim)ex.anim=sel.anim;
+  appState.exercises.push(ex);
+  if(sel&&sel.custom){const m=mine().filter(x=>x.name.toLowerCase()!==name.toLowerCase());m.unshift({name,group:'Mine',sets,reps,unit,anim:sel.anim||null});saveMine(m)}
+  saveState();renderWorkouts();toggleAddModal(false);showToast('Added '+name+' ('+meta+').');
+};
+
+// ---------- video to animation ----------
+const IDX=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+let poseP=null,TS=0;
+function loadPose(){
+  if(poseP)return poseP;
+  poseP=(async()=>{const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const mod=await import(base+'/vision_bundle.mjs'),fs=await mod.FilesetResolver.forVisionTasks(base+'/wasm');
+    const mk=d=>mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
+    try{return await mk('GPU')}catch(e){return await mk('CPU')}})().catch(e=>{poseP=null;throw e});
+  return poseP;
+}
+async function extract(file,onP){
+  const lm=await loadPose(),v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(file);
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('The app could not open that video.'))});
+  const dur=Math.min(v.duration||8,20),raw=[];
+  for(let t=0;t<dur;t+=1/12){v.currentTime=t;await new Promise(r=>{v.onseeked=r});TS+=84;
+    const r=lm.detectForVideo(v,TS),p=r&&r.landmarks&&r.landmarks[0];
+    raw.push(p?IDX.map(i=>[p[i].x*v.videoWidth,p[i].y*v.videoHeight,p[i].visibility==null?1:p[i].visibility]):null);onP(t/dur)}
+  URL.revokeObjectURL(v.src);return raw;
+}
+function build(raw){
+  const good=f=>f&&f.slice(1).reduce((a,p)=>a+p[2],0)/12>0.5;
+  if(raw.filter(good).length<12)throw new Error('I could not see your whole body. Film from the side, with your head to your feet in the frame.');
+  let last=null;const fr=raw.map(f=>{if(good(f))last=f;return last}).filter(Boolean);
+  const mid=(f,a,b)=>[(f[a][0]+f[b][0])/2,(f[a][1]+f[b][1])/2];
+  const torso=fr.reduce((s,f)=>{const a=mid(f,1,2),b=mid(f,7,8);return s+Math.hypot(a[0]-b[0],a[1]-b[1])},0)/fr.length||1;
+  const hx=fr.reduce((s,f)=>s+mid(f,7,8)[0],0)/fr.length,gy=Math.max(...fr.map(f=>Math.max(f[11][1],f[12][1])));
+  let F=fr.map(f=>f.flatMap(p=>[(p[0]-hx)/torso*60+120,(p[1]-gy)/torso*60+180]));
+  F=F.map((f,i)=>f.map((_,k)=>{let s=0,c=0;for(let j=i-1;j<=i+1;j++)if(F[j]){s+=F[j][k];c++}return s/c}));
+  const N=F.length,d=(i,j)=>{let s=0;for(let k=0;k<26;k++){const x=F[i][k]-F[j][k];s+=x*x}return Math.sqrt(s/26)};
+  const Lmax=Math.floor(N*0.6),m=[];for(let L=6;L<=Lmax;L++){let s=0,c=0;for(let i=0;i+L<N;i++){s+=d(i,i+L);c++}m[L]=s/c}
+  const gm=m.filter(Boolean).reduce((a,b)=>a+b,0)/Math.max(1,m.filter(Boolean).length);
+  let P=0;for(let L=7;L<Lmax;L++)if(m[L]<m[L-1]&&m[L]<=m[L+1]&&m[L]<0.6*gm){P=L;break}
+  let out;
+  if(P){let s=0,b=1e9;for(let i=0;i+P<N;i++){const v=d(i,i+P);if(v<b){b=v;s=i}}out=F.slice(s,s+P)}
+  else out=F.concat(F.slice(1,-1).reverse());
+  return{v:1,fps:12,f:out.map(f=>f.map(x=>Math.round(x*10)/10))};
+}
+function svgFor(f){
+  const p=i=>[f[i*2],f[i*2+1]],ln=(a,b,c,w)=>{const A=p(a),B=p(b);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const sm=[(f[2]+f[4])/2,(f[3]+f[5])/2],hm=[(f[14]+f[16])/2,(f[15]+f[17])/2],h=p(0);
+  return `<line x1="8" y1="180" x2="232" y2="180" stroke="#2a2c29" stroke-width="3" stroke-linecap="round"/>`+
+    ln(2,4,'rgba(200,255,0,.38)',7)+ln(4,6,'rgba(200,255,0,.38)',7)+ln(8,10,'rgba(200,255,0,.38)',7)+ln(10,12,'rgba(200,255,0,.38)',7)+
+    `<line x1="${sm[0]}" y1="${sm[1]}" x2="${hm[0]}" y2="${hm[1]}" stroke="#e9ece4" stroke-width="9" stroke-linecap="round"/>`+
+    ln(1,3,'#c8ff00',7)+ln(3,5,'#c8ff00',7)+ln(7,9,'#c8ff00',7)+ln(9,11,'#c8ff00',7)+`<circle cx="${h[0]}" cy="${h[1]}" r="12" fill="#e9ece4"/>`;
+}
+function mount(host,anim){
+  host.innerHTML='<svg viewBox="0 0 240 200" role="img" aria-label="Animation of your exercise" style="width:100%;height:auto;display:block"></svg>';
+  const s=host.firstChild;let el=0,last=performance.now(),playing=true,speed=1;
+  const tick=now=>{if(!document.body.contains(host))return;if(playing)el+=(now-last)*speed;last=now;s.innerHTML=svgFor(anim.f[Math.floor(el/1000*anim.fps)%anim.f.length]);requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+  return{toggle(){playing=!playing;return playing},slow(on){speed=on?0.4:1}};
+}
+window.xaVideo=async function(input){
+  const file=input.files&&input.files[0];input.value='';if(!file)return;
+  const st=$('xa-vstat');st.textContent='Loading the movement reader (first time only)…';
+  try{const raw=await extract(file,p=>{st.textContent='Reading your movement… '+Math.round(p*100)+'%'});
+    sel.anim=build(raw);st.textContent='Done. This is your animation. Add the exercise to keep it.';mount($('xa-prev'),sel.anim)}
+  catch(e){sel.anim=null;st.textContent=(e&&e.message)||'Something went wrong reading the video.';if(/import|fetch|network|load/i.test(String(e&&e.message)))st.textContent='The movement reader could not load. Check your internet connection and try again.'}
+};
+
+// ---------- guide for exercises with your own animation ----------
+const origGuide=window.openExerciseGuide;
+window.openExerciseGuide=function(ref){
+  const e=typeof ref==='number'?appState.exercises[ref]:null;
+  if(!e||!e.anim)return origGuide.apply(this,arguments);
+  const el=document.createElement('div');el.className='ec-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);document.body.classList.add('ec-lock');
+  el.innerHTML=`<div class="ec-sheet"><div class="ec-head"><div><h2 class="ec-title">${esc(e.name)}</h2><p class="ec-sub">${esc(e.meta||'')}</p></div><button type="button" class="ec-x" aria-label="Close">×</button></div><div class="ec-figcard"><div class="ec-fig"></div><div class="ec-figbar"><button type="button" class="ec-chip" data-p>⏸ Pause</button><button type="button" class="ec-chip" data-s aria-pressed="false">Slow motion</button></div></div><p class="ec-note">This animation was made from your own video.</p></div>`;
+  const api=mount(el.querySelector('.ec-fig'),e.anim),close=()=>{el.remove();if(!document.querySelector('.ec-overlay'))document.body.classList.remove('ec-lock')};
+  el.querySelector('.ec-x').onclick=close;el.onclick=ev=>{if(ev.target===el)close()};
+  el.querySelector('[data-p]').onclick=ev=>{ev.target.textContent=api.toggle()?'⏸ Pause':'▶ Play'};
+  el.querySelector('[data-s]').onclick=ev=>{const on=ev.target.getAttribute('aria-pressed')!=='true';ev.target.setAttribute('aria-pressed',on);api.slow(on)};
+};
+
+// ---------- plainer wording ----------
+const KEEP=new Set('BMI HIIT GPS XP PR PRS RPE AMRAP EMOM TDEE RDL HQ QR EAN UPC AI'.split(' '));
+const MAP={'WORKOUT HQ':'Workouts','Exercise Checklist':'Today’s exercises','Add Exercise':'Add exercise','Log Workout Complete':'Finish workout','Your training, organised.':'Your plan and today’s exercises.'};
+const sc=t=>t.replace(/[A-Z][A-Z0-9'’&\/-]+/g,w=>KEEP.has(w)?w:w.toLowerCase()).replace(/^(\s*)([a-z])/,(m,a,b)=>a+b.toUpperCase());
+function tidy(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){
+    const pe=n.parentElement;if(!pe||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(pe.tagName)||pe.closest('.nd-info,.nutrition-food-info'))continue;
+    const t=n.nodeValue.trim();if(!t)continue;
+    if(t==='TECH FITNESS / WORKOUTS'){pe.style.display='none';continue}
+    if(MAP[t]){n.nodeValue=n.nodeValue.replace(t,MAP[t]);continue}
+    if(!/[a-z]/.test(t)&&(t.match(/[A-Z]/g)||[]).length>=4){const r=sc(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r}
+  }
+}
+let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(tidy,250)};
+tidy();new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+window.__tfx={build,svgFor,sc};
 })();
 </script>
 
