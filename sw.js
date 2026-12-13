@@ -1,6 +1,6 @@
 // Tech Fitness offline support. Upload this file next to index.html.
-const V = 'techfit-v1';
-const NET = /supabase|openfoodfacts|emailjs|nominatim|tile\.|tiles\.|anthropic|\/rest\/|\/auth\//i;
+const V = 'techfit-v2';
+const NET = /zxing|supabase|openfoodfacts|emailjs|nominatim|tile\.|tiles\.|anthropic|\/rest\/|\/auth\//i;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(['./', './index.html']).catch(() => {})).then(() => self.skipWaiting()));
 });
